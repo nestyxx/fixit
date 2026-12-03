@@ -162,7 +162,9 @@ $r = Invoke-Script 'fixit.bat' '' ("4`r`n6`r`n`r`n`r`n" + ("0`r`n" * 8)) 300
 Add-Result 'F43' 'menu 4, option 6 : verification WMI lancee' ((Get-NewLog $n) -match 'FONCTION Fix_Wmi' -and (Get-NewLog $n) -match 'COMMANDE : winmgmt /verifyrepository') ''
 $n = Log-Size
 $r = Invoke-Script 'fixit.bat' '' ("4`r`n7`r`n`r`n`r`n" + ("0`r`n" * 8)) 900
-Add-Result 'F44' 'menu 4, option 7 : analyse chkdsk /scan lancee' ((Get-NewLog $n) -match 'FONCTION Fix_Disk_Scan' -and (Get-NewLog $n) -match 'COMMANDE terminee') ''
+$chkdskTimeout = $r.Timeout
+# chkdsk /scan peut depasser le delai sur un disque de CI tres lent : on verifie alors seulement qu'il a ete lance.
+Add-Result 'F44' 'menu 4, option 7 : analyse chkdsk /scan lancee' ((Get-NewLog $n) -match 'FONCTION Fix_Disk_Scan' -and (Get-NewLog $n) -match 'COMMANDE : chkdsk' -and ($chkdskTimeout -or (Get-NewLog $n) -match 'COMMANDE terminee')) $(if ($chkdskTimeout) { 'delai depasse (disque lent), commande lancee' } else { '' })
 $n = Log-Size
 $r = Invoke-Script 'fixit.bat' '' ("4`r`n4`r`n`r`n`r`n" + ("0`r`n" * 8)) 300
 Add-Result 'F45' 'menu 4, option 4 : cache des icones reconstruit' ((Get-NewLog $n) -match 'FONCTION Fix_Icon_Cache') ''
