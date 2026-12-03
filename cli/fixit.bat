@@ -156,7 +156,7 @@ goto :Finish
     echo.       =        3]     Outils de nettoyage                                               =
     echo.       =                                                                                 =
     echo.       =                                                                                 =
-echo.       =        4]     Reparations rapides                                                
+echo.       =        4]     Reparations rapides                                               =
     echo.       =        QUITTER                                                                  =
     echo.       =        0]     Quitter                                                           =
     echo.       =                                                                                 =
@@ -336,19 +336,19 @@ echo.       =        4]     Reparations rapides
     cls
     echo.
     echo.       ===================================================================================
-    echo.       =                                                                                  
-    echo.       =        REPARATIONS RAPIDES                                                       
-    echo.       =                                                                                  
-    echo.       =        1]   Reinitialiser la pile reseau (redemarrage conseille)                 
-    echo.       =        2]   Reparer le Microsoft Store (reinitialisation de l'application)       
-    echo.       =        3]   Debloquer l'impression (vide la file et relance le spouleur)         
-    echo.       =        4]   Reconstruire le cache des icones et des miniatures                   
-    echo.       =        5]   Resynchroniser l'heure du poste                                      
-    echo.       =        6]   Verifier la base WMI                                                 
-    echo.       =        7]   Analyser le disque sans redemarrage (chkdsk /scan)                   
-    echo.       =        8]   Mettre a jour les signatures de Windows Defender                     
-    echo.       =                                                                                  
-    echo.       =        0]   Retour                                                               
+    echo.                                                                                         =
+    echo.       =        REPARATIONS RAPIDES                                                      =
+    echo.                                                                                         =
+    echo.       =        1]   Reinitialiser la pile reseau (redemarrage conseille)                =
+    echo.       =        2]   Reparer le Microsoft Store (reinitialisation de l'application)      =
+    echo.       =        3]   Debloquer l'impression (vide la file et relance le spouleur)        =
+    echo.       =        4]   Reconstruire le cache des icones et des miniatures                  =
+    echo.       =        5]   Resynchroniser l'heure du poste                                     =
+    echo.       =        6]   Verifier la base WMI                                                =
+    echo.       =        7]   Analyser le disque sans redemarrage (chkdsk /scan)                  =
+    echo.       =        8]   Mettre a jour les signatures de Windows Defender                    =
+    echo.                                                                                         =
+    echo.       =        0]   Retour                                                              =
     echo.       ===================================================================================
     echo.
     set "option="
