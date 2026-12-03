@@ -4,7 +4,19 @@ Fork interne de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `62
 
 Les changements ci-dessous n'ont **pas encore été testés sous Windows** (voir `docs/wiki/Checklist-de-test.md`).
 
-## fixit.bat 2.3.0 / packet_handler.bat 1.2.0 - 2026-12-03
+## 1.0.0 - 2026-12-03
+
+Première version du fork, numérotée 1.0.0 pour les deux scripts (les numéros 2.3.0 et 1.2.0 de la phase de développement disparaissent).
+
+### Ajouts de la 1.0.0
+- **Journal unique `C:\@Arobase-FixIt.log`** à la racine du lecteur système : une ligne par événement (date, utilisateur, poste, script), menus et réponses, fonctions exécutées, messages affichés et sortie complète des commandes. Rotation à 10 Mo. Les mots de passe et clés Wi-Fi n'y sont jamais écrits.
+- **Windows 11 uniquement** : contrôle de version au démarrage (25H2, 26H1, 26H2 et suivantes ; 24H2 seulement en Enterprise et Education). Sinon refus, code de retour 6. `FIXIT_ALLOW_UNSUPPORTED_OS=1` ignore le contrôle (machines de test).
+- **`Installer-FixIt.bat`** : installe dans `C:\ProgramData\FixIt` et crée deux raccourcis administrateur sur le Bureau (`-U` pour désinstaller).
+- **Menu Réparations rapides** : pile réseau, Microsoft Store, impression, cache des icônes, heure, WMI, chkdsk `/scan`, signatures Defender.
+- **Tests automatiques** `tests/Test-FixIt.ps1`, exécutés à chaque modification sur Windows Server 2022 et 2025 (GitHub Actions). `FIXIT_SKIP_RESTORE_POINT=1` permet de tester `packet_handler.bat` sans point de restauration.
+- Les menus ne tournent plus indéfiniment si l'entrée standard est vide (sortie avec le code 1).
+
+### Détail des corrections (ancienne numérotation fixit.bat 2.3.0 / packet_handler.bat 1.2.0)
 
 ### Corrections de bugs graves
 

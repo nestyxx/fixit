@@ -5,7 +5,7 @@ setlocal EnableExtensions
 ::  Projet d'origine : Ec-25/FixIt (MIT). Ce fork est maintenu en interne.
 ::  Voir CHANGELOG.md pour la liste des modifications. Garder ce fichier en ASCII.
 :: ============================================================================
-set "FIXIT_VERSION=2.3.0"
+set "FIXIT_VERSION=1.0.0"
 set "MODE="
 set "LEVEL=B"
 set "SILENT=0"

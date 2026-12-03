@@ -5,8 +5,7 @@
 
 ![Licence MIT](https://img.shields.io/badge/licence-MIT-green)
 ![Windows 11 25H2 et plus](https://img.shields.io/badge/Windows-11%2025H2%2B-blue)
-![fixit.bat 2.3.0](https://img.shields.io/badge/fixit.bat-2.3.0-informational)
-![packet_handler.bat 1.2.0](https://img.shields.io/badge/packet__handler.bat-1.2.0-informational)
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-informational)
 
 > **Fork interne en cours de validation.** Les scripts sont testés automatiquement sur Windows Server à chaque modification. Lancez `tests\Test-FixIt.ps1` sur une machine virtuelle Windows 11 avant tout déploiement chez un client.
 
@@ -39,9 +38,11 @@ Les builds plus récentes sont acceptées. Pour une machine de test qui n'est pa
 
 ## Installer
 
-1. Copiez le dossier `cli` sur le poste, dans un emplacement **permanent**, par exemple `C:\ProgramData\FixIt`. C'est indispensable si vous créez des tâches planifiées.
-2. Ouvrez une invite de commandes **en administrateur**.
-3. Placez-vous dans ce dossier.
+1. Téléchargez la [dernière version](../../releases) (ou le dépôt en ZIP) et décompressez-la.
+2. Double-cliquez sur **`Installer-FixIt.bat`** : il demande les droits administrateur, copie les scripts dans `C:\ProgramData\FixIt` et crée **deux raccourcis sur le Bureau** de tous les utilisateurs : **FixIt** et **FixIt - Win Tools**. Les deux raccourcis se lancent déjà en administrateur.
+3. Pour désinstaller : `Installer-FixIt.bat -U` (le journal est conservé).
+
+Sans installateur, copiez le dossier `cli` dans un emplacement **permanent** et lancez les scripts depuis une invite de commandes en administrateur. C'est indispensable si vous créez des tâches planifiées.
 
 Les fichiers sont en ASCII avec des fins de ligne Windows (CRLF). Ne les enregistrez pas avec un autre encodage.
 
@@ -73,6 +74,7 @@ Chaque exécution renvoie un code de retour : `0` tout va bien, `1` une étape a
 - **`-L` : journaux d'événements.** Avec `-C -F`, efface aussi les journaux Application, System et Security, après avoir exporté chacun dans le dossier des journaux.
 - **`-Y` : silencieux.** Aucune confirmation, aucune pause.
 - **Tâches planifiées.** Le menu crée une réparation et un nettoyage mensuels, exécutés sous le compte SYSTEM.
+- **Réparations rapides** (menu 4) : réinitialisation de la pile réseau, du Microsoft Store, de l'impression (file bloquée), du cache des icônes et miniatures, resynchronisation de l'heure, vérification de la base WMI, analyse du disque sans redémarrage, mise à jour des signatures Defender.
 - **Outils système.** Vérification des fichiers et de l'image Windows, vérification du disque au prochain redémarrage, mises à jour forcées, conversion MBR vers GPT.
 - **Outils réseau.** Vidage du cache DNS, test et changement des serveurs DNS, affichage des mots de passe Wi-Fi enregistrés.
 

@@ -6,7 +6,7 @@ setlocal EnableExtensions
 ::  Projet d'origine : Ec-25/FixIt (MIT). Ce fork est maintenu en interne.
 ::  Voir CHANGELOG.md pour la liste des modifications. Garder ce fichier en ASCII.
 :: ============================================================================
-set "PH_VERSION=1.2.0"
+set "PH_VERSION=1.0.0"
 set "MODE="
 set "SILENT=0"
 set "FORCE=0"

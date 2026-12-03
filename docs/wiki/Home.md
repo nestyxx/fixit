@@ -11,4 +11,4 @@ Fork interne de [Ec-25/FixIt](https://github.com/Ec-25/FixIt) (MIT) : outil de r
 
 **État** : code relu et vérifié statiquement, **pas encore exécuté sous Windows**.
 
-Versions : `fixit.bat` 2.3.0, `packet_handler.bat` 1.2.0. Détail dans le [CHANGELOG](https://github.com/nestyxx/fixit/blob/main/CHANGELOG.md).
+Version 1.0.0. Détail dans le [CHANGELOG](https://github.com/nestyxx/fixit/blob/main/CHANGELOG.md).
