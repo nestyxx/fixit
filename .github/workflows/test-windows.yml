@@ -2,7 +2,7 @@ name: Tests Windows
 
 on:
   push:
-    branches: [ internal-2.3.0, 'test/**' ]
+    branches: [ main, 'test/**' ]
   workflow_dispatch:
 
 permissions:
