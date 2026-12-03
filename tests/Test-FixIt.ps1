@@ -41,6 +41,7 @@ function Invoke-Script($script, $argLine, $stdin = $null, $timeoutSec = 1800) {
         $p.RedirectStandardInput = $emptyIn
     }
     $proc = Start-Process @p
+    $null = $proc.Handle
     if (-not $proc.WaitForExit($timeoutSec * 1000)) {
         try { & taskkill /f /t /pid $proc.Id | Out-Null } catch {}
         $text = if (Test-Path $outFile) { Get-Content $outFile -Raw } else { '' }
@@ -141,13 +142,18 @@ Add-Result 'P04' 'choix de menu packet_handler journalises' ((Get-NewLog $n) -ma
 $n = Log-Size
 $r = Invoke-Script 'packet_handler.bat' '-S -Y'
 $new = Get-NewLog $n
-$okCode = ($r.Code -eq 0 -or $r.Code -eq 3)
-Add-Result 'P10' 'packet_handler -S -Y : code 0 (ou 3 si point de restauration impossible)' $okCode "code $($r.Code)"
+Add-Result 'P10' 'packet_handler -S -Y : code 0, ou 3 si point de restauration impossible' ($r.Code -eq 0 -or $r.Code -eq 3) "code $($r.Code)"
+Add-Result 'P12' 'point de restauration journalise' ($new -match 'Point de restauration : code') ''
+if ($r.Code -eq 3) {
+    Add-Result 'P13' 'refus propre sans point de restauration (code 3, rien modifie)' ((Get-Service -Name Fax -ErrorAction SilentlyContinue).StartType -ne 'Disabled') ''
+    $env:FIXIT_SKIP_RESTORE_POINT = '1'   # machine de test sans points de restauration (Windows Server, VM)
+    $r = Invoke-Script 'packet_handler.bat' '-S -Y'
+    Add-Result 'P10b' 'packet_handler -S -Y avec FIXIT_SKIP_RESTORE_POINT=1 : code 0' ($r.Code -eq 0) "code $($r.Code)"
+}
 if ($r.Code -eq 0) {
     $fax = Get-Service -Name Fax -ErrorAction SilentlyContinue
     Add-Result 'P11' 'service Fax desactive' ($null -eq $fax -or $fax.StartType -eq 'Disabled') ''
-} else { Add-Result 'P11' 'service Fax desactive' $true 'non teste (pas de point de restauration)' }
-Add-Result 'P12' 'point de restauration journalise' ($new -match 'Point de restauration : code') ''
+}
 
 $r = Invoke-Script 'packet_handler.bat' '-X -Y'
 Add-Result 'P20' 'packet_handler -X -Y : code 0' ($r.Code -eq 0) "code $($r.Code)"

@@ -62,6 +62,7 @@ if /i "%~1"=="-Y"      (set "SILENT=1" & set "ARG_OK=1")
 if /i "%~1"=="-L"      (set "CLEARLOGS=1" & set "ARG_OK=1")
 if "%ARG_OK%"=="0" (
     echo option "%~1" non reconnue
+    call :Log "ERREUR option %~1 non reconnue"
     set "MODE=H"
     set "RC=2"
 )

@@ -64,6 +64,7 @@ if /i "%~1"=="-Y"      (set "SILENT=1" & set "ARG_OK=1")
 if /i "%~1"=="-FORCE"  (set "FORCE=1" & set "ARG_OK=1")
 if "%ARG_OK%"=="0" (
     echo option "%~1" non reconnue
+    call :Log "ERREUR option %~1 non reconnue"
     set "MODE=H"
     set "RC=2"
 )
@@ -158,6 +159,10 @@ goto :ExitNow
     call :Log "FONCTION Restore_Point"
     set "RP_OK=1"
     if "%restorePoint%"=="1" goto :EOF
+    if "%FIXIT_SKIP_RESTORE_POINT%"=="1" (
+        call :Log "ATTENTION point de restauration ignore, FIXIT_SKIP_RESTORE_POINT=1, reserve aux machines de test"
+        goto :EOF
+    )
     call :Say "Creation d'un point de restauration..."
     reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore" /v SystemRestorePointCreationFrequency /t REG_DWORD /d 0 /f >nul 2>&1
     powershell -NoProfile -Command "try { Enable-ComputerRestore -Drive ($env:SystemDrive + '\'); Checkpoint-Computer -Description 'FixIt packet_handler' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }" >> "%LOGFILE%" 2>&1
