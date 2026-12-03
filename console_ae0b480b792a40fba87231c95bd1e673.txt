@@ -1,0 +1,193 @@
+
+       ===================================================================================
+       =                                    WIN TOOLS                                    =
+       ===================================================================================
+       =                                                                                 =
+       =        1]     Raccourcis des outils systeme                                     =
+       =                                                                                 =
+       =        2]     Processus et services                                             =
+       =                                                                                 =
+       =        3]     Reglages systeme                                                  =
+       =                                                                                 =
+       =        4]     Paquets et applications                                           =
+       =                                                                                 =
+       =        5]     Debloat                                                           =
+       =                                                                                 =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+       =                                    RACCOURCIS                                   =
+       ===================================================================================
+       =                                                                                 =
+       =      1]   A propos de Windows           11]   Options Internet                  =
+       =      2]   Parametres UAC                12]   Configuration IP                  =
+       =      3]   Securite et maintenance       13]   Moniteur de performances          =
+       =      4]   Depannage Windows             14]   Moniteur de ressources            =
+       =      5]   Gestion de l'ordinateur       15]   Gestionnaire des taches           =
+       =      6]   Informations systeme          16]   Editeur du registre               =
+       =      7]   Utilisateurs locaux            17]   Restauration du systeme          =
+       =      8]   Observateur d'evenements      18]   Configuration du systeme          =
+       =      9]   Programmes                    19]   Diagnostic DirectX                =
+       =     10]   Proprietes systeme            20]   Logiciels malveillants            =
+       =                                                                                 =
+       =      0]   Retour                                                                =
+       =                                                                                 =
+       ===================================================================================
+                                         par Ec25
+
+Option : 
+       ===================================================================================
+       =                                    WIN TOOLS                                    =
+       ===================================================================================
+       =                                                                                 =
+       =        1]     Raccourcis des outils systeme                                     =
+       =                                                                                 =
+       =        2]     Processus et services                                             =
+       =                                                                                 =
+       =        3]     Reglages systeme                                                  =
+       =                                                                                 =
+       =        4]     Paquets et applications                                           =
+       =                                                                                 =
+       =        5]     Debloat                                                           =
+       =                                                                                 =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+       =                             PROCESSUS ET SERVICES                               =
+       ===================================================================================
+       =                                                                                 =
+       =      1]  Arreter les services inutiles, liste courte et sure                    =
+       =                                                                                 =
+       =      2]  Arreter les services Xbox                                              =
+       =                                                                                 =
+       =      3]  Recuperer des fichiers supprimes                                       =
+       =                                                                                 =
+       =      4]  Desactiver la collecte de telemetrie                                   =
+       =                                                                                 =
+       =      5]  Reparer Windows Update, reinitialisation des composants                =
+       =                                                                                 =
+       =      6]  Restaurer les services desactives par les anciennes versions           =
+       =                                                                                 =
+       =      0]   Retour                                                                =
+       =                                                                                 =
+       ===================================================================================
+                                         par Ec25
+
+Option : 
+       ===================================================================================
+       =                                    WIN TOOLS                                    =
+       ===================================================================================
+       =                                                                                 =
+       =        1]     Raccourcis des outils systeme                                     =
+       =                                                                                 =
+       =        2]     Processus et services                                             =
+       =                                                                                 =
+       =        3]     Reglages systeme                                                  =
+       =                                                                                 =
+       =        4]     Paquets et applications                                           =
+       =                                                                                 =
+       =        5]     Debloat                                                           =
+       =                                                                                 =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+       =                                 REGLAGES SYSTEME                                =
+       ===================================================================================
+       =                                                                                 =
+       =      1]  Activer l'ancienne visionneuse de photos                               =
+       =      2]  UAC : identifiants sur le bureau securise, plus strict                 =
+       =      3]  UAC : restaurer le comportement par defaut de Windows                  =
+       =      4]  Windows 11 : ancien menu contextuel                                    =
+       =      5]  Windows 11 : retour au nouveau menu contextuel                         =
+       =      6]  Lancer Chrome et Edge sans extensions                                  =
+       =      7]  Strategie d'execution des scripts PowerShell                           =
+       =      8]  Windows SmartScreen, a desactiver seulement sur poste de test          =
+       =      9]  Dossier GodMode                                                        =
+       =                                                                                 =
+       =                ============== UTILISATEURS ==============                       =
+       =     10]  Changer le mot de passe d'un utilisateur                               =
+       =                                                                                 =
+       =      0]   Retour                                                                =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25
+
+Option : 
+       ===================================================================================
+       =                                    WIN TOOLS                                    =
+       ===================================================================================
+       =                                                                                 =
+       =        1]     Raccourcis des outils systeme                                     =
+       =                                                                                 =
+       =        2]     Processus et services                                             =
+       =                                                                                 =
+       =        3]     Reglages systeme                                                  =
+       =                                                                                 =
+       =        4]     Paquets et applications                                           =
+       =                                                                                 =
+       =        5]     Debloat                                                           =
+       =                                                                                 =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+       =                                    PAQUETS ET APPLICATIONS                      =
+       ===================================================================================
+       =                                                                                 =
+       =       1]  Desinstaller une application tierce, winget                           =
+       =       2]  Desinstaller une application Windows                                  =
+       =       3]  Desinstaller Microsoft Office, outil Microsoft                        =
+       =       4]  Desinstaller OneDrive                                                 =
+       =       5]  Reenregistrer toutes les applications Windows                         =
+       =       6]  Reenregistrer une application Windows                                 =
+       =       7]  Extension video HEVC H.265, page du Microsoft Store                   =
+       =       8]  Installer Microsoft 365 Apps, winget, licence M365 requise            =
+       =       9]  PowerToys                                                             =
+       =      10]  Mettre a jour toutes les applications, winget                         =
+       =                                                                                 =
+       =       0]  Go Back                                                               =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25
+
+Option : 
+       ===================================================================================
+       =                                    WIN TOOLS                                    =
+       ===================================================================================
+       =                                                                                 =
+       =        1]     Raccourcis des outils systeme                                     =
+       =                                                                                 =
+       =        2]     Processus et services                                             =
+       =                                                                                 =
+       =        3]     Reglages systeme                                                  =
+       =                                                                                 =
+       =        4]     Paquets et applications                                           =
+       =                                                                                 =
+       =        5]     Debloat                                                           =
+       =                                                                                 =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 

@@ -1,0 +1,11 @@
+ATTENTION : cette operation supprime des fichiers temporaires.
+Les fichiers des emplacements suivants seront supprimes :
+- dossier temp de chaque profil utilisateur
+- C:\Windows\Temp
+- corbeille de chaque lecteur
+Les journaux d'evenements Windows ne sont PAS touches.
+
+Suppression des fichiers temporaires de tous les profils...
+Vidage des corbeilles...
+Vidage du cache DNS...
+Cache DNS vide avec succes.

@@ -1,0 +1,16 @@
+Win Tools (packet_handler) 1.0.0
+Utilisation : packet_handler.bat [-H] [-D | -S | -T | -U | -X | -M] [-Y] [-FORCE]
+
+Options en ligne de commande :
+  -H      Affiche cette aide.
+  -D      Debloat : supprime les applications preinstallees et quelques fonctions grand public.
+  -S      Desactive une courte liste de services inutiles.
+  -T      Desactive la telemetrie par strategie et par services.
+  -U      Repare Windows Update (reinitialise les composants, retire les blocages des anciennes versions).
+  -X      Restaure le demarrage par defaut des services desactives par les anciennes versions.
+  -M      Ouvre l'outil de suppression de logiciels malveillants Microsoft.
+  -Y      Silencieux : aucune confirmation ni pause.
+  -FORCE  Autorise -D sur un poste joint a un domaine ou a Entra ID.
+
+Codes de retour : 0 ok, 2 option inconnue, 3 point de restauration impossible, 4 refuse sur poste gere, 5 pas administrateur, 6 Windows non pris en charge.
+Journal : C:\@Arobase-Fixit.log

@@ -1,0 +1,2 @@
+REFUSE : Fixit est prevu pour Windows 11 sur poste de travail, pas pour Windows Server.
+Versions acceptees : 25H2 (build 26200), 26H1 (28000), 26H2 (26300) et suivantes. Build detectee : 20348.

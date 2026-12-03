@@ -1,0 +1,3 @@
+Desactivation du service DiagTrack
+Desactivation du service dmwappushservice
+Strategie de telemetrie mise a 0. Note : les editions Pro traitent 0 comme le niveau Requis.

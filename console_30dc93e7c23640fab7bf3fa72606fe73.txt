@@ -1,0 +1,112 @@
+
+       ===================================================================================
+       =                                      FIXIT                                      =
+       ===================================================================================
+       =                                                                                 =
+       =        AUTO                                                                     =
+       =        s]     Reparation rapide                                                 =
+       =                                                                                 =
+       =        c]     Nettoyage rapide  (journaux conserves)                            =
+       =                                                                                 =
+       =        t]     Taches planifiees                                                 =
+       =                                                                                 =
+       =        AVANCE                                                                   =
+       =        1]     Outils systeme                                                    =
+       =                                                                                 =
+       =        2]     Outils reseau                                                     =
+       =                                                                                 =
+       =        3]     Outils de nettoyage                                               =
+       =                                                                                 =
+       =                                                                                 =
+       =        4]     Reparations rapides                                               =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+                                                                                         =
+       =        REPARATIONS RAPIDES                                                      =
+                                                                                         =
+       =        1]   Reinitialiser la pile reseau (redemarrage conseille)                =
+       =        2]   Reparer le Microsoft Store (reinitialisation de l'application)      =
+       =        3]   Debloquer l'impression (vide la file et relance le spouleur)        =
+       =        4]   Reconstruire le cache des icones et des miniatures                  =
+       =        5]   Resynchroniser l'heure du poste                                     =
+       =        6]   Verifier la base WMI                                                =
+       =        7]   Analyser le disque sans redemarrage (chkdsk /scan)                  =
+       =        8]   Mettre a jour les signatures de Windows Defender                    =
+                                                                                         =
+       =        0]   Retour                                                              =
+       ===================================================================================
+
+Option : Resynchronisation de l'heure...
+Sending resync command to local computer
+The command completed successfully.
+Heure resynchronisee.
+Press any key to continue . . . 
+
+       ===================================================================================
+                                                                                         =
+       =        REPARATIONS RAPIDES                                                      =
+                                                                                         =
+       =        1]   Reinitialiser la pile reseau (redemarrage conseille)                =
+       =        2]   Reparer le Microsoft Store (reinitialisation de l'application)      =
+       =        3]   Debloquer l'impression (vide la file et relance le spouleur)        =
+       =        4]   Reconstruire le cache des icones et des miniatures                  =
+       =        5]   Resynchroniser l'heure du poste                                     =
+       =        6]   Verifier la base WMI                                                =
+       =        7]   Analyser le disque sans redemarrage (chkdsk /scan)                  =
+       =        8]   Mettre a jour les signatures de Windows Defender                    =
+                                                                                         =
+       =        0]   Retour                                                              =
+       ===================================================================================
+
+Option : Press any key to continue . . . 
+
+       ===================================================================================
+                                                                                         =
+       =        REPARATIONS RAPIDES                                                      =
+                                                                                         =
+       =        1]   Reinitialiser la pile reseau (redemarrage conseille)                =
+       =        2]   Reparer le Microsoft Store (reinitialisation de l'application)      =
+       =        3]   Debloquer l'impression (vide la file et relance le spouleur)        =
+       =        4]   Reconstruire le cache des icones et des miniatures                  =
+       =        5]   Resynchroniser l'heure du poste                                     =
+       =        6]   Verifier la base WMI                                                =
+       =        7]   Analyser le disque sans redemarrage (chkdsk /scan)                  =
+       =        8]   Mettre a jour les signatures de Windows Defender                    =
+                                                                                         =
+       =        0]   Retour                                                              =
+       ===================================================================================
+
+Option : 
+       ===================================================================================
+       =                                      FIXIT                                      =
+       ===================================================================================
+       =                                                                                 =
+       =        AUTO                                                                     =
+       =        s]     Reparation rapide                                                 =
+       =                                                                                 =
+       =        c]     Nettoyage rapide  (journaux conserves)                            =
+       =                                                                                 =
+       =        t]     Taches planifiees                                                 =
+       =                                                                                 =
+       =        AVANCE                                                                   =
+       =        1]     Outils systeme                                                    =
+       =                                                                                 =
+       =        2]     Outils reseau                                                     =
+       =                                                                                 =
+       =        3]     Outils de nettoyage                                               =
+       =                                                                                 =
+       =                                                                                 =
+       =        4]     Reparations rapides                                               =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 

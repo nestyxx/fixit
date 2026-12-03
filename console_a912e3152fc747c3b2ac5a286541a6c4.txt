@@ -1,0 +1,537 @@
+Verification des fichiers systeme, sfc /scannow...
+Cela peut prendre quelques minutes, veuillez patienter.
+
+
+
+Beginning system scan.  This process will take some time.
+
+
+
+
+
+Beginning verification phase of system scan.
+
+
+
+Verification 0% complete.
+Verification 1% complete.
+Verification 1% complete.
+Verification 2% complete.
+Verification 2% complete.
+Verification 3% complete.
+Verification 3% complete.
+Verification 4% complete.
+Verification 4% complete.
+Verification 5% complete.
+Verification 5% complete.
+Verification 6% complete.
+Verification 6% complete.
+Verification 7% complete.
+Verification 7% complete.
+Verification 8% complete.
+Verification 8% complete.
+Verification 9% complete.
+Verification 9% complete.
+Verification 10% complete.
+Verification 10% complete.
+Verification 11% complete.
+Verification 11% complete.
+Verification 12% complete.
+Verification 12% complete.
+Verification 13% complete.
+Verification 14% complete.
+Verification 14% complete.
+Verification 15% complete.
+Verification 15% complete.
+Verification 16% complete.
+Verification 16% complete.
+Verification 17% complete.
+Verification 17% complete.
+Verification 18% complete.
+Verification 18% complete.
+Verification 19% complete.
+Verification 19% complete.
+Verification 20% complete.
+Verification 20% complete.
+Verification 21% complete.
+Verification 21% complete.
+Verification 22% complete.
+Verification 22% complete.
+Verification 23% complete.
+Verification 23% complete.
+Verification 24% complete.
+Verification 24% complete.
+Verification 25% complete.
+Verification 25% complete.
+Verification 26% complete.
+Verification 26% complete.
+Verification 27% complete.
+Verification 28% complete.
+Verification 28% complete.
+Verification 29% complete.
+Verification 29% complete.
+Verification 30% complete.
+Verification 30% complete.
+Verification 31% complete.
+Verification 31% complete.
+Verification 32% complete.
+Verification 32% complete.
+Verification 33% complete.
+Verification 33% complete.
+Verification 34% complete.
+Verification 34% complete.
+Verification 35% complete.
+Verification 35% complete.
+Verification 36% complete.
+Verification 36% complete.
+Verification 37% complete.
+Verification 37% complete.
+Verification 38% complete.
+Verification 38% complete.
+Verification 39% complete.
+Verification 39% complete.
+Verification 40% complete.
+Verification 40% complete.
+Verification 41% complete.
+Verification 42% complete.
+Verification 42% complete.
+Verification 43% complete.
+Verification 43% complete.
+Verification 44% complete.
+Verification 44% complete.
+Verification 45% complete.
+Verification 45% complete.
+Verification 46% complete.
+Verification 46% complete.
+Verification 47% complete.
+Verification 47% complete.
+Verification 48% complete.
+Verification 48% complete.
+Verification 49% complete.
+Verification 49% complete.
+Verification 50% complete.
+Verification 50% complete.
+Verification 51% complete.
+Verification 51% complete.
+Verification 52% complete.
+Verification 52% complete.
+Verification 53% complete.
+Verification 53% complete.
+Verification 54% complete.
+Verification 54% complete.
+Verification 55% complete.
+Verification 56% complete.
+Verification 56% complete.
+Verification 57% complete.
+Verification 57% complete.
+Verification 58% complete.
+Verification 58% complete.
+Verification 59% complete.
+Verification 59% complete.
+Verification 60% complete.
+Verification 60% complete.
+Verification 61% complete.
+Verification 61% complete.
+Verification 62% complete.
+Verification 62% complete.
+Verification 63% complete.
+Verification 63% complete.
+Verification 64% complete.
+Verification 64% complete.
+Verification 65% complete.
+Verification 65% complete.
+Verification 66% complete.
+Verification 66% complete.
+Verification 67% complete.
+Verification 67% complete.
+Verification 68% complete.
+Verification 68% complete.
+Verification 69% complete.
+Verification 70% complete.
+Verification 70% complete.
+Verification 71% complete.
+Verification 71% complete.
+Verification 72% complete.
+Verification 72% complete.
+Verification 73% complete.
+Verification 73% complete.
+Verification 74% complete.
+Verification 74% complete.
+Verification 75% complete.
+Verification 75% complete.
+Verification 76% complete.
+Verification 76% complete.
+Verification 77% complete.
+Verification 77% complete.
+Verification 78% complete.
+Verification 78% complete.
+Verification 79% complete.
+Verification 79% complete.
+Verification 80% complete.
+Verification 80% complete.
+Verification 81% complete.
+Verification 81% complete.
+Verification 82% complete.
+Verification 82% complete.
+Verification 83% complete.
+Verification 84% complete.
+Verification 84% complete.
+Verification 85% complete.
+Verification 85% complete.
+Verification 86% complete.
+Verification 86% complete.
+Verification 87% complete.
+Verification 87% complete.
+Verification 88% complete.
+Verification 88% complete.
+Verification 89% complete.
+Verification 89% complete.
+Verification 90% complete.
+Verification 90% complete.
+Verification 91% complete.
+Verification 91% complete.
+Verification 92% complete.
+Verification 92% complete.
+Verification 93% complete.
+Verification 93% complete.
+Verification 94% complete.
+Verification 94% complete.
+Verification 95% complete.
+Verification 95% complete.
+Verification 96% complete.
+Verification 96% complete.
+Verification 97% complete.
+Verification 98% complete.
+Verification 98% complete.
+Verification 99% complete.
+Verification 99% complete.
+Verification 100% complete.
+
+
+
+
+Windows Resource Protection found corrupt files and successfully repaired them.
+
+
+For online repairs, details are included in the CBS log file located at
+
+
+windir\Logs\CBS\CBS.log. For example C:\Windows\Logs\CBS\CBS.log. For offline
+
+
+repairs, details are included in the log file provided by the /OFFLOGFILE flag.
+
+
+
+Analyse de l'etat de l'image systeme, DISM /ScanHealth...
+
+Deployment Image Servicing and Management tool
+Version: 10.0.20348.2849
+
+Image Version: 10.0.20348.5870
+
+
+[==                         4.9%                           ] 
+
+[===                        5.9%                           ] 
+
+[===                        6.8%                           ] 
+
+[====                       7.8%                           ] 
+
+[=====                      8.7%                           ] 
+
+[=====                      9.7%                           ] 
+
+[======                     10.6%                          ] 
+
+[======                     11.6%                          ] 
+
+[=======                    12.6%                          ] 
+
+[=======                    13.6%                          ] 
+
+[========                   14.5%                          ] 
+
+[========                   15.5%                          ] 
+
+[=========                  16.5%                          ] 
+
+[==========                 17.4%                          ] 
+
+[==========                 18.3%                          ] 
+
+[===========                19.3%                          ] 
+
+[===========                20.3%                          ] 
+
+[============               21.3%                          ] 
+
+[============               22.2%                          ] 
+
+[=============              23.2%                          ] 
+
+[==============             24.2%                          ] 
+
+[==============             25.2%                          ] 
+
+[===============            26.1%                          ] 
+
+[===============            27.1%                          ] 
+
+[================           28.1%                          ] 
+
+[================           29.1%                          ] 
+
+[=================          30.0%                          ] 
+
+[=================          31.0%                          ] 
+
+[==================         32.0%                          ] 
+
+[===================        33.0%                          ] 
+
+[===================        34.0%                          ] 
+
+[====================       34.6%                          ] 
+
+[====================       35.6%                          ] 
+
+[=====================      36.6%                          ] 
+
+[=====================      37.6%                          ] 
+
+[======================     38.5%                          ] 
+
+[======================     39.5%                          ] 
+
+[=======================    40.5%                          ] 
+
+[========================   41.5%                          ] 
+
+[========================   42.4%                          ] 
+
+[=========================  43.4%                          ] 
+
+[=========================  43.9%                          ] 
+
+[========================== 44.9%                          ] 
+
+[========================== 45.9%                          ] 
+
+[===========================46.8%                          ] 
+
+[===========================47.8%                          ] 
+
+[===========================48.8%                          ] 
+
+[===========================49.8%                          ] 
+
+[===========================50.7%                          ] 
+
+[===========================51.7%                          ] 
+
+[===========================52.3%                          ] 
+
+[===========================53.0%                          ] 
+
+[===========================53.5%                          ] 
+
+[===========================54.0%                          ] 
+
+[===========================54.0%                          ] 
+
+[===========================54.1%                          ] 
+
+[===========================54.4%                          ] 
+
+[===========================54.6%                          ] 
+
+[===========================55.6%                          ] 
+
+[===========================56.6%                          ] 
+
+[===========================57.3%=                         ] 
+
+[===========================57.5%=                         ] 
+
+[===========================58.1%=                         ] 
+
+[===========================58.5%=                         ] 
+
+[===========================58.5%=                         ] 
+
+[===========================59.5%==                        ] 
+
+[===========================60.1%==                        ] 
+
+[===========================60.9%===                       ] 
+
+[===========================61.9%===                       ] 
+
+[===========================62.8%====                      ] 
+
+[===========================63.8%=====                     ] 
+
+[===========================64.3%=====                     ] 
+
+[===========================65.3%=====                     ] 
+
+[===========================65.4%=====                     ] 
+
+[===========================66.0%======                    ] 
+
+[===========================66.5%======                    ] 
+
+[===========================67.1%======                    ] 
+
+[===========================67.8%=======                   ] 
+
+[===========================68.4%=======                   ] 
+
+[===========================68.9%=======                   ] 
+
+[===========================69.2%========                  ] 
+
+[===========================69.6%========                  ] 
+
+[===========================69.9%========                  ] 
+
+[===========================70.2%========                  ] 
+
+[===========================70.4%========                  ] 
+
+[===========================70.6%========                  ] 
+
+[===========================70.8%=========                 ] 
+
+[===========================71.1%=========                 ] 
+
+[===========================71.2%=========                 ] 
+
+[===========================71.4%=========                 ] 
+
+[===========================71.4%=========                 ] 
+
+[===========================71.8%=========                 ] 
+
+[===========================71.9%=========                 ] 
+
+[===========================72.2%=========                 ] 
+
+[===========================72.5%==========                ] 
+
+[===========================72.7%==========                ] 
+
+[===========================73.3%==========                ] 
+
+[===========================73.4%==========                ] 
+
+[===========================73.6%==========                ] 
+
+[===========================73.8%==========                ] 
+
+[===========================74.3%===========               ] 
+
+[===========================74.5%===========               ] 
+
+[===========================74.7%===========               ] 
+
+[===========================74.9%===========               ] 
+
+[===========================75.0%===========               ] 
+
+[===========================75.2%===========               ] 
+
+[===========================75.4%===========               ] 
+
+[===========================75.5%===========               ] 
+
+[===========================75.6%===========               ] 
+
+[===========================75.9%============              ] 
+
+[===========================75.9%============              ] 
+
+[===========================76.0%============              ] 
+
+[===========================76.0%============              ] 
+
+[===========================76.6%============              ] 
+
+[===========================77.6%============              ] 
+
+[===========================78.5%=============             ] 
+
+[===========================79.5%==============            ] 
+
+[===========================80.5%==============            ] 
+
+[===========================81.5%===============           ] 
+
+[===========================82.4%===============           ] 
+
+[===========================83.4%================          ] 
+
+[===========================84.4%================          ] 
+
+[===========================85.3%=================         ] 
+
+[===========================86.2%==================        ] 
+
+[===========================87.2%==================        ] 
+
+[===========================88.2%===================       ] 
+
+[===========================88.9%===================       ] 
+
+[===========================89.2%===================       ] 
+
+[===========================89.5%===================       ] 
+
+[===========================89.5%===================       ] 
+
+[===========================89.7%====================      ] 
+
+[===========================89.8%====================      ] 
+
+[===========================90.0%====================      ] 
+
+[===========================90.1%====================      ] 
+
+[===========================90.2%====================      ] 
+
+[===========================90.4%====================      ] 
+
+[===========================90.4%====================      ] 
+
+[===========================90.7%====================      ] 
+
+[===========================91.4%=====================     ] 
+
+[===========================92.4%=====================     ] 
+
+[===========================93.2%======================    ] 
+
+[===========================94.1%======================    ] 
+
+[===========================95.1%=======================   ] 
+
+[===========================95.5%=======================   ] 
+
+[===========================96.5%=======================   ] 
+
+[===========================97.5%========================  ] 
+
+[==========================100.0%==========================] 
+No component store corruption detected.
+The operation completed successfully.
+Verification de l'image systeme, DISM /CheckHealth...
+
+Deployment Image Servicing and Management tool
+Version: 10.0.20348.2849
+
+Image Version: 10.0.20348.5870
+
+No component store corruption detected.
+The operation completed successfully.
