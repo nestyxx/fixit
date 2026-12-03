@@ -1,0 +1,55 @@
+[
+  {
+    "id": "pxhlpa64-vbs",
+    "titre": "Windows peut ne plus démarrer avec un ancien pilote PxHlpa64.sys",
+    "symptomes": ["ne_demarre_plus", "boucle_redemarrage", "ecran_recuperation"],
+    "resume": "Après les mises à jour d'octobre et novembre 2026, certains PC restent bloqués sur le logo, redémarrent en boucle, passent en Réparation automatique ou affichent l'écran de récupération.",
+    "cause": "Le pilote de gravure PxHlpa64.sys en version 3.1.16 ou antérieure (installé par d'anciens Adobe Photoshop Elements, Roxio, Corel ou Sonic) ne peut pas être chargé quand la sécurité basée sur la virtualisation (VBS) est active. Les versions 3.1.17 et suivantes ne sont pas concernées. La page Microsoft ne cite que la VBS ; l'Intégrité de la mémoire (HVCI) repose sur la VBS et fait donc partie des cas à surveiller.",
+    "versions_windows": ["24H2", "25H2", "26H1", "26H2"],
+    "kb_declencheur": ["KB5127936", "KB5132061", "KB5127653"],
+    "detecteur": "pxhlpa64",
+    "corrections": [
+      { "action_id": "pxhlpa64.identifier-logiciel", "libelle": "Identifier le logiciel qui a installé le pilote" },
+      { "action_id": "pxhlpa64.neutraliser", "libelle": "Renommer le pilote en PxHlpa64.sys.old (si nécessaire)" }
+    ],
+    "retour_arriere": "« Remettre le pilote PxHlpa64.sys en place » renomme PxHlpa64.sys.old en PxHlpa64.sys. À éviter tant que le logiciel concerné n'est pas mis à jour ou désinstallé.",
+    "script_secours": "pxhlpa64",
+    "statut": "confirme",
+    "resolu_par": null,
+    "statut_detail": "Confirmé par Microsoft le 2 décembre 2026 (Windows release health, 25H2, 26H1, 26H2 et 24H2 client). Page mise à jour le 2 décembre 2026 : Microsoft prépare une résolution « dans les prochains jours », sans numéro de KB annoncé à la date de consultation. KB5127936 est citée par Microsoft ; KB5132061 (10 novembre) et KB5127653 (26H1) proviennent de la presse et du terrain, pas de la page Microsoft.",
+    "date_statut": "2026-12-02",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes connus de Windows 11 25H2", "url": "https://learn.microsoft.com/fr-fr/windows/release-health/status-windows-11-25h2", "consulte_le": "2026-12-04" },
+      { "titre": "Clubic : Windows 11, votre PC ne démarre plus depuis la mise à jour de novembre", "url": "https://www.clubic.com/actualite-642559-windows-11-votre-pc-ne-demarre-plus-depuis-la-mise-a-jour-de-novembre-microsoft-a-identifie-le-coupable.html", "consulte_le": "2026-12-04" }
+    ],
+    "ajoute_le": "2026-12-04",
+    "version_fixit": "2.0.0"
+  },
+  {
+    "id": "demarrage-0xc0000001",
+    "titre": "Windows 11 ne démarre plus : code 0xc0000001, Réparation automatique en échec",
+    "symptomes": ["ne_demarre_plus", "ecran_recuperation", "mise_a_jour_echouee"],
+    "resume": "Après une mise à jour appliquée à moitié, le poste affiche le code 0xc0000001 et la Réparation automatique échoue.",
+    "cause": "Cause fréquente lue dans SrtTrail.txt : « un binaire de démarrage récemment mis à jour est corrompu » (mise à jour interrompue). Cette cause vient de l'expérience d'atelier et du fichier SrtTrail.txt du poste ; elle n'est pas une annonce Microsoft.",
+    "versions_windows": ["24H2", "25H2", "26H1", "26H2"],
+    "kb_declencheur": [],
+    "detecteur": "srttrail",
+    "corrections": [
+      { "action_id": "demarrage0xc0000001.lire-srttrail", "libelle": "Lire le dernier rapport de Réparation automatique (SrtTrail.txt)" },
+      { "action_id": "demarrage0xc0000001.mises-a-jour-recentes", "libelle": "Lister les mises à jour installées récemment" }
+    ],
+    "retour_arriere": "Le script de secours n'efface rien d'autre que les actions en attente et reconstruit les fichiers de démarrage ; chaque étape demande confirmation et affiche sa commande avant de la lancer.",
+    "script_secours": "demarrage-0xc0000001",
+    "statut": "non_confirme",
+    "resolu_par": null,
+    "statut_detail": "Procédure vécue à l'atelier, non confirmée par une annonce Microsoft. Les étapes (DISM hors ligne, sfc hors ligne, bcdboot) sont des commandes documentées ; l'enchaînement exact reste à valider sur des cas réels. DISM /RevertPendingActions : source Microsoft Learn non retrouvée à la date de consultation.",
+    "date_statut": "2026-12-04",
+    "sources": [
+      { "titre": "Microsoft Learn : dépannage des problèmes de démarrage de Windows (SrtTrail.txt)", "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/windows-boot-issues-troubleshooting", "consulte_le": "2026-12-04" },
+      { "titre": "Microsoft Learn : bcdboot", "url": "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/bcdboot-command-line-options-techref-di", "consulte_le": "2026-12-04" },
+      { "titre": "Microsoft Learn : réparer une image Windows (DISM /RestoreHealth /Source)", "url": "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image", "consulte_le": "2026-12-04" }
+    ],
+    "ajoute_le": "2026-12-04",
+    "version_fixit": "2.0.0"
+  }
+]

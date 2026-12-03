@@ -1,2 +1,11 @@
-\app
-\temp*.whl
+node_modules
+dist
+/target
+src-tauri/gen
+*.log
+.env
+*.pem
+*.key
+*.pfx
+_deploy/
+_secrets/

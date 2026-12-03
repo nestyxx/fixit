@@ -1,0 +1,15 @@
+{
+  "consulte_le": "2026-12-04",
+  "sources": [
+    "https://learn.microsoft.com/fr-fr/lifecycle/products/windows-11-home-and-pro",
+    "https://learn.microsoft.com/fr-fr/lifecycle/products/windows-11-enterprise-and-education",
+    "https://learn.microsoft.com/fr-fr/windows/release-health/windows11-release-information"
+  ],
+  "build_minimale_toutes_editions": 26200,
+  "paliers": [
+    { "nom": "26H2", "build": 26300, "fin_maintenance_home_pro": "2028-10-10", "fin_maintenance_entreprise_education": "2029-10-09", "editions_acceptees": null },
+    { "nom": "26H1", "build": 28000, "fin_maintenance_home_pro": "2028-03-14", "fin_maintenance_entreprise_education": "2029-03-13", "editions_acceptees": null },
+    { "nom": "25H2", "build": 26200, "fin_maintenance_home_pro": "2027-10-12", "fin_maintenance_entreprise_education": "2028-10-10", "editions_acceptees": null },
+    { "nom": "24H2", "build": 26100, "fin_maintenance_home_pro": "2026-10-14", "fin_maintenance_entreprise_education": "2027-10-12", "editions_acceptees": ["Enterprise", "Education"] }
+  ]
+}
