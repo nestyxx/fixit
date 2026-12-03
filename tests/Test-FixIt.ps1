@@ -203,6 +203,29 @@ if ($Destructive) {
     }
 }
 
+
+# ---------------------------------------------------------------- Installateur et raccourcis
+$root = Split-Path $Cli -Parent
+$desk = Join-Path $env:PUBLIC 'Desktop'
+$dest = Join-Path $env:ProgramData 'FixIt'
+$p = Start-Process cmd.exe -ArgumentList ('/c ""{0}\Installer-FixIt.bat" -Y"' -f $root) -Wait -PassThru -WindowStyle Hidden
+$null = $p.Handle
+Add-Result 'I01' 'Installer-FixIt.bat -Y : code 0' ($p.ExitCode -eq 0) "code $($p.ExitCode)"
+Add-Result 'I02' 'scripts copies dans ProgramData\FixIt' ((Test-Path "$dest\fixit.bat") -and (Test-Path "$dest\packet_handler.bat")) $dest
+$l1 = Join-Path $desk 'FixIt.lnk'; $l2 = Join-Path $desk 'FixIt - Win Tools.lnk'
+Add-Result 'I03' 'deux raccourcis crees sur le Bureau public' ((Test-Path $l1) -and (Test-Path $l2)) $desk
+if (Test-Path $l1) {
+    $b = [IO.File]::ReadAllBytes($l1)
+    Add-Result 'I04' 'raccourci marque Executer en tant qu''administrateur' (($b[0x15] -band 0x20) -ne 0) ''
+    $t = (New-Object -ComObject WScript.Shell).CreateShortcut($l1).TargetPath
+    Add-Result 'I05' 'le raccourci pointe vers fixit.bat installe' ($t -eq "$dest\fixit.bat") $t
+}
+$r = Invoke-Script "`"$dest\fixit.bat`"" '-H'
+Add-Result 'I06' 'fixit.bat installe fonctionne depuis ProgramData' ($r.Code -eq 0 -and $r.Out -match 'Utilisation') "code $($r.Code)"
+$p = Start-Process cmd.exe -ArgumentList ('/c ""{0}\Installer-FixIt.bat" -U -Y"' -f $root) -Wait -PassThru -WindowStyle Hidden
+$null = $p.Handle
+Add-Result 'I07' 'desinstallation : raccourcis et scripts supprimes' ($p.ExitCode -eq 0 -and -not (Test-Path $l1) -and -not (Test-Path $l2) -and -not (Test-Path "$dest\fixit.bat")) "code $($p.ExitCode)"
+
 # ---------------------------------------------------------------- Journal : coherence globale
 $all = Get-LogText
 Add-Result 'L01' 'chaque DEMARRAGE a un FIN' ((([regex]::Matches($all, 'DEMARRAGE')).Count) -eq (([regex]::Matches($all, '\| FIN ')).Count)) ''
