@@ -1,0 +1,37 @@
+name: Tests Windows
+
+on:
+  push:
+    branches: [ internal-2.3.0, 'test/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ windows-2022, windows-2025 ]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests FixIt (poste jetable, mode complet)
+        shell: powershell
+        run: .\tests\Test-FixIt.ps1 -Destructive -OutDir "$env:RUNNER_TEMP\resultats"
+
+      - name: Publier les resultats sur la branche ci-resultats
+        if: always()
+        shell: bash
+        run: |
+          mkdir pub && cd pub
+          git init -q -b "ci-resultats-${{ matrix.os }}"
+          git config user.name "ci"; git config user.email "ci@example.invalid"
+          cp -r "$RUNNER_TEMP/resultats/." . 2>/dev/null || true
+          echo "commit ${{ github.sha }}" > source.txt
+          git add -A
+          git commit -q -m "Resultats ${{ matrix.os }} pour ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "ci-resultats-${{ matrix.os }}"
