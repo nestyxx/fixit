@@ -30,6 +30,9 @@ Le code n'a **jamais été exécuté sous Windows**. À faire sur machines virtu
 | 13 | Machine D : option 5, `Y`, un disque valide, puis `N` à la dernière question | Aucune conversion |
 | 14 | Locale française : lancer `-C -Y` | Nom du journal correct (`fixit_AAAA-MM-JJ_HH-MM-SS.log`) |
 | 15 | Option 7 (optimisation) sur SSD puis sur HDD | TRIM sur SSD, défragmentation sur HDD |
+| 15b | Affichage des menus dans une console Windows en français | Textes lisibles, cadres alignés, aucun caractère déformé |
+| 15c | Questions oui/non (par exemple le nettoyage) | `O` accepte, `N` refuse, `Y` est ignoré |
+| 15d | Option 4 de System Tools (chkdsk) sur Windows en français | La vérification est planifiée sans rester bloquée sur la question de chkdsk |
 
 ## packet_handler.bat
 

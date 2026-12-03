@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions
 :: ============================================================================
-::  FixIt packet_handler (Win Tools) - system shortcuts, services, settings,
-::  packages and debloat.
-::  Original project: Ec-25/FixIt (MIT). This fork is maintained internally.
-::  See CHANGELOG.md for the list of changes. Keep this file ASCII only.
+::  FixIt packet_handler (Win Tools) - raccourcis systeme, services, reglages,
+::  paquets et debloat.
+::  Projet d'origine : Ec-25/FixIt (MIT). Ce fork est maintenu en interne.
+::  Voir CHANGELOG.md pour la liste des modifications. Garder ce fichier en ASCII.
 :: ============================================================================
 set "PH_VERSION=1.2.0"
 set "MODE="
@@ -15,27 +15,27 @@ set "restorePoint=0"
 set "GUARD_OK=1"
 set "RP_OK=1"
 
-:: Check administrative privileges
+:: Controle des droits administrateur
 net session >nul 2>&1
 if errorlevel 1 (
     color 4f
-    title Win Tools requires ADMINISTRATOR PRIVILEGES
-    echo The script is not running with administrative privileges.
-    echo Please run the script as administrator.
+    title Win Tools necessite les droits ADMINISTRATEUR
+    echo Le script n'est pas execute avec les droits administrateur.
+    echo Veuillez lancer le script en tant qu'administrateur.
     if "%~1"=="" pause
     exit /b 5
 )
 
-:: Logs live in a fixed, writable place
+:: Journaux dans un emplacement fixe et inscriptible
 set "LOGDIR=%ProgramData%\FixIt\logs"
 if not exist "%LOGDIR%" mkdir "%LOGDIR%" >nul 2>&1
 set "STAMP=run"
 for /f "delims=" %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HH-mm-ss" 2^>nul') do set "STAMP=%%i"
 set "LOGFILE=%LOGDIR%\packet_handler_%STAMP%.log"
-echo packet_handler %PH_VERSION% started %STAMP% >> "%LOGFILE%" 2>&1
+echo packet_handler %PH_VERSION% demarre %STAMP% >> "%LOGFILE%" 2>&1
 
 :: ---------------------------------------------------------------------------
-:: Flags (any order)
+:: Options, dans n'importe quel ordre
 :: ---------------------------------------------------------------------------
 :parse_args
 if "%~1"=="" goto :args_done
@@ -52,7 +52,7 @@ if /i "%~1"=="-M"      (set "MODE=M" & set "ARG_OK=1")
 if /i "%~1"=="-Y"      (set "SILENT=1" & set "ARG_OK=1")
 if /i "%~1"=="-FORCE"  (set "FORCE=1" & set "ARG_OK=1")
 if "%ARG_OK%"=="0" (
-    echo flag "%~1" not recognized
+    echo option "%~1" non reconnue
     set "MODE=H"
     set "RC=2"
 )
@@ -95,21 +95,21 @@ goto :ExitNow
 
 :Help
     echo Win Tools (packet_handler) %PH_VERSION%
-    echo Use: packet_handler.bat [-H] [-D ^| -S ^| -T ^| -U ^| -X ^| -M] [-Y] [-FORCE]
+    echo Utilisation : packet_handler.bat [-H] [-D ^| -S ^| -T ^| -U ^| -X ^| -M] [-Y] [-FORCE]
     echo.
-    echo Command line options:
-    echo   -H      Displays this help screen.
-    echo   -D      Debloat: remove pre-installed apps and a few consumer features.
-    echo   -S      Disable a short list of unneeded services.
-    echo   -T      Disable telemetry through policy and services.
-    echo   -U      Repair Windows Update ^(reset components, remove old FixIt blocks^).
-    echo   -X      Restore the default start type of services older versions disabled.
-    echo   -M      Open Microsoft Malicious Software Removal tool.
-    echo   -Y      Silent: no confirmation prompt and no pause.
-    echo   -FORCE  Allow -D on domain joined or Entra ID joined computers.
+    echo Options en ligne de commande :
+    echo   -H      Affiche cette aide.
+    echo   -D      Debloat : supprime les applications preinstallees et quelques fonctions grand public.
+    echo   -S      Desactive une courte liste de services inutiles.
+    echo   -T      Desactive la telemetrie par strategie et par services.
+    echo   -U      Repare Windows Update ^(reinitialise les composants, retire les blocages des anciennes versions^).
+    echo   -X      Restaure le demarrage par defaut des services desactives par les anciennes versions.
+    echo   -M      Ouvre l'outil de suppression de logiciels malveillants Microsoft.
+    echo   -Y      Silencieux : aucune confirmation ni pause.
+    echo   -FORCE  Autorise -D sur un poste joint a un domaine ou a Entra ID.
     echo.
-    echo Exit codes: 0 ok, 2 bad flag, 3 no restore point, 4 refused on managed computer, 5 not administrator.
-    echo Logs: %LOGDIR%
+    echo Codes de retour : 0 ok, 2 option inconnue, 3 point de restauration impossible, 4 refuse sur poste gere, 5 pas administrateur.
+    echo Journaux : %LOGDIR%
     goto :ExitNow
 
 :Finish
@@ -120,19 +120,19 @@ goto :ExitNow
     endlocal & exit /b %RC%
 
 :: ---------------------------------------------------------------------------
-:: Shared helpers
+:: Fonctions communes
 :: ---------------------------------------------------------------------------
 :Guard_Managed
-    :: Refuse risky changes on domain joined or Entra ID joined computers unless -FORCE
+    :: Refuse les changements risques sur un poste de domaine ou Entra ID sans -FORCE
     set "GUARD_OK=1"
     if "%FORCE%"=="1" goto :EOF
     set "MANAGED="
     powershell -NoProfile -Command "if ((Get-CimInstance Win32_ComputerSystem).PartOfDomain) { exit 1 } else { exit 0 }" >nul 2>&1
-    if errorlevel 1 set "MANAGED=domain"
+    if errorlevel 1 set "MANAGED=un domaine"
     dsregcmd /status 2>nul | findstr /i /c:"AzureAdJoined : YES" >nul && set "MANAGED=Entra ID"
     if defined MANAGED (
-        echo REFUSED: this computer is managed - %MANAGED% joined.
-        echo Policies of the organisation own these settings. Use -FORCE to override.
+        echo REFUSE : ce poste est gere, joint a %MANAGED%.
+        echo Les strategies de l'organisation gerent ces reglages. Utilisez -FORCE pour passer outre.
         set "GUARD_OK=0"
         set "RC=4"
     )
@@ -141,7 +141,7 @@ goto :ExitNow
 :Restore_Point
     set "RP_OK=1"
     if "%restorePoint%"=="1" goto :EOF
-    echo Creating a restore point...
+    echo Creation d'un point de restauration...
     reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore" /v SystemRestorePointCreationFrequency /t REG_DWORD /d 0 /f >nul 2>&1
     powershell -NoProfile -Command "try { Enable-ComputerRestore -Drive ($env:SystemDrive + '\'); Checkpoint-Computer -Description 'FixIt packet_handler' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
     set "RP_RC=%errorlevel%"
@@ -150,24 +150,24 @@ goto :ExitNow
         set "restorePoint=1"
         goto :EOF
     )
-    echo WARNING: the restore point could not be created.
+    echo ATTENTION : le point de restauration n'a pas pu etre cree.
     if "%SILENT%"=="1" (
         set "RP_OK=0"
         set "RC=3"
         goto :EOF
     )
-    choice /c YN /m "Continue WITHOUT a restore point"
+    choice /c ON /m "Continuer SANS point de restauration"
     if errorlevel 2 (set "RP_OK=0") else (set "restorePoint=1")
     goto :EOF
 
 :Disable_Service
-    echo Disabling service %~1
+    echo Desactivation du service %~1
     sc config "%~1" start= disabled >> "%LOGFILE%" 2>&1
     sc stop "%~1" >> "%LOGFILE%" 2>&1
     goto :EOF
 
 :Set_Start
-    :: %~1 = service, %~2 = auto / demand / delayed-auto / disabled
+    :: %~1 = service, %~2 = auto, demand, delayed-auto ou disabled
     sc config "%~1" start= %~2 >> "%LOGFILE%" 2>&1
     goto :EOF
 
@@ -180,19 +180,19 @@ goto :ExitNow
 :: Actions
 :: ---------------------------------------------------------------------------
 :Do_Services
-    :: Short, low risk list. Not touched on purpose: Netlogon, BITS, SysMain, defragsvc,
+    :: Liste courte et peu risquee. Volontairement non touches : Netlogon, BITS, SysMain, defragsvc,
     :: TapiSrv, BDESVC, CertPropSvc, RmSvc, PcaSvc, WbioSrvc, SharedAccess.
     call :Restore_Point
     if "%RP_OK%"=="0" goto :EOF
     for %%S in (Fax MapsBroker SNMPTRAP RemoteRegistry DiagTrack dmwappushservice) do call :Disable_Service %%S
-    echo Done.
+    echo Termine.
     goto :EOF
 
 :Do_Xbox
     call :Restore_Point
     if "%RP_OK%"=="0" goto :EOF
     for %%S in (XblGameSave XboxNetApiSvc XboxGipSvc) do call :Disable_Service %%S
-    echo Done.
+    echo Termine.
     goto :EOF
 
 :Do_Telemetry
@@ -201,36 +201,36 @@ goto :ExitNow
     reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" /v AllowTelemetry /t REG_DWORD /d 0 /f
     call :Disable_Service DiagTrack
     call :Disable_Service dmwappushservice
-    echo Telemetry policy set to 0. Note: Pro editions treat 0 as the Required level.
+    echo Strategie de telemetrie mise a 0. Note : les editions Pro traitent 0 comme le niveau Requis.
     goto :EOF
 
 :Do_UpdateReset
-    echo Removing update blocks set by older FixIt versions...
+    echo Suppression des blocages de mise a jour poses par les anciennes versions de FixIt...
     for %%K in ("HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" "HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WindowsUpdate\AU") do (
         reg delete %%K /v NoAutoUpdate /f >nul 2>&1
         reg delete %%K /v AUOptions /f >nul 2>&1
         reg delete %%K /v ScheduledInstallDay /f >nul 2>&1
         reg delete %%K /v ScheduledInstallTime /f >nul 2>&1
     )
-    :: *S-1-1-0 is the Everyone SID, valid on every Windows language
+    :: *S-1-1-0 est le SID du groupe Tout le monde, valable dans toutes les langues de Windows
     icacls "%WinDir%\System32\MusNotification.exe" /remove:d *S-1-1-0 >> "%LOGFILE%" 2>&1
     icacls "%WinDir%\System32\MusNotificationUx.exe" /remove:d *S-1-1-0 >> "%LOGFILE%" 2>&1
     icacls "%WinDir%\System32\MusNotification.exe" /setowner "NT SERVICE\TrustedInstaller" >> "%LOGFILE%" 2>&1
     icacls "%WinDir%\System32\MusNotificationUx.exe" /setowner "NT SERVICE\TrustedInstaller" >> "%LOGFILE%" 2>&1
     call :Set_Start BITS demand
     call :Set_Start wuauserv demand
-    echo Resetting Windows Update components...
+    echo Reinitialisation des composants Windows Update...
     for %%S in (wuauserv cryptsvc bits msiserver) do net stop %%S /y >> "%LOGFILE%" 2>&1
     if exist "%SystemRoot%\SoftwareDistribution.old" rd /s /q "%SystemRoot%\SoftwareDistribution.old" >> "%LOGFILE%" 2>&1
     if exist "%SystemRoot%\System32\catroot2.old" rd /s /q "%SystemRoot%\System32\catroot2.old" >> "%LOGFILE%" 2>&1
     if exist "%SystemRoot%\SoftwareDistribution" ren "%SystemRoot%\SoftwareDistribution" SoftwareDistribution.old >> "%LOGFILE%" 2>&1
     if exist "%SystemRoot%\System32\catroot2" ren "%SystemRoot%\System32\catroot2" catroot2.old >> "%LOGFILE%" 2>&1
     for %%S in (cryptsvc bits wuauserv msiserver) do net start %%S >> "%LOGFILE%" 2>&1
-    echo Windows Update components reset. Check for updates in Windows Update.
+    echo Composants Windows Update reinitialises. Recherchez les mises a jour dans Windows Update.
     goto :EOF
 
 :Do_ServicesRestore
-    echo Restoring default start types of services disabled by older versions...
+    echo Restauration du demarrage par defaut des services desactives par les anciennes versions...
     call :Set_Start defragsvc demand
     call :Set_Start SysMain auto
     call :Set_Start TapiSrv demand
@@ -245,100 +245,100 @@ goto :ExitNow
     powershell -NoProfile -Command "if ((Get-CimInstance Win32_ComputerSystem).PartOfDomain) { exit 1 } else { exit 0 }" >nul 2>&1
     if errorlevel 1 (call :Set_Start Netlogon auto) else (call :Set_Start Netlogon demand)
     for %%S in (SysMain PcaSvc RmSvc TrkWks) do sc start %%S >> "%LOGFILE%" 2>&1
-    echo Done. Defaults are those of Windows 10 and 11 client editions. Reboot the computer.
+    echo Termine. Valeurs par defaut des editions client de Windows 10 et 11. Redemarrez le poste.
     goto :EOF
 
 :Do_Debloat
     call :Guard_Managed
     if "%GUARD_OK%"=="0" goto :EOF
     echo.
-    echo The Debloat option removes pre-installed Windows apps for ALL users and turns off
-    echo consumer features. It does NOT disable Windows Update, does NOT edit the hosts file,
-    echo does NOT add firewall rules and does NOT remove OneDrive.
-    echo Removed apps can be restored with Packages option 5 or from the Microsoft Store.
-    echo Do not turn off the computer or close this window during the execution.
+    echo L'option Debloat supprime les applications Windows preinstallees pour TOUS les utilisateurs et desactive
+    echo les fonctions grand public. Elle NE desactive PAS Windows Update, NE modifie PAS le fichier hosts,
+    echo N'ajoute PAS de regles de pare-feu et NE supprime PAS OneDrive.
+    echo Les applications supprimees se restaurent avec l'option 5 du menu Paquets ou depuis le Microsoft Store.
+    echo N'eteignez pas l'ordinateur et ne fermez pas cette fenetre pendant l'execution.
     echo.
     if "%SILENT%"=="0" (
-        choice /c YN /m "Are you sure"
+        choice /c ON /m "Etes-vous sur"
         if errorlevel 2 goto :EOF
     )
     call :Restore_Point
     if "%RP_OK%"=="0" goto :EOF
 
-    echo Uninstalling default apps...
-    :: Kept on purpose: Snipping Tool, Camera, Sound Recorder, Alarms, OneNote, People,
-    :: Mail and Calendar, Phone Link, Dolby Access and the Keeper password manager.
+    echo Desinstallation des applications par defaut...
+    :: Conserves volontairement : Capture d'ecran, Appareil photo, Enregistreur vocal, Alarmes, OneNote, Contacts,
+    :: Courrier et Calendrier, Lien avec le telephone, Dolby Access et le gestionnaire de mots de passe Keeper.
     set "apps=Microsoft.549981C3F5F10 Microsoft.3DBuilder Microsoft.Appconnector Microsoft.BingFinance Microsoft.BingNews Microsoft.BingSports Microsoft.BingTranslator Microsoft.BingWeather Microsoft.BingFoodAndDrink Microsoft.BingHealthAndFitness Microsoft.BingTravel Microsoft.GamingServices Microsoft.MicrosoftOfficeHub Microsoft.MicrosoftPowerBIForWindows Microsoft.MicrosoftSolitaireCollection Microsoft.MinecraftUWP Microsoft.NetworkSpeedTest Microsoft.Print3D Microsoft.SkypeApp Microsoft.Wallet Microsoft.WindowsMaps Microsoft.WindowsPhone Microsoft.Xbox.TCUI Microsoft.XboxApp Microsoft.XboxGameOverlay Microsoft.XboxGamingOverlay Microsoft.XboxSpeechToTextOverlay Microsoft.ZuneMusic Microsoft.ZuneVideo Microsoft.CommsPhone Microsoft.ConnectivityStore Microsoft.GetHelp Microsoft.Getstarted Microsoft.Messaging Microsoft.Office.Sway Microsoft.OneConnect Microsoft.WindowsFeedbackHub Microsoft.Microsoft3DViewer Microsoft.WindowsReadingList Microsoft.MixedReality.Portal 2FE3CB00.PicsArt-PhotoStudio 46928bounde.EclipseManager 4DF9E0F8.Netflix 613EBCEA.PolarrPhotoEditorAcademicEdition 6Wunderkinder.Wunderlist 7EE7776C.LinkedInforWindows 89006A2E.AutodeskSketchBook 9E2F88E3.Twitter A278AB0D.DisneyMagicKingdoms A278AB0D.MarchofEmpires ActiproSoftwareLLC.562882FEEB491 CAF9E577.Plex ClearChannelRadioDigital.iHeartRadio D52A8D61.FarmVille2CountryEscape D5EA27B7.Duolingo-LearnLanguagesforFree DB6EA5DB.CyberLinkMediaSuiteEssentials Drawboard.DrawboardPDF Facebook.Facebook Fitbit.FitbitCoach Flipboard.Flipboard GAMELOFTSA.Asphalt8Airborne NORDCURRENT.COOKINGFEVER PandoraMediaInc.29680B314EFC2 Playtika.CaesarsSlotsFreeCasino ShazamEntertainmentLtd.Shazam SlingTVLLC.SlingTV SpotifyAB.SpotifyMusic ThumbmunkeysLtd.PhototasticCollage TuneIn.TuneInRadio WinZipComputing.WinZipUniversal XINGAG.XING flaregamesGmbH.RoyalRevolt2 king.com.* A025C540.Yandex.Music"
     powershell -NoProfile -Command "$apps=@('%apps: =','%'); foreach ($n in $apps) { Write-Host ('Removing ' + $n); Get-AppxPackage -Name $n -AllUsers | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue; Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -like $n } | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null }" >> "%LOGFILE%" 2>&1
 
-    echo Preventing apps from re-installing...
+    echo Blocage de la reinstallation des applications...
     set "cdm=ContentDeliveryAllowed FeatureManagementEnabled OemPreInstalledAppsEnabled PreInstalledAppsEnabled PreInstalledAppsEverEnabled SilentInstalledAppsEnabled SubscribedContent-314559Enabled SubscribedContent-338387Enabled SubscribedContent-338388Enabled SubscribedContent-338389Enabled SubscribedContent-338393Enabled SubscribedContentEnabled SystemPaneSuggestionsEnabled"
     for %%i in (%cdm%) do reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v %%i /t REG_DWORD /d 0 /f >> "%LOGFILE%" 2>&1
     reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsConsumerFeatures" /t REG_DWORD /d 1 /f >> "%LOGFILE%" 2>&1
 
-    echo Disabling unneeded Windows services...
+    echo Desactivation des services Windows inutiles...
     set "services=diagnosticshub.standardcollector.service DiagTrack dmwappushservice lfsvc MapsBroker NetTcpPortSharing RemoteRegistry WMPNetworkSvc XblAuthManager XblGameSave XboxNetApiSvc"
     for %%i in (%services%) do call :Disable_Service %%i
 
-    echo Disabling telemetry through policy...
+    echo Desactivation de la telemetrie par strategie...
     reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" /v "AllowTelemetry" /t REG_DWORD /d 0 /f >> "%LOGFILE%" 2>&1
 
-    echo Disabling peer to peer delivery of updates...
+    echo Desactivation de la distribution des mises a jour en pair a pair...
     reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization" /v "DODownloadMode" /t REG_DWORD /d 0 /f >> "%LOGFILE%" 2>&1
 
-    echo Done. Sign out or restart the computer to finish. Log: %LOGFILE%
+    echo Termine. Fermez la session ou redemarrez le poste pour finir. Journal : %LOGFILE%
     goto :EOF
 
 :Do_OneDrive
-    echo WARNING: this removes OneDrive from this computer and disables file sync by policy.
-    echo Do NOT use it on computers that sync SharePoint or OneDrive for Business.
-    echo The user OneDrive folder is never deleted unless it is empty.
+    echo ATTENTION : cette operation supprime OneDrive de ce poste et desactive la synchronisation par strategie.
+    echo NE PAS l'utiliser sur un poste qui synchronise SharePoint ou OneDrive Entreprise.
+    echo Le dossier OneDrive de l'utilisateur n'est jamais supprime, sauf s'il est vide.
     echo.
-    choice /c YN /m "Remove OneDrive"
+    choice /c ON /m "Supprimer OneDrive"
     if errorlevel 2 goto :EOF
     call :Restore_Point
     if "%RP_OK%"=="0" goto :EOF
-    echo Kill OneDrive process
+    echo Arret du processus OneDrive
     taskkill /f /im OneDrive.exe >nul 2>&1
-    echo Remove OneDrive
+    echo Desinstallation de OneDrive
     if exist "%SystemRoot%\System32\OneDriveSetup.exe" "%SystemRoot%\System32\OneDriveSetup.exe" /uninstall
     if exist "%SystemRoot%\SysWOW64\OneDriveSetup.exe" "%SystemRoot%\SysWOW64\OneDriveSetup.exe" /uninstall
-    echo Removing OneDrive leftovers
+    echo Suppression des restes de OneDrive
     rmdir /s /q "%localappdata%\Microsoft\OneDrive" >> "%LOGFILE%" 2>&1
     rmdir /s /q "%programdata%\Microsoft OneDrive" >> "%LOGFILE%" 2>&1
     rmdir /s /q "%systemdrive%\OneDriveTemp" >> "%LOGFILE%" 2>&1
-    :: Non recursive: only removes the folder when it is empty
+    :: Non recursif : ne supprime le dossier que s'il est vide
     rmdir "%userprofile%\OneDrive" >nul 2>&1
-    echo Disable OneDrive via policy
+    echo Desactivation de OneDrive par strategie
     reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\OneDrive" /v "DisableFileSyncNGSC" /t REG_DWORD /d 1 /f
-    echo Remove OneDrive from explorer sidebar
+    echo Retrait de OneDrive du volet de navigation de l'explorateur
     reg add "HKCR\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" /v "System.IsPinnedToNameSpaceTree" /t REG_DWORD /d 0 /f
     reg add "HKCR\Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" /v "System.IsPinnedToNameSpaceTree" /t REG_DWORD /d 0 /f
-    echo Removing run hook for new users
+    echo Retrait du lancement automatique pour les nouveaux utilisateurs
     reg load "HKU\FixItDefault" "C:\Users\Default\NTUSER.DAT" >nul 2>&1
     if not errorlevel 1 (
         reg delete "HKU\FixItDefault\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "OneDriveSetup" /f >nul 2>&1
         reg unload "HKU\FixItDefault" >nul 2>&1
     )
-    echo Removing start menu entry and scheduled tasks
+    echo Suppression du raccourci du menu Demarrer et des taches planifiees
     del /f /q "%userprofile%\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\OneDrive.lnk" >nul 2>&1
     powershell -NoProfile -Command "Get-ScheduledTask -TaskName 'OneDrive*' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false" >> "%LOGFILE%" 2>&1
     call :Restart_Explorer
-    echo OneDrive removed. To undo: winget install Microsoft.OneDrive and delete the policy value DisableFileSyncNGSC.
+    echo OneDrive supprime. Pour annuler : winget install Microsoft.OneDrive et supprimez la valeur de strategie DisableFileSyncNGSC.
     goto :EOF
 
 :Do_Office_Uninstall
-    :: Official Microsoft Support and Recovery Assistant scrub tool, signature checked before it runs.
+    :: Outil officiel Microsoft Support and Recovery Assistant, signature verifiee avant lancement.
     set "SARA=%TEMP%\SetupProd_OffScrub.exe"
-    echo Downloading the Microsoft Office uninstall tool...
+    echo Telechargement de l'outil de desinstallation de Microsoft Office...
     powershell -NoProfile -Command "try { Invoke-WebRequest -UseBasicParsing -Uri 'https://aka.ms/SaRA-officeUninstallFromPC' -OutFile '%SARA%' -ErrorAction Stop } catch { exit 1 }"
     if errorlevel 1 (
-        echo Download failed.
+        echo Echec du telechargement.
         goto :EOF
     )
     powershell -NoProfile -Command "$s = Get-AuthenticodeSignature '%SARA%'; if ($s.Status -eq 'Valid' -and $s.SignerCertificate.Subject -like '*O=Microsoft Corporation*') { exit 0 } else { exit 1 }"
     if errorlevel 1 (
-        echo ERROR: the downloaded file has no valid Microsoft signature. It was deleted.
+        echo ERREUR : le fichier telecharge n'a pas de signature Microsoft valide. Il a ete supprime.
         del /f /q "%SARA%"
         goto :EOF
     )
@@ -360,24 +360,24 @@ echo.       ====================================================================
 echo.       =                                    WIN TOOLS                                    =
 echo.       ===================================================================================
 echo.       =                                                                                 =
-echo.       =        1]     System Tools Shortcuts                                            =
+echo.       =        1]     Raccourcis des outils systeme                                     =
 echo.       =                                                                                 =
-echo.       =        2]     Process and Services                                              =
+echo.       =        2]     Processus et services                                             =
 echo.       =                                                                                 =
-echo.       =        3]     System Settings                                                   =
+echo.       =        3]     Reglages systeme                                                  =
 echo.       =                                                                                 =
-echo.       =        4]     Packages                                                          =
+echo.       =        4]     Paquets et applications                                           =
 echo.       =                                                                                 =
 echo.       =        5]     Debloat                                                           =
 echo.       =                                                                                 =
-echo.       =        EXIT                                                                     =
-echo.       =        0]     Go Out                                                            =
+echo.       =        QUITTER                                                                  =
+echo.       =        0]     Quitter                                                           =
 echo.       =                                                                                 =
 echo.       ===================================================================================
-echo.                                          by Ec25 - maintained internally
+echo.                                          par Ec25 - maintenu en interne
 echo.
 set "option="
-set /p option="Option: "
+set /p option="Option : "
 if "%option%"=="0" goto :ExitNow
 if "%option%"=="1" goto :system_shortcuts
 if "%option%"=="2" goto :process_and_services
@@ -393,27 +393,27 @@ goto :menu
 cls
 echo.
 echo.       ===================================================================================
-echo.       =                                    SHORTCUTS                                    =
+echo.       =                                    RACCOURCIS                                   =
 echo.       ===================================================================================
 echo.       =                                                                                 =
-echo.       =      1]   About Windows                 11]   Internet Options                  =
-echo.       =      2]   Change UAC Settings           12]   Internet Protocol Configuration   =
-echo.       =      3]   Security and Maintenance      13]   Performance Monitor               =
-echo.       =      4]   Windows Troubleshooting       14]   Resource Monitor                  =
-echo.       =      5]   Computer Management           15]   Task Manager                      =
-echo.       =      6]   System Information            16]   Registry Editor                   =
-echo.       =      7]   Users Information             17]   System Restore                    =
-echo.       =      8]   Event Viewer                  18]   System Configuration              =
-echo.       =      9]   Programs                      19]   DirectX Diagnostic Tool           =
-echo.       =     10]   System Properties             20]   Microsoft Malicious Software Rem. =
+echo.       =      1]   A propos de Windows           11]   Options Internet                  =
+echo.       =      2]   Parametres UAC                12]   Configuration IP                  =
+echo.       =      3]   Securite et maintenance       13]   Moniteur de performances          =
+echo.       =      4]   Depannage Windows             14]   Moniteur de ressources            =
+echo.       =      5]   Gestion de l'ordinateur       15]   Gestionnaire des taches           =
+echo.       =      6]   Informations systeme          16]   Editeur du registre               =
+echo.       =      7]   Utilisateurs locaux            17]   Restauration du systeme          =
+echo.       =      8]   Observateur d'evenements      18]   Configuration du systeme          =
+echo.       =      9]   Programmes                    19]   Diagnostic DirectX                =
+echo.       =     10]   Proprietes systeme            20]   Logiciels malveillants            =
 echo.       =                                                                                 =
-echo.       =      0]   Exit                                                                  =
+echo.       =      0]   Retour                                                                =
 echo.       =                                                                                 =
 echo.       ===================================================================================
-echo.                                         by Ec25
+echo.                                         par Ec25
 echo.
 set "option="
-set /p option="Option: "
+set /p option="Option : "
 if "%option%"=="0" goto :menu
 if "%option%"=="1" winver
 if "%option%"=="2" UserAccountControlSettings
@@ -442,28 +442,28 @@ goto :system_shortcuts
 cls
 echo.
 echo.       ===================================================================================
-echo.       =                             PROCESSES AND SERVICES                              =
+echo.       =                             PROCESSUS ET SERVICES                               =
 echo.       ===================================================================================
 echo.       =                                                                                 =
-echo.       =      1]  Stop Unnecessary Services (short safe list)                            =
+echo.       =      1]  Arreter les services inutiles, liste courte et sure                    =
 echo.       =                                                                                 =
-echo.       =      2]  Stop Xbox Services                                                     =
+echo.       =      2]  Arreter les services Xbox                                              =
 echo.       =                                                                                 =
-echo.       =      3]  Recover Deleted Files                                                  =
+echo.       =      3]  Recuperer des fichiers supprimes                                       =
 echo.       =                                                                                 =
-echo.       =      4]  Disable Telemetry Collection                                           =
+echo.       =      4]  Desactiver la collecte de telemetrie                                   =
 echo.       =                                                                                 =
-echo.       =      5]  Repair Windows Update (reset components)                               =
+echo.       =      5]  Reparer Windows Update, reinitialisation des composants                =
 echo.       =                                                                                 =
-echo.       =      6]  Restore services disabled by older FixIt versions                      =
+echo.       =      6]  Restaurer les services desactives par les anciennes versions           =
 echo.       =                                                                                 =
-echo.       =      0]   Go Back                                                               =
+echo.       =      0]   Retour                                                                =
 echo.       =                                                                                 =
 echo.       ===================================================================================
-echo.                                         by Ec25
+echo.                                         par Ec25
 echo.
 set "option="
-set /p option="Option: "
+set /p option="Option : "
 if "%option%"=="0" goto :menu
 if "%option%"=="1" call :Do_Services
 if "%option%"=="2" call :Do_Xbox
@@ -477,18 +477,18 @@ goto :process_and_services
 :Recover_Files
     where winfr >nul 2>&1
     if errorlevel 1 (
-        echo Windows File Recovery is not installed. Opening the Microsoft Store page...
+        echo Windows File Recovery n'est pas installe. Ouverture de la page du Microsoft Store...
         start "" "https://apps.microsoft.com/store/detail/windows-file-recovery/9N26S50LN705"
         goto :EOF
     )
-    echo The recovery destination MUST be a different drive than the source.
-    echo Write drives without a trailing backslash, for example C: or D:
+    echo La destination de la recuperation DOIT etre un autre lecteur que la source.
+    echo Ecrivez les lecteurs sans barre oblique inverse finale, par exemple C: ou D:
     set "search="
     set "save="
     set "filters="
-    set /p search="Location to Search (example C:): "
-    set /p save="Location to Store the Found (example D:\Recovered): "
-    set /p filters="Filters (example /n Users\name\Downloads\ /n *.pdf): "
+    set /p search="Lecteur a analyser, exemple C: : "
+    set /p save="Dossier de destination, exemple D:\Recupere : "
+    set /p filters="Filtres, exemple /n Users\nom\Downloads\ /n *.pdf : "
     winfr "%search%" "%save%" /regular %filters%
     goto :EOF
 
@@ -496,29 +496,29 @@ goto :process_and_services
 cls
 echo.
 echo.       ===================================================================================
-echo.       =                                 SYSTEM SETTINGS                                 =
+echo.       =                                 REGLAGES SYSTEME                                =
 echo.       ===================================================================================
 echo.       =                                                                                 =
-echo.       =      1]  Activate Old Photo Viewer                                              =
-echo.       =      2]  UAC: prompt for credentials on the secure desktop (stricter)           =
-echo.       =      3]  UAC: restore the Windows default prompt                                =
-echo.       =      4]  Windows 11: use the old context menu                                   =
-echo.       =      5]  Windows 11: return to the new context menu                             =
-echo.       =      6]  Start Chrome and Edge without extensions                               =
-echo.       =      7]  PowerShell script execution policy                                     =
-echo.       =      8]  Windows SmartScreen (disable only for sandbox or test machines)        =
-echo.       =      9]  GodMode folder                                                         =
+echo.       =      1]  Activer l'ancienne visionneuse de photos                               =
+echo.       =      2]  UAC : identifiants sur le bureau securise, plus strict                 =
+echo.       =      3]  UAC : restaurer le comportement par defaut de Windows                  =
+echo.       =      4]  Windows 11 : ancien menu contextuel                                    =
+echo.       =      5]  Windows 11 : retour au nouveau menu contextuel                         =
+echo.       =      6]  Lancer Chrome et Edge sans extensions                                  =
+echo.       =      7]  Strategie d'execution des scripts PowerShell                           =
+echo.       =      8]  Windows SmartScreen, a desactiver seulement sur poste de test          =
+echo.       =      9]  Dossier GodMode                                                        =
 echo.       =                                                                                 =
-echo.       =                ================= USER CONTROLS =================                =
-echo.       =     10]  Change User Password                                                   =
+echo.       =                ============== UTILISATEURS ==============                       =
+echo.       =     10]  Changer le mot de passe d'un utilisateur                               =
 echo.       =                                                                                 =
-echo.       =      0]   Go Back                                                               =
+echo.       =      0]   Retour                                                                =
 echo.       =                                                                                 =
 echo.       ===================================================================================
-echo.                                          by Ec25
+echo.                                          par Ec25
 echo.
 set "option="
-set /p option="Option: "
+set /p option="Option : "
 if "%option%"=="0" goto :menu
 if "%option%"=="1" call :Set_PhotoViewer
 if "%option%"=="2" reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v "ConsentPromptBehaviorAdmin" /t REG_DWORD /d 1 /f
@@ -532,7 +532,7 @@ if "%option%"=="5" (
     call :Restart_Explorer
 )
 if "%option%"=="6" (
-    rem start resolves the browser through the App Paths registry, whatever the install folder
+    rem start retrouve le navigateur via le registre App Paths, quel que soit le dossier
     start "" chrome --disable-extensions
     start "" msedge --disable-extensions
 )
@@ -544,7 +544,7 @@ pause
 goto :system_settings
 
 :Set_PhotoViewer
-    :: activates the registry keys needed to run the old Windows photo viewer
+    :: active les cles de registre de l'ancienne visionneuse de photos Windows
     reg add "HKCR\PhotoViewer.FileAssoc.Bitmap" /v "ImageOptionFlags" /t REG_DWORD /d 1 /f
     reg add "HKCR\PhotoViewer.FileAssoc.Bitmap" /v "FriendlyTypeName" /t REG_EXPAND_SZ /d "@%%ProgramFiles%%\Windows Photo Viewer\PhotoViewer.dll,-3056" /f
     reg add "HKCR\PhotoViewer.FileAssoc.Bitmap\DefaultIcon" /ve /t REG_EXPAND_SZ /d "%%SystemRoot%%\System32\imageres.dll,-70" /f
@@ -556,10 +556,10 @@ goto :system_settings
     goto :EOF
 
 :Set_ExecutionPolicy
-    echo 1] RemoteSigned - local scripts run, downloaded scripts must be signed (recommended)
-    echo 2] AllSigned    - every script must be signed (breaks unsigned internal scripts)
-    echo 3] Restore the Windows default (remove the values set here)
-    choice /c 123 /m "Choice"
+    echo 1] RemoteSigned - les scripts locaux s'executent, les scripts telecharges doivent etre signes, recommande
+    echo 2] AllSigned    - tous les scripts doivent etre signes, bloque les scripts internes non signes
+    echo 3] Restaurer la valeur par defaut de Windows, supprime les valeurs posees ici
+    choice /c 123 /m "Choix"
     if errorlevel 3 (
         reg delete "HKLM\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell" /v ExecutionPolicy /f
         reg delete "HKCU\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell" /v ExecutionPolicy /f
@@ -573,9 +573,9 @@ goto :system_settings
     goto :EOF
 
 :Set_SmartScreen
-    echo 1] Disable SmartScreen and the Edge phishing filter (sandbox or test machines only)
-    echo 2] Enable SmartScreen again (remove the policy values)
-    choice /c 12 /m "Choice"
+    echo 1] Desactiver SmartScreen et le filtre anti-hameconnage d'Edge, postes de test uniquement
+    echo 2] Reactiver SmartScreen, supprime les valeurs de strategie
+    choice /c 12 /m "Choix"
     if errorlevel 2 (
         reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\System" /v EnableSmartScreen /f
         reg delete "HKLM\SOFTWARE\Policies\Microsoft\MicrosoftEdge\PhishingFilter" /v EnabledV9 /f
@@ -599,9 +599,9 @@ goto :system_settings
     net user
     echo.
     set "user="
-    set /p user="Enter the username to change the password (empty to cancel): "
+    set /p user="Nom d'utilisateur dont changer le mot de passe, vide pour annuler : "
     if "%user%"=="" goto :EOF
-    :: The asterisk makes Windows ask for the password itself, hidden and typed twice
+    :: L'asterisque fait demander le mot de passe par Windows lui-meme, masque et saisi deux fois
     net user "%user%" *
     goto :EOF
 
@@ -609,27 +609,27 @@ goto :system_settings
 cls
 echo.
 echo.       ===================================================================================
-echo.       =                                    PACKAGES                                     =
+echo.       =                                    PAQUETS ET APPLICATIONS                      =
 echo.       ===================================================================================
 echo.       =                                                                                 =
-echo.       =       1]  Uninstall a Third Party Application (winget)                          =
-echo.       =       2]  Uninstall a Windows App                                               =
-echo.       =       3]  Uninstall Microsoft Office (Microsoft scrub tool)                     =
-echo.       =       4]  Uninstall OneDrive                                                    =
-echo.       =       5]  Re-register All Windows Apps                                          =
-echo.       =       6]  Re-register One Windows App                                           =
-echo.       =       7]  HEVC (H.265) Video Extension (Microsoft Store page)                   =
-echo.       =       8]  Install Microsoft 365 Apps (winget, needs a Microsoft 365 license)    =
+echo.       =       1]  Desinstaller une application tierce, winget                           =
+echo.       =       2]  Desinstaller une application Windows                                  =
+echo.       =       3]  Desinstaller Microsoft Office, outil Microsoft                        =
+echo.       =       4]  Desinstaller OneDrive                                                 =
+echo.       =       5]  Reenregistrer toutes les applications Windows                         =
+echo.       =       6]  Reenregistrer une application Windows                                 =
+echo.       =       7]  Extension video HEVC H.265, page du Microsoft Store                   =
+echo.       =       8]  Installer Microsoft 365 Apps, winget, licence M365 requise            =
 echo.       =       9]  PowerToys                                                             =
-echo.       =      10]  Update All Apps (winget)                                              =
+echo.       =      10]  Mettre a jour toutes les applications, winget                         =
 echo.       =                                                                                 =
 echo.       =       0]  Go Back                                                               =
 echo.       =                                                                                 =
 echo.       ===================================================================================
-echo.                                          by Ec25
+echo.                                          par Ec25
 echo.
 set "option="
-set /p option="Option: "
+set /p option="Option : "
 if "%option%"=="0" goto :menu
 if "%option%"=="1" call :Uninstall_App
 if "%option%"=="2" call :Uninstall_Appx
@@ -647,11 +647,11 @@ goto :packages
 :Uninstall_App
     winget list
     echo.
-    echo Type the name or the Id of the application as shown in the list above.
+    echo Saisissez le nom ou l'Id de l'application tel qu'affiche dans la liste ci-dessus.
     set "produn="
-    set /p produn="Application (empty to cancel): "
+    set /p produn="Application, vide pour annuler : "
     if "%produn%"=="" goto :EOF
-    choice /c YN /m "Uninstall %produn%"
+    choice /c ON /m "Desinstaller %produn%"
     if errorlevel 2 goto :EOF
     winget uninstall "%produn%"
     goto :EOF
@@ -659,11 +659,11 @@ goto :packages
 :Uninstall_Appx
     powershell -NoProfile -Command "Get-AppxPackage | Select-Object Name, PackageFullName | Format-Table -AutoSize"
     echo.
-    echo Type the PackageFullName (right column) of the app to uninstall.
+    echo Saisissez le PackageFullName, colonne de droite, de l'application a desinstaller.
     set "appak="
-    set /p appak="PackageFullName (empty to cancel): "
+    set /p appak="PackageFullName, vide pour annuler : "
     if "%appak%"=="" goto :EOF
-    choice /c YN /m "Uninstall %appak%"
+    choice /c ON /m "Desinstaller %appak%"
     if errorlevel 2 goto :EOF
     powershell -NoProfile -Command "Remove-AppxPackage -Package '%appak%'"
     goto :EOF
@@ -671,10 +671,10 @@ goto :packages
 :Register_One_Appx
     powershell -NoProfile -Command "Get-AppxPackage -AllUsers | Select-Object Name, PackageFullName | Format-Table -AutoSize"
     echo.
-    echo Type the PackageFullName (right column) of the app to register again.
+    echo Saisissez le PackageFullName, colonne de droite, de l'application a reenregistrer.
     set "appname="
-    set /p appname="PackageFullName (empty to cancel): "
+    set /p appname="PackageFullName, vide pour annuler : "
     if "%appname%"=="" goto :EOF
     powershell -NoProfile -Command "Add-AppxPackage -DisableDevelopmentMode -Register 'C:\Program Files\WindowsApps\%appname%\AppXManifest.xml'"
-    echo In some cases a reboot is required for it to take effect.
+    echo Dans certains cas, un redemarrage est necessaire.
     goto :EOF

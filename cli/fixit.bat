@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableExtensions
 :: ============================================================================
-::  FixIt - Windows repair and cleanup tool
-::  Original project: Ec-25/FixIt (MIT). This fork is maintained internally.
-::  See CHANGELOG.md for the list of changes. Keep this file ASCII only.
+::  FixIt - outil de reparation et de nettoyage Windows
+::  Projet d'origine : Ec-25/FixIt (MIT). Ce fork est maintenu en interne.
+::  Voir CHANGELOG.md pour la liste des modifications. Garder ce fichier en ASCII.
 :: ============================================================================
 set "FIXIT_VERSION=2.3.0"
 set "MODE="
@@ -12,28 +12,28 @@ set "SILENT=0"
 set "CLEARLOGS=0"
 set "RC=0"
 
-:: Check administrative privileges
+:: Controle des droits administrateur
 net session >nul 2>&1
 if errorlevel 1 (
     color 4f
-    title FixIt requires ADMINISTRATOR PRIVILEGES
-    echo The script is not running with administrative privileges.
-    echo Please run the script as administrator.
+    title FixIt necessite les droits ADMINISTRATEUR
+    echo Le script n'est pas execute avec les droits administrateur.
+    echo Veuillez lancer le script en tant qu'administrateur.
     if "%~1"=="" pause
     exit /b 5
 )
 
-:: Logs live in a fixed, writable place (works from scheduled tasks and read-only folders)
+:: Journaux dans un emplacement fixe et inscriptible, valable pour les taches planifiees
 set "LOGDIR=%ProgramData%\FixIt\logs"
 if not exist "%LOGDIR%" mkdir "%LOGDIR%" >nul 2>&1
 set "STAMP=run"
 for /f "delims=" %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HH-mm-ss" 2^>nul') do set "STAMP=%%i"
 set "LOGFILE=%LOGDIR%\fixit_%STAMP%.log"
-echo FixIt %FIXIT_VERSION% started %STAMP% >> "%LOGFILE%" 2>&1
+echo FixIt %FIXIT_VERSION% demarre %STAMP% >> "%LOGFILE%" 2>&1
 
 :: ---------------------------------------------------------------------------
-:: Flags (any order): -R repair, -C clean, -B basic, -F full, -Y silent (no
-:: prompt, no pause), -L also clear event logs (backup exported first), -H help
+:: Options, dans n'importe quel ordre : -R reparation, -C nettoyage, -B basique, -F complet,
+:: -Y silencieux sans confirmation ni pause, -L efface aussi les journaux apres export, -H aide
 :: ---------------------------------------------------------------------------
 :parse_args
 if "%~1"=="" goto :args_done
@@ -50,7 +50,7 @@ if /i "%~1"=="-F"      (set "LEVEL=F" & set "ARG_OK=1")
 if /i "%~1"=="-Y"      (set "SILENT=1" & set "ARG_OK=1")
 if /i "%~1"=="-L"      (set "CLEARLOGS=1" & set "ARG_OK=1")
 if "%ARG_OK%"=="0" (
-    echo flag "%~1" not recognized
+    echo option "%~1" non reconnue
     set "MODE=H"
     set "RC=2"
 )
@@ -73,26 +73,26 @@ goto :Finish
 
 :Help
     echo FixIt %FIXIT_VERSION%
-    echo Use: fixit.bat [-H] [-R ^| -C] [-B ^| -F] [-Y] [-L]
+    echo Utilisation : fixit.bat [-H] [-R ^| -C] [-B ^| -F] [-Y] [-L]
     echo.
-    echo Command line options:
-    echo   -H   Displays this help screen.
-    echo   -R   Run the system repair block.
-    echo   -C   Run the system cleanup block.
-    echo   -B   Basic level (default).
-    echo   -F   Full level.
-    echo   -Y   Silent: no confirmation prompt and no pause (scheduled tasks, RMM).
-    echo   -L   With -C -F: also clear Windows event logs (a backup is exported first).
+    echo Options en ligne de commande :
+    echo   -H   Affiche cette aide.
+    echo   -R   Lance la reparation du systeme.
+    echo   -C   Lance le nettoyage du systeme.
+    echo   -B   Niveau basique, par defaut.
+    echo   -F   Niveau complet.
+    echo   -Y   Silencieux : aucune confirmation ni pause, pour les taches planifiees et le RMM.
+    echo   -L   Avec -C -F : efface aussi les journaux d'evenements, apres export de sauvegarde.
     echo.
-    echo Levels:
-    echo   Repair basic: sfc, DISM ScanHealth, DISM CheckHealth.
-    echo   Repair full : basic + DISM StartComponentCleanup/RestoreHealth + disk optimize.
-    echo   Clean basic : temp files of all profiles, Windows temp, recycle bin, DNS cache.
-    echo   Clean full  : basic + recent files, error reports, Windows Update download
-    echo                 cache, Delivery Optimization cache, DISM component cleanup.
+    echo Niveaux :
+    echo   Reparation basique : sfc, DISM ScanHealth, DISM CheckHealth.
+    echo   Reparation complete : basique + DISM StartComponentCleanup et RestoreHealth + optimisation du disque.
+    echo   Nettoyage basique : temp de tous les profils, temp Windows, corbeille, cache DNS.
+    echo   Nettoyage complet : basique + fichiers recents, rapports d'erreurs, cache de
+    echo                       telechargement Windows Update, cache Delivery Optimization, DISM.
     echo.
-    echo Exit codes: 0 ok, 1 a step failed, 2 bad flag, 5 not administrator.
-    echo Logs: %LOGDIR%
+    echo Codes de retour : 0 ok, 1 une etape a echoue, 2 option inconnue, 5 pas administrateur.
+    echo Journaux : %LOGDIR%
     goto :ExitNow
 
 :Finish
@@ -107,7 +107,7 @@ goto :Finish
     goto :EOF
 
 :: ---------------------------------------------------------------------------
-:: Views
+:: Menus
 :: ---------------------------------------------------------------------------
 :App
     color 17
@@ -122,27 +122,27 @@ goto :Finish
     echo.       ===================================================================================
     echo.       =                                                                                 =
     echo.       =        AUTO                                                                     =
-    echo.       =        s]     Quick Repair                                                      =
+    echo.       =        s]     Reparation rapide                                                 =
     echo.       =                                                                                 =
-    echo.       =        c]     Quick Clean  (event logs are kept)                                =
+    echo.       =        c]     Nettoyage rapide  (journaux conserves)                            =
     echo.       =                                                                                 =
-    echo.       =        t]     Scheduled Tasks                                                   =
+    echo.       =        t]     Taches planifiees                                                 =
     echo.       =                                                                                 =
-    echo.       =        ADVANCED                                                                 =
-    echo.       =        1]     System Tools                                                      =
+    echo.       =        AVANCE                                                                   =
+    echo.       =        1]     Outils systeme                                                    =
     echo.       =                                                                                 =
-    echo.       =        2]     Web Tools                                                         =
+    echo.       =        2]     Outils reseau                                                     =
     echo.       =                                                                                 =
-    echo.       =        3]     Clean Tools                                                       =
+    echo.       =        3]     Outils de nettoyage                                               =
     echo.       =                                                                                 =
-    echo.       =        EXIT                                                                     =
-    echo.       =        0]     Go Out                                                            =
+    echo.       =        QUITTER                                                                  =
+    echo.       =        0]     Quitter                                                           =
     echo.       =                                                                                 =
     echo.       ===================================================================================
-    echo.                                          by Ec25 - maintained internally
+    echo.                                          par Ec25 - maintenu en interne
     echo.
     set "option="
-    set /p option="Option: "
+    set /p option="Option : "
     if "%option%"=="0" goto :ExitNow
     if /i "%option%"=="s" call :Quick_Repair
     if /i "%option%"=="c" call :Quick_Clean
@@ -156,22 +156,22 @@ goto :Finish
     cls
     echo.
     echo.       ===================================================================================
-    echo.       =                               Scheduled Tasks                                   =
+    echo.       =                               TACHES PLANIFIEES                                 =
     echo.       ===================================================================================
     echo.       =                                                                                 =
-    echo.       =      1]   Repair System Monthly (basic, silent, as SYSTEM)                      =
+    echo.       =      1]   Reparation mensuelle du systeme, basique, silencieuse, SYSTEM         =
     echo.       =                                                                                 =
-    echo.       =      2]   Clean The System Monthly (basic, silent, as SYSTEM)                   =
+    echo.       =      2]   Nettoyage mensuel du systeme, basique, silencieux, SYSTEM             =
     echo.       =                                                                                 =
-    echo.       =      3]   Remove both scheduled tasks                                           =
+    echo.       =      3]   Supprimer les deux taches planifiees                                  =
     echo.       =                                                                                 =
-    echo.       =      0]   Go Back                                                               =
+    echo.       =      0]   Retour                                                                =
     echo.       =                                                                                 =
     echo.       ===================================================================================
-    echo.       Keep fixit.bat in a permanent folder (for example C:\ProgramData\FixIt).
+    echo.       Garder fixit.bat dans un dossier permanent, par exemple C:\ProgramData\FixIt.
     echo.
     set "option="
-    set /p option="Option: "
+    set /p option="Option : "
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Create_Task "Fixit.AutoRepair" "-R -B -Y"
     if "%option%"=="2" call :Create_Task "Fixit.AutoClean" "-C -B -Y"
@@ -180,12 +180,12 @@ goto :Finish
     goto :View_Scheduled_Tasks
 
 :Create_Task
-    :: %~1 = task name, %~2 = arguments. Runs as SYSTEM so it works without a logged-on session.
+    :: %~1 = nom de la tache, %~2 = arguments. Execution sous SYSTEM, sans session ouverte.
     schtasks /create /tn "%~1" /tr "\"%~dp0fixit.bat\" %~2" /sc monthly /d 1 /st 12:00 /ru SYSTEM /rl HIGHEST /F
     if errorlevel 1 (
-        echo Error creating scheduled task %~1.
+        echo Erreur lors de la creation de la tache planifiee %~1.
     ) else (
-        echo Scheduled task %~1 created successfully.
+        echo Tache planifiee %~1 creee avec succes.
     )
     goto :EOF
 
@@ -198,30 +198,30 @@ goto :Finish
     cls
     echo.
     echo.       ===================================================================================
-    echo.       =                                 WINDOWS TOOLS                                   =
+    echo.       =                                 OUTILS WINDOWS                                  =
     echo.       ===================================================================================
     echo.       =                                                                                 =
-    echo.       =      1]   System file check                                                     =
+    echo.       =      1]   Verification des fichiers systeme                                     =
     echo.       =                                                                                 =
-    echo.       =      2]   Check repair files                                                    =
+    echo.       =      2]   Verification de l'image systeme                                       =
     echo.       =                                                                                 =
-    echo.       =      3]   System Image Restore                                                  =
+    echo.       =      3]   Restauration de l'image systeme                                       =
     echo.       =                                                                                 =
-    echo.       =      4]   Analysis of the data structure on disk (reboot is required)           =
+    echo.       =      4]   Analyse de la structure du disque, redemarrage requis                 =
     echo.       =                                                                                 =
-    echo.       =      5]   Convert MBR Disk to GPT (Not Recommended)                             =
+    echo.       =      5]   Convertir un disque MBR en GPT, deconseille                           =
     echo.       =                                                                                 =
-    echo.       =      6]   Force System Updates                                                  =
+    echo.       =      6]   Forcer les mises a jour Windows                                       =
     echo.       =                                                                                 =
-    echo.       =      7]   Optimize Main drive (TRIM on SSD, defrag on HDD)                      =
+    echo.       =      7]   Optimiser le disque systeme, TRIM sur SSD, defrag sur HDD             =
     echo.       =                                                                                 =
-    echo.       =      0]   Go Back                                                               =
+    echo.       =      0]   Retour                                                                =
     echo.       =                                                                                 =
     echo.       ===================================================================================
-    echo.                                          by Ec25
+    echo.                                          par Ec25
     echo.
     set "option="
-    set /p option="Option: "
+    set /p option="Option : "
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Sfc
     if "%option%"=="2" (call :DISM_Scan & call :DISM_Check)
@@ -237,24 +237,24 @@ goto :Finish
     cls
     echo.
     echo.       ===================================================================================
-    echo.       =                                 WEB TOOLS                                       =
+    echo.       =                                 OUTILS RESEAU                                   =
     echo.       ===================================================================================
     echo.       =                                                                                 =
-    echo.       =      1]   Internal DNS cleanup                                                  =
+    echo.       =      1]   Vider le cache DNS                                                    =
     echo.       =                                                                                 =
-    echo.       =      2]   DNS testing                                                           =
+    echo.       =      2]   Test des serveurs DNS                                                 =
     echo.       =                                                                                 =
-    echo.       =      3]   Internal DNS selector                                                 =
+    echo.       =      3]   Changer les serveurs DNS                                              =
     echo.       =                                                                                 =
-    echo.       =      4]   View WiFi Password                                                    =
+    echo.       =      4]   Afficher un mot de passe Wi-Fi                                        =
     echo.       =                                                                                 =
-    echo.       =      0]   Go Back                                                               =
+    echo.       =      0]   Retour                                                                =
     echo.       =                                                                                 =
     echo.       ===================================================================================
-    echo.                                             by Ec25
+    echo.                                             par Ec25
     echo.
     set "option="
-    set /p option="Option: "
+    set /p option="Option : "
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Clear_Dns_Cache
     if "%option%"=="2" call :Test_Dns_s
@@ -267,26 +267,26 @@ goto :Finish
     cls
     echo.
     echo.       ===================================================================================
-    echo.       =                                 CLEANING TOOLS                                  =
+    echo.       =                                 OUTILS DE NETTOYAGE                             =
     echo.       ===================================================================================
     echo.       =                                                                                 =
-    echo.       =      1]   System Cleanup (full level, event logs are kept)                      =
+    echo.       =      1]   Nettoyage du systeme, niveau complet, journaux conserves              =
     echo.       =                                                                                 =
-    echo.       =      2]   Custom Cleanup (Windows Disk Cleanup)                                 =
+    echo.       =      2]   Nettoyage personnalise, outil Windows                                 =
     echo.       =                                                                                 =
-    echo.       =      3]   Clean Windows Defender history                                        =
+    echo.       =      3]   Vider l'historique de Windows Defender                                =
     echo.       =                                                                                 =
-    echo.       =      4]   Clear Recent Files List                                               =
+    echo.       =      4]   Vider la liste des fichiers recents                                   =
     echo.       =                                                                                 =
-    echo.       =      5]   Clear Windows event logs (backup exported first)                      =
+    echo.       =      5]   Effacer les journaux d'evenements, export prealable                   =
     echo.       =                                                                                 =
-    echo.       =      0]   Go Back                                                               =
+    echo.       =      0]   Retour                                                                =
     echo.       =                                                                                 =
     echo.       ===================================================================================
-    echo.                                             by Ec25
+    echo.                                             par Ec25
     echo.
     set "option="
-    set /p option="Option: "
+    set /p option="Option : "
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Clear_Full
     if "%option%"=="2" cleanmgr
@@ -297,21 +297,21 @@ goto :Finish
     goto :View_Cleaning_Tools
 
 :: ---------------------------------------------------------------------------
-:: Cleanup functions
+:: Fonctions de nettoyage
 :: ---------------------------------------------------------------------------
 :Clear_Warning
-    echo WARNING: This operation will delete temporary files.
-    echo Files from the following locations will be deleted:
-    echo - temp folder of every user profile
+    echo ATTENTION : cette operation supprime des fichiers temporaires.
+    echo Les fichiers des emplacements suivants seront supprimes :
+    echo - dossier temp de chaque profil utilisateur
     echo - %SystemRoot%\Temp
-    echo - recycle bin of every drive
-    echo Windows event logs are NOT touched.
+    echo - corbeille de chaque lecteur
+    echo Les journaux d'evenements Windows ne sont PAS touches.
     echo.
     if "%SILENT%"=="1" (
         set "confirm=1"
         goto :EOF
     )
-    choice /c YN /m "Do you want to continue with the cleanup"
+    choice /c ON /m "Voulez-vous continuer le nettoyage"
     if errorlevel 2 (set "confirm=0") else (set "confirm=1")
     goto :EOF
 
@@ -335,7 +335,7 @@ goto :Finish
     call :Clean_Delivery_Optimization
     call :DISM_Cleanup
     if "%CLEARLOGS%"=="1" call :Clear_Event_Logs
-    echo Cleanup finished. Log: %LOGFILE%
+    echo Nettoyage termine. Journal : %LOGFILE%
     goto :EOF
 
 :Quick_Clean
@@ -344,47 +344,47 @@ goto :Finish
     goto :EOF
 
 :Clean_Dir
-    :: Empties a folder but keeps the folder itself. Files in use are skipped.
+    :: Vide un dossier en gardant le dossier. Les fichiers utilises sont ignores.
     if not exist "%~1\" goto :EOF
     del /f /q /s "%~1\*" >> "%LOGFILE%" 2>&1
     for /d %%D in ("%~1\*") do rd /s /q "%%~fD" >> "%LOGFILE%" 2>&1
     goto :EOF
 
 :Delete_Temp_Files
-    echo Deleting temporary files of all profiles...
+    echo Suppression des fichiers temporaires de tous les profils...
     for /d %%U in ("%SystemDrive%\Users\*") do call :Clean_Dir "%%~fU\AppData\Local\Temp"
     call :Clean_Dir "%SystemRoot%\Temp"
     goto :EOF
 
 :Empty_Recycle_Bin
-    echo Emptying recycle bins...
+    echo Vidage des corbeilles...
     powershell -NoProfile -Command "Clear-RecycleBin -Force -ErrorAction SilentlyContinue" >> "%LOGFILE%" 2>&1
     goto :EOF
 
 :Clear_Dns_Cache
-    echo Clearing DNS cache...
+    echo Vidage du cache DNS...
     ipconfig /flushdns >> "%LOGFILE%" 2>&1
     if errorlevel 1 (
-        echo The DNS cache could not be flushed.
+        echo Le cache DNS n'a pas pu etre vide.
     ) else (
-        echo DNS cache flushed successfully.
+        echo Cache DNS vide avec succes.
     )
     goto :EOF
 
 :Clear_Recent_History
-    echo Deleting recent files history of the current user...
+    echo Suppression de l'historique des fichiers recents de l'utilisateur courant...
     del /f /q "%APPDATA%\Microsoft\Windows\Recent\*" >> "%LOGFILE%" 2>&1
     goto :EOF
 
 :Clean_WER
-    echo Deleting Windows error reports...
+    echo Suppression des rapports d'erreurs Windows...
     call :Clean_Dir "%ProgramData%\Microsoft\Windows\WER\ReportQueue"
     call :Clean_Dir "%ProgramData%\Microsoft\Windows\WER\ReportArchive"
     goto :EOF
 
 :Clean_WU_Cache
-    :: Only touches the download cache; installed updates and history stay untouched.
-    echo Cleaning the Windows Update download cache...
+    :: Ne touche qu'au cache de telechargement, les mises a jour installees restent intactes.
+    echo Nettoyage du cache de telechargement Windows Update...
     set "WU_WAS_RUNNING=0"
     sc query wuauserv | find "RUNNING" >nul && set "WU_WAS_RUNNING=1"
     if "%WU_WAS_RUNNING%"=="1" net stop wuauserv >> "%LOGFILE%" 2>&1
@@ -393,62 +393,62 @@ goto :Finish
     goto :EOF
 
 :Clean_Delivery_Optimization
-    echo Cleaning the Delivery Optimization cache...
+    echo Nettoyage du cache Delivery Optimization...
     powershell -NoProfile -Command "Delete-DeliveryOptimizationCache -Force -ErrorAction SilentlyContinue" >> "%LOGFILE%" 2>&1
     goto :EOF
 
 :DISM_Cleanup
-    echo Component store cleanup (DISM /StartComponentCleanup)...
+    echo Nettoyage du magasin de composants, DISM /StartComponentCleanup...
     dism /Online /Cleanup-Image /StartComponentCleanup
     if errorlevel 1 (
-        echo ERROR: DISM StartComponentCleanup failed. Please check system logs.
+        echo ERREUR : DISM StartComponentCleanup a echoue. Consultez les journaux systeme.
         set "RC=1"
     )
     goto :EOF
 
 :Clear_Event_Logs_Menu
-    echo WARNING: This clears the Application, System and Security event logs.
-    echo This removes the audit trail of the machine. A backup of each log is exported
-    echo to %LOGDIR% first.
+    echo ATTENTION : cette operation efface les journaux Application, System et Security.
+    echo Cela supprime la trace d'audit de la machine. Une sauvegarde de chaque journal est exportee
+    echo d'abord dans %LOGDIR%.
     echo.
-    choice /c YN /m "Clear the Windows event logs"
+    choice /c ON /m "Effacer les journaux d'evenements Windows"
     if errorlevel 2 goto :EOF
     call :Clear_Event_Logs
     goto :EOF
 
 :Clear_Event_Logs
-    echo Exporting then clearing event logs...
+    echo Export puis effacement des journaux d'evenements...
     for %%L in (Application System Security) do (
         wevtutil epl %%L "%LOGDIR%\eventlog_%%L_%STAMP%.evtx" >> "%LOGFILE%" 2>&1
         if errorlevel 1 (
-            echo Backup of %%L failed, log NOT cleared.
+            echo La sauvegarde de %%L a echoue, journal NON efface.
         ) else (
             wevtutil cl %%L >> "%LOGFILE%" 2>&1
-            echo Event log %%L backed up and cleared.
+            echo Journal %%L sauvegarde et efface.
         )
     )
     goto :EOF
 
 :Clear_Defender
-    echo WARNING: This operation will delete the Windows Defender detection history.
-    echo This history can be useful to investigate an incident.
+    echo ATTENTION : cette operation supprime l'historique des detections de Windows Defender.
+    echo Cet historique peut servir a analyser un incident.
     echo.
-    choice /c YN /m "Do you want to continue"
+    choice /c ON /m "Voulez-vous continuer"
     if errorlevel 2 goto :EOF
-    echo Deleting Defender history of actions...
+    echo Suppression de l'historique de Defender...
     call :Clean_Dir "%ProgramData%\Microsoft\Windows Defender\Scans\History\Service"
     goto :EOF
 
 :Clear_Recent_Files
-    echo WARNING: This operation will delete the recent files history of the current user.
+    echo ATTENTION : cette operation supprime l'historique des fichiers recents de l'utilisateur courant.
     echo.
-    choice /c YN /m "Do you want to continue"
+    choice /c ON /m "Voulez-vous continuer"
     if errorlevel 2 goto :EOF
     call :Clear_Recent_History
     goto :EOF
 
 :: ---------------------------------------------------------------------------
-:: Repair functions
+:: Fonctions de reparation
 :: ---------------------------------------------------------------------------
 :Quick_Repair
     call :Repair_Full
@@ -468,120 +468,121 @@ goto :Finish
     goto :EOF
 
 :Sfc
-    echo Running System File Check (sfc /scannow)...
-    echo This may take a few minutes, please wait.
+    echo Verification des fichiers systeme, sfc /scannow...
+    echo Cela peut prendre quelques minutes, veuillez patienter.
     sfc /scannow
     if errorlevel 1 (
-        echo ERROR: System File Check reported a problem. Please check CBS.log.
+        echo ERREUR : sfc a signale un probleme. Consultez CBS.log.
         set "RC=1"
     )
     goto :EOF
 
 :DISM_Scan
-    echo Scanning the health of the system image (DISM /ScanHealth)...
+    echo Analyse de l'etat de l'image systeme, DISM /ScanHealth...
     dism /Online /Cleanup-Image /ScanHealth
     if errorlevel 1 (
-        echo ERROR: DISM ScanHealth failed. Please check system logs.
+        echo ERREUR : DISM ScanHealth a echoue. Consultez les journaux systeme.
         set "RC=1"
     )
     goto :EOF
 
 :DISM_Check
-    echo Checking system image health (DISM /CheckHealth)...
+    echo Verification de l'image systeme, DISM /CheckHealth...
     dism /Online /Cleanup-Image /CheckHealth
     if errorlevel 1 (
-        echo ERROR: DISM CheckHealth failed. Please check system logs.
+        echo ERREUR : DISM CheckHealth a echoue. Consultez les journaux systeme.
         set "RC=1"
     )
     goto :EOF
 
 :DISM_Restore
     call :DISM_Cleanup
-    echo Restoring system image health (DISM /RestoreHealth)...
-    echo This may take several minutes, please wait.
+    echo Reparation de l'image systeme, DISM /RestoreHealth...
+    echo Cela peut prendre plusieurs minutes, veuillez patienter.
     dism /Online /Cleanup-Image /RestoreHealth
     if errorlevel 1 (
-        echo ERROR: DISM RestoreHealth failed. Please check system logs.
+        echo ERREUR : DISM RestoreHealth a echoue. Consultez les journaux systeme.
         set "RC=1"
     )
     goto :EOF
 
 :Defrag_C
-    :: /O picks the right optimization: TRIM for SSD, defragmentation for HDD.
-    echo Optimizing %SystemDrive% drive...
+    :: /O choisit la bonne optimisation : TRIM sur SSD, defragmentation sur HDD.
+    echo Optimisation du lecteur %SystemDrive%...
     defrag %SystemDrive% /O /U /V
     if errorlevel 1 set "RC=1"
     goto :EOF
 
 :Force_System_Update
-    :: wuauclt no longer works on Windows 10/11, UsoClient is the replacement.
-    echo Searching for updates...
+    :: wuauclt ne fonctionne plus sous Windows 10 et 11, UsoClient le remplace.
+    echo Recherche des mises a jour...
     UsoClient StartScan
     UsoClient StartDownload
     UsoClient StartInstall
-    echo The update process runs in the background and may take time.
+    echo Les mises a jour s'executent en arriere-plan et peuvent prendre du temps.
     goto :EOF
 
 :Check_System_Data_Structure
-    echo WARNING: A reboot is required, save everything before continuing.
+    echo ATTENTION : un redemarrage est necessaire, enregistrez tout avant de continuer.
     echo.
-    choice /c YN /m "Schedule a full disk check (chkdsk /F /R) at the next reboot"
+    choice /c ON /m "Planifier une verification complete du disque, chkdsk /F /R, au prochain redemarrage"
     if errorlevel 2 goto :EOF
-    echo Y| chkdsk %SystemDrive% /F /R
-    choice /c YN /m "Reboot in 60 seconds"
+    :: Y pour Windows en anglais, O pour Windows en francais : la reponse non valide est ignoree
+        (echo Y& echo O) | chkdsk %SystemDrive% /F /R
+    choice /c ON /m "Redemarrer dans 60 secondes"
     if errorlevel 2 goto :EOF
-    shutdown /r /t 60 /c "FixIt: disk check scheduled. Run shutdown /a to cancel."
+    shutdown /r /t 60 /c "FixIt : verification du disque planifiee. Lancez shutdown /a pour annuler."
     goto :EOF
 
 :Convert_Mbr_To_Gpt
     cls
     echo.
-    echo.   ====================== MBR to GPT Conversion ======================
+    echo.   ====================== Conversion MBR vers GPT ======================
     echo.
-    echo.   WARNING: This operation converts a disk from MBR to GPT.
-    echo.   It is NOT reversible. Make sure you have a backup first.
-    echo.   If BitLocker is enabled on the disk, suspend or decrypt it first.
-    echo.   After the conversion the firmware must be switched to UEFI to boot.
-    echo.   The computer is NOT restarted automatically.
+    echo.   ATTENTION : cette operation convertit un disque de MBR en GPT.
+    echo.   Elle n'est PAS reversible. Faites d'abord une sauvegarde.
+    echo.   Si BitLocker est actif sur le disque, suspendez-le ou dechiffrez-le d'abord.
+    echo.   Apres la conversion, le firmware doit etre passe en UEFI pour demarrer.
+    echo.   L'ordinateur n'est PAS redemarre automatiquement.
     echo.
-    choice /c YN /m "Do you want to continue under your responsibility"
+    choice /c ON /m "Voulez-vous continuer sous votre responsabilite"
     if errorlevel 2 goto :EOF
     echo list disk| diskpart
     echo.
     set "disk="
-    set /p disk="Enter the number of the disk to convert (empty to cancel): "
+    set /p disk="Numero du disque a convertir, vide pour annuler : "
     if "%disk%"=="" (
-        echo No disk selected.
+        echo Aucun disque selectionne.
         goto :EOF
     )
-    echo Validating disk %disk%...
+    echo Validation du disque %disk%...
     mbr2gpt /validate /disk:%disk% /allowFullOS
     if errorlevel 1 (
-        echo ERROR: The disk is either not suitable for conversion or already GPT.
+        echo ERREUR : le disque n'est pas convertible ou est deja en GPT.
         goto :EOF
     )
-    choice /c YN /m "Validation passed. Convert disk %disk% now"
+    choice /c ON /m "Validation reussie. Convertir le disque %disk% maintenant"
     if errorlevel 2 goto :EOF
     mbr2gpt /convert /disk:%disk% /allowFullOS
     if errorlevel 1 (
-        echo ERROR: Conversion failed.
+        echo ERREUR : la conversion a echoue.
         goto :EOF
     )
     echo.
-    echo Conversion successful. Enable UEFI mode in the firmware setup, then reboot.
+    echo Conversion reussie. Activez le mode UEFI dans le firmware, puis redemarrez.
     goto :EOF
 
 :: ---------------------------------------------------------------------------
-:: Network helpers
+:: Outils reseau
 :: ---------------------------------------------------------------------------
 :Get_Wifi
-    echo Showing the wifi connections registered on the PC.
+    echo Reseaux Wi-Fi enregistres sur ce PC :
     netsh wlan show profile
     echo.
     set "wifi="
-    set /p wifi=Wifi =
+    set /p wifi=Reseau Wi-Fi =
     if "%wifi%"=="" (
-        echo The network name cannot be blank
+        echo Le nom du reseau ne peut pas etre vide
         goto :EOF
     )
     echo.
@@ -590,27 +591,27 @@ goto :Finish
     goto :EOF
 
 :Set_Dns
-    echo Please indicate the network adapter to which to change your DNS.
+    echo Indiquez la carte reseau dont vous voulez changer les DNS.
     netsh interface show interface
     echo.
     set "Red="
-    set /p Red=Indicate the name of the interface to apply the DNS change =
+    set /p Red=Nom de l'interface a modifier =
     if "%Red%"=="" (
-        echo The network name cannot be blank
+        echo Le nom du reseau ne peut pas etre vide
         goto :EOF
     )
     echo.
     set "DNS1="
-    set /p DNS1=Indicate the primary DNS you want to apply =
+    set /p DNS1=DNS principal a appliquer =
     if "%DNS1%"=="" (
-        echo DNS1 cannot be blank
+        echo Le DNS principal ne peut pas etre vide
         goto :EOF
     )
     echo.
     set "DNS2="
-    set /p DNS2=Indicate the secondary DNS you want to apply =
+    set /p DNS2=DNS secondaire a appliquer =
     if "%DNS2%"=="" (
-        echo DNS2 cannot be blank
+        echo Le DNS secondaire ne peut pas etre vide
         goto :EOF
     )
     echo.
@@ -620,18 +621,18 @@ goto :Finish
     goto :EOF
 
 :Test_Dns_s
-    ::    Pinging different DNS points allows you to see which one has less
-    :: latency and data loss, so you can pick one with the DNS selector.
-    echo PING major DNS providers.
-    echo Google DNS
+    ::    Pinguer plusieurs serveurs DNS permet de voir lequel a le moins de
+    :: latence et de pertes, pour choisir ensuite avec le selecteur DNS.
+    echo Ping des principaux fournisseurs DNS.
+    echo DNS Google
     ping 8.8.8.8
     ping 8.8.4.4
     echo.
-    echo Cloudflare DNS
+    echo DNS Cloudflare
     ping 1.1.1.1
     ping 1.0.0.1
     echo.
-    echo Open DNS
+    echo DNS OpenDNS
     ping 208.67.222.222
     ping 208.67.220.220
     echo.

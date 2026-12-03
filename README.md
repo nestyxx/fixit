@@ -1,87 +1,109 @@
-# FixIt (fork interne)
+# FixIt
 
-Outil en ligne de commande pour **réparer et nettoyer des postes Windows 10/11** : nettoyage rapide, vérification et réparation du système, outils réseau, réglages courants.
+**Réparez et nettoyez un poste Windows en une commande.**
+*Repair and clean a Windows PC from the command line.*
 
-Ce dépôt est un fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt) (licence MIT, dernier commit upstream le 11/10/2024), repris et corrigé pour un **usage interne en entreprise**. Le nom définitif du projet reste à fixer.
+![Licence MIT](https://img.shields.io/badge/licence-MIT-green)
+![Windows 10 et 11](https://img.shields.io/badge/Windows-10%20%7C%2011-blue)
+![fixit.bat 2.3.0](https://img.shields.io/badge/fixit.bat-2.3.0-informational)
+![packet_handler.bat 1.2.0](https://img.shields.io/badge/packet__handler.bat-1.2.0-informational)
 
-> **État des tests : le code a été relu et vérifié statiquement, mais il n'a pas encore été exécuté sous Windows.** Avant tout déploiement chez un client, suivre la [checklist de test](docs/wiki/Checklist-de-test.md) sur une machine virtuelle.
+> **Fork interne en cours de validation.** Le code a été relu et vérifié, mais il n'a pas encore été exécuté sous Windows. Suivez la [checklist de test](docs/wiki/Checklist-de-test.md) sur une machine virtuelle avant tout déploiement chez un client.
 
-## Installation
+## Pourquoi ce fork ?
 
-1. Copier le dossier `cli` sur le poste, dans un emplacement **permanent** (par exemple `C:\ProgramData\FixIt`). C'est obligatoire si vous créez les tâches planifiées.
-2. Ouvrir une invite de commandes **en administrateur**.
-3. Lancer `fixit.bat` ou `packet_handler.bat`.
+FixIt est un petit outil en Batch qui lance les réparations et les nettoyages courants d'un poste Windows. Le projet d'origine, [Ec-25/FixIt](https://github.com/Ec-25/FixIt), n'a plus bougé depuis octobre 2024.
 
-Les fichiers sont en ASCII et en fins de ligne Windows (CRLF). Ne pas les enregistrer avec un autre encodage.
+Ce fork le reprend pour qu'il serve à toute l'équipe, y compris sur des postes de clients :
 
-## fixit.bat
+- **Un nettoyage qui ne détruit rien.** Les journaux d'événements ne sont plus effacés par défaut.
+- **Des réglages qui ne cassent pas les postes.** Plus de blocage de Windows Update, plus de services critiques désactivés.
+- **Un usage automatisable.** Mode silencieux, codes de retour, journaux dans un dossier fixe.
+- **Une interface en français.**
+
+Le détail des corrections est dans le [CHANGELOG](CHANGELOG.md).
+
+## Installer
+
+1. Copiez le dossier `cli` sur le poste, dans un emplacement **permanent**, par exemple `C:\ProgramData\FixIt`. C'est indispensable si vous créez des tâches planifiées.
+2. Ouvrez une invite de commandes **en administrateur**.
+3. Placez-vous dans ce dossier.
+
+Les fichiers sont en ASCII avec des fins de ligne Windows (CRLF). Ne les enregistrez pas avec un autre encodage.
+
+## Premiers pas
+
+Lancez `fixit.bat` sans option pour ouvrir le menu :
 
 ```
-fixit.bat [-H] [-R | -C] [-B | -F] [-Y] [-L]
+fixit.bat
 ```
 
-| Option | Effet |
-|---|---|
-| `-R` | Réparation |
-| `-C` | Nettoyage |
-| `-B` | Niveau basique (défaut) |
-| `-F` | Niveau complet |
-| `-Y` | Silencieux : aucune confirmation, aucune pause (tâches planifiées, RMM) |
-| `-L` | Avec `-C -F` : efface aussi les journaux d'événements, après les avoir exportés |
-| `-H` | Aide |
+La touche `c` lance le **nettoyage rapide**, la touche `s` la **réparation rapide**.
 
-| Mode | Ce qui est exécuté |
-|---|---|
-| Réparation basique | `sfc /scannow`, `DISM /ScanHealth`, `DISM /CheckHealth` |
-| Réparation complète | basique + `DISM /StartComponentCleanup`, `DISM /RestoreHealth`, optimisation du disque système (TRIM sur SSD, défragmentation sur HDD) |
-| Nettoyage basique | fichiers temporaires de **tous les profils** et de `C:\Windows\Temp`, corbeille de tous les lecteurs, cache DNS |
-| Nettoyage complet | basique + fichiers récents, rapports d'erreurs Windows, cache de téléchargement Windows Update, cache Delivery Optimization, `DISM /StartComponentCleanup` |
+Pour un usage sans écran (outil de supervision, tâche planifiée), ajoutez `-Y` : aucune question n'est posée.
 
-Le menu interactif (sans option) propose en plus : tâches planifiées mensuelles (compte SYSTEM), vérification de disque, conversion MBR vers GPT, outils DNS, affichage des clés Wi-Fi, nettoyage de l'historique Defender, effacement des journaux d'événements.
+```
+fixit.bat -C -F -Y
+fixit.bat -R -B -Y
+```
 
-**Principes de sécurité** : les journaux d'événements ne sont jamais effacés par défaut ; quand on le demande, chaque journal est d'abord exporté dans `%ProgramData%\FixIt\logs`. L'explorateur Windows n'est plus tué. Les opérations destructives demandent confirmation, sauf avec `-Y`.
+Chaque exécution écrit un journal dans `%ProgramData%\FixIt\logs` et renvoie un code de retour : `0` tout va bien, `1` une étape a échoué, `2` option inconnue, `5` droits administrateur manquants.
 
-## packet_handler.bat
+## Fonctions utiles
+
+### fixit.bat : réparer et nettoyer
+
+- **`-R` : réparation.** Niveau basique (`-B`, par défaut) : `sfc /scannow`, `DISM /ScanHealth` et `DISM /CheckHealth`. Niveau complet (`-F`) : en plus, `DISM /StartComponentCleanup`, `DISM /RestoreHealth` et l'optimisation du disque système (TRIM sur SSD, défragmentation sur disque dur).
+- **`-C` : nettoyage.** Niveau basique : fichiers temporaires de **tous les profils** et de `C:\Windows\Temp`, corbeille de tous les lecteurs, cache DNS. Niveau complet : en plus, fichiers récents, rapports d'erreurs Windows, cache de téléchargement de Windows Update, cache Delivery Optimization et nettoyage du magasin de composants.
+- **`-L` : journaux d'événements.** Avec `-C -F`, efface aussi les journaux Application, System et Security, après avoir exporté chacun dans le dossier des journaux.
+- **`-Y` : silencieux.** Aucune confirmation, aucune pause.
+- **Tâches planifiées.** Le menu crée une réparation et un nettoyage mensuels, exécutés sous le compte SYSTEM.
+- **Outils système.** Vérification des fichiers et de l'image Windows, vérification du disque au prochain redémarrage, mises à jour forcées, conversion MBR vers GPT.
+- **Outils réseau.** Vidage du cache DNS, test et changement des serveurs DNS, affichage des mots de passe Wi-Fi enregistrés.
+
+### packet_handler.bat : réglages, services et applications
 
 ```
 packet_handler.bat [-H] [-D | -S | -T | -U | -X | -M] [-Y] [-FORCE]
 ```
 
-| Option | Effet |
-|---|---|
-| `-D` | Debloat : suppression des applications préinstallées et des fonctions « grand public » |
-| `-S` | Désactive une courte liste de services inutiles (`Fax`, `MapsBroker`, `SNMPTRAP`, `RemoteRegistry`, `DiagTrack`, `dmwappushservice`) |
-| `-T` | Télémétrie à 0 par stratégie, arrêt de `DiagTrack` et `dmwappushservice` |
-| `-U` | Réparation de Windows Update (réinitialisation des composants, suppression des blocages posés par les anciennes versions) |
-| `-X` | Restaure le démarrage par défaut des services que les anciennes versions avaient désactivés |
-| `-M` | Outil de suppression de logiciels malveillants Microsoft |
-| `-Y` | Silencieux |
-| `-FORCE` | Autorise `-D` sur un poste joint à un domaine ou à Entra ID |
+- **`-D` : debloat.** Supprime les applications préinstallées et désactive les fonctions « grand public » de Windows. Un point de restauration est créé avant. Les applications utiles (Capture d'écran, Appareil photo, OneNote, Courrier et Calendrier, Keeper, etc.) sont conservées.
+- **`-S` : services.** Désactive une courte liste de services sans risque : `Fax`, `MapsBroker`, `SNMPTRAP`, `RemoteRegistry`, `DiagTrack`, `dmwappushservice`.
+- **`-T` : télémétrie.** Met la télémétrie à 0 par stratégie et arrête les services associés.
+- **`-U` : réparer Windows Update.** Réinitialise les composants et retire les blocages posés par les anciennes versions de FixIt.
+- **`-X` : restaurer les services.** Remet le démarrage par défaut des services que les anciennes versions avaient désactivés.
+- **`-M` : outil de suppression de logiciels malveillants** de Microsoft.
+- **Menu interactif.** Vingt raccourcis vers les outils Windows, récupération de fichiers supprimés, réglages système (UAC, SmartScreen, stratégie d'exécution PowerShell), désinstallation d'applications et de Microsoft Office, installation de Microsoft 365 Apps avec `winget`.
 
-Le menu interactif donne aussi accès à 20 raccourcis d'outils Windows, à la récupération de fichiers (`winfr`), à des réglages système et à la gestion de paquets (via `winget`).
+## Sécurité
 
-**Principes de sécurité** : point de restauration créé avant toute modification (l'opération s'arrête s'il échoue en mode silencieux) ; `-D` refuse de s'exécuter sur un poste géré (domaine ou Entra ID) sans `-FORCE` ; aucune modification du fichier `hosts`, du pare-feu ou de Windows Update.
+- **Les journaux sont préservés.** Aucun journal d'événements n'est effacé sans `-L` ou sans un choix explicite dans le menu, et chaque journal est d'abord exporté.
+- **Rien ne touche à Windows Update.** Ni blocage, ni modification du fichier `hosts`, ni règle de pare-feu. L'option `-U` fait même l'inverse.
+- **Les postes gérés sont protégés.** Le debloat refuse de s'exécuter sur un poste joint à un domaine ou à Entra ID, sauf avec `-FORCE`.
+- **Tout est annulable.** Point de restauration avant les modifications de `packet_handler.bat`, option `-X` pour les services, option 5 du menu Paquets pour les applications.
+- **Les téléchargements sont vérifiés.** L'outil de désinstallation d'Office est téléchargé depuis Microsoft et sa signature est contrôlée avant exécution.
 
-## Journaux et codes de retour
+## Limites à connaître
 
-- Journaux : `%ProgramData%\FixIt\logs` (un fichier par exécution).
-- Codes de retour : `0` succès, `1` une étape a échoué, `2` option inconnue, `3` point de restauration impossible, `4` refusé sur poste géré, `5` droits administrateur manquants.
+- **Pas encore testé sous Windows.** C'est la première chose à faire avant un déploiement.
+- **Les tâches planifiées ne rattrapent pas une exécution manquée** si le poste est éteint à l'heure prévue.
+- **La désinstallation d'OneDrive est à proscrire sur un poste qui synchronise SharePoint ou OneDrive Entreprise.** Elle reste dans le menu, avec un avertissement.
+- **`AllSigned` bloque les scripts PowerShell non signés**, y compris les scripts internes. Préférez `RemoteSigned`.
+- **L'interface est en français sans accents**, pour éviter les problèmes d'encodage de l'invite de commandes.
 
-## Ce qui a changé par rapport au projet d'origine
+## Documentation
 
-Le détail complet (22 corrections de bugs, plus les suppressions, changements et ajouts) est dans le [CHANGELOG](CHANGELOG.md) et dans le wiki : [Changements et raisons](docs/wiki/Changements-et-raisons.md), [Analyse initiale](docs/wiki/Analyse-initiale.md). En résumé :
+- [Guide d'utilisation](docs/wiki/Guide-d-utilisation.md) : cas d'usage, tâches planifiées, déploiement, annulation.
+- [Changements et raisons](docs/wiki/Changements-et-raisons.md) : ce qui a été retiré ou modifié, et pourquoi.
+- [Analyse initiale](docs/wiki/Analyse-initiale.md) : ce que faisait réellement le projet d'origine.
+- [Checklist de test](docs/wiki/Checklist-de-test.md) : les tests à faire sur machine virtuelle.
+- [CHANGELOG](CHANGELOG.md) : liste complète des modifications.
 
-- **Corrigé** : conversion MBR vers GPT lancée en tapant « 0 » ; suppression du dossier OneDrive de l'utilisateur quand il n'est pas vide ; mot de passe affiché en clair ; tâches planifiées qui bouclaient indéfiniment ; point de restauration jamais créé en mode ligne de commande ; fonction DISM dupliquée ; dates cassées en locale française.
-- **Supprimé** : effacement automatique des journaux d'événements, blocage de Windows Update, désactivation de `Netlogon`, `BITS` et d'autres services critiques, fichier `hosts` et règles de pare-feu « télémétrie », téléchargement d'un codec depuis un site tiers, installation d'Office « sans licence ».
-- **Ajouté** : mode silencieux, codes de retour, journaux centralisés, garde-fou poste géré, restauration des services, réparation de Windows Update.
+## Contribuer
 
-## Limites connues
+Les signalements et propositions sont les bienvenus dans les [issues](../../issues). Gardez les fichiers `.bat` en ASCII avec des fins de ligne CRLF, et testez sur une machine virtuelle avant de proposer un changement.
 
-- Non testé sous Windows (voir plus haut).
-- Interface en anglais, comme l'original.
-- Les tâches planifiées mensuelles ne rattrapent pas une exécution manquée si le poste est éteint à l'heure prévue.
-- L'option « visionneuse de photos classique » n'est pas complète (associations de fichiers non ajoutées), comme dans l'original.
+## Licence et remerciements
 
-## Licence et crédits
-
-MIT. Projet d'origine : © 2023 Ec-25, [Ec-25/FixIt](https://github.com/Ec-25/FixIt). La mention de copyright d'origine est conservée dans le fichier [LICENSE](LICENSE).
+Ce projet est sous licence MIT. Il repose sur le travail d'**Ec-25**, auteur de [FixIt](https://github.com/Ec-25/FixIt), dont la mention de copyright est conservée dans le fichier [LICENSE](LICENSE). Merci pour ce projet simple et utile.

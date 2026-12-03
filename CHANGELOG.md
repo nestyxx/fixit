@@ -24,7 +24,7 @@ Les changements ci-dessous n'ont **pas encore été testés sous Windows** (voir
 14. **`RemoteRegistry start= disable`** : valeur invalide, corrigée.
 15. **`wuauclt /detectnow /updatenow`** (obsolète) remplacé par `UsoClient`.
 16. **`cleanmgr /sagerun:65535`** sans `/sageset` préalable ne faisait rien d'utile : remplacé par un nettoyage explicite (voir « Changé »).
-17. **`chkdsk /F /R` suivi d'un `shutdown /r` immédiat** : chkdsk attendait une réponse manuelle au milieu du script, puis le poste redémarrait aussitôt. Réponse automatique après confirmation, redémarrage en 60 s annulable (`shutdown /a`).
+17. **`chkdsk /F /R` suivi d'un `shutdown /r` immédiat** : chkdsk attendait une réponse manuelle au milieu du script, puis le poste redémarrait aussitôt. Réponse automatique après confirmation (Y pour Windows en anglais, O pour Windows en français), redémarrage en 60 s annulable (`shutdown /a`).
 18. **`Set-ExecutionPolicy Unrestricted` puis `Restricted`** autour de commandes qui n'en dépendent pas : supprimé (écrasait la politique existante).
 19. **Visionneuse de photos classique** : la commande ouverte pour les images lançait `cmd /c` sur une DLL. Remplacée par la commande `rundll32` standard.
 20. **Ligne de commande `WMIC product`** (désinstallation d'applications) : lente, déclenche la reconfiguration des paquets MSI, supprimée de Windows 11 24H2. Remplacée par `winget`.
@@ -58,6 +58,7 @@ Les changements ci-dessous n'ont **pas encore été testés sous Windows** (voir
 - **GodMode** : dossier créé sur le Bureau de l'utilisateur (avant : dossier courant).
 - **Debloat** : liste de services réduite à `diagnosticshub.standardcollector.service`, `DiagTrack`, `dmwappushservice`, `lfsvc`, `MapsBroker`, `NetTcpPortSharing`, `RemoteRegistry`, `WMPNetworkSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`. Une seule invocation PowerShell pour les applications Appx (avant : 2 par application).
 - **Paquets `winget`** : options `--accept-package-agreements --accept-source-agreements`, source explicite.
+- **Interface en français**, sans accents (ASCII) pour éviter les problèmes d'encodage de `cmd`. Les questions oui/non attendent `O` ou `N` (`choice /c ON`). Les options de ligne de commande restent inchangées.
 - **Fichiers** : ASCII uniquement, fins de ligne CRLF forcées par `.gitattributes`.
 
 ### Ajouté
