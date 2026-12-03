@@ -11,6 +11,7 @@ set "LEVEL=B"
 set "SILENT=0"
 set "CLEARLOGS=0"
 set "RC=0"
+set "EMPTY_COUNT=0"
 
 set "LOGTAG=fixit"
 set "ARGS=%*"
@@ -154,6 +155,8 @@ goto :Finish
     echo.       =                                                                                 =
     echo.       =        3]     Outils de nettoyage                                               =
     echo.       =                                                                                 =
+    echo.       =                                                                                 =
+echo.       =        4]     Reparations rapides                                                
     echo.       =        QUITTER                                                                  =
     echo.       =        0]     Quitter                                                           =
     echo.       =                                                                                 =
@@ -163,6 +166,12 @@ goto :Finish
     set "option="
     set /p option="Option : "
     call :Log "MENU View_Menu : choix [%option%]"
+    if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+    if %EMPTY_COUNT% GTR 10 (
+        call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+        set "RC=1"
+        goto :ExitNow
+    )
     if "%option%"=="0" goto :ExitNow
     if /i "%option%"=="s" call :Quick_Repair
     if /i "%option%"=="c" call :Quick_Clean
@@ -170,6 +179,7 @@ goto :Finish
     if "%option%"=="1" call :View_System_Tools
     if "%option%"=="2" call :View_Web_Tools
     if "%option%"=="3" call :View_Cleaning_Tools
+    if "%option%"=="4" call :View_Quick_Fixes
     goto :View_Menu
 
 :View_Scheduled_Tasks
@@ -321,6 +331,146 @@ goto :Finish
     if "%option%"=="5" call :Clear_Event_Logs_Menu
     pause
     goto :View_Cleaning_Tools
+
+:View_Quick_Fixes
+    cls
+    echo.
+    echo.       ===================================================================================
+    echo.       =                                                                                  
+    echo.       =        REPARATIONS RAPIDES                                                       
+    echo.       =                                                                                  
+    echo.       =        1]   Reinitialiser la pile reseau (redemarrage conseille)                 
+    echo.       =        2]   Reparer le Microsoft Store (reinitialisation de l'application)       
+    echo.       =        3]   Debloquer l'impression (vide la file et relance le spouleur)         
+    echo.       =        4]   Reconstruire le cache des icones et des miniatures                   
+    echo.       =        5]   Resynchroniser l'heure du poste                                      
+    echo.       =        6]   Verifier la base WMI                                                 
+    echo.       =        7]   Analyser le disque sans redemarrage (chkdsk /scan)                   
+    echo.       =        8]   Mettre a jour les signatures de Windows Defender                     
+    echo.       =                                                                                  
+    echo.       =        0]   Retour                                                               
+    echo.       ===================================================================================
+    echo.
+    set "option="
+    set /p option="Option : "
+    call :Log "MENU View_Quick_Fixes : choix [%option%]"
+    if "%option%"=="0" goto :EOF
+    if "%option%"=="1" call :Fix_Network
+    if "%option%"=="2" call :Fix_Store
+    if "%option%"=="3" call :Fix_Printing
+    if "%option%"=="4" call :Fix_Icon_Cache
+    if "%option%"=="5" call :Fix_Time
+    if "%option%"=="6" call :Fix_Wmi
+    if "%option%"=="7" call :Fix_Disk_Scan
+    if "%option%"=="8" call :Fix_Defender_Signatures
+    pause
+    goto :View_Quick_Fixes
+
+:: ---------------------------------------------------------------------------
+:: Reparations rapides
+:: ---------------------------------------------------------------------------
+:Fix_Network
+    call :Log "FONCTION Fix_Network"
+    call :Say "Reinitialisation de la pile reseau : Winsock, TCP/IP, cache DNS. Un redemarrage est conseille."
+    choice /c ON /m "Continuer"
+    call :LogEL "QUESTION Reinitialiser la pile reseau"
+    if errorlevel 2 goto :EOF
+    set "TEE_CMD=netsh winsock reset"
+    call :RunTee
+    set "TEE_CMD=netsh int ip reset"
+    call :RunTee
+    set "TEE_CMD=ipconfig /flushdns"
+    call :RunTee
+    call :Say "Pile reseau reinitialisee. Redemarrez le poste."
+    goto :EOF
+
+:Fix_Store
+    call :Log "FONCTION Fix_Store"
+    call :Say "Reinitialisation de l'application Microsoft Store..."
+    set "TEE_CMD=powershell -NoProfile -Command Get-AppxPackage -AllUsers Microsoft.WindowsStore ^| Reset-AppxPackage"
+    call :RunTee
+    if errorlevel 1 (
+        call :Say "Echec de la reinitialisation de Microsoft Store."
+        set "RC=1"
+    ) else (
+        call :Say "Microsoft Store reinitialise."
+    )
+    goto :EOF
+
+:Fix_Printing
+    call :Log "FONCTION Fix_Printing"
+    call :Say "Les travaux d'impression en attente seront supprimes."
+    choice /c ON /m "Continuer"
+    call :LogEL "QUESTION Debloquer l'impression"
+    if errorlevel 2 goto :EOF
+    net stop spooler /y >> "%LOGFILE%" 2>&1
+    del /f /q "%SystemRoot%\System32\spool\PRINTERS\*" >> "%LOGFILE%" 2>&1
+    net start spooler >> "%LOGFILE%" 2>&1
+    if errorlevel 1 (
+        call :Say "Le spouleur d'impression n'a pas redemarre."
+        set "RC=1"
+    ) else (
+        call :Say "File d'impression videe, spouleur relance."
+    )
+    goto :EOF
+
+:Fix_Icon_Cache
+    call :Log "FONCTION Fix_Icon_Cache"
+    call :Say "Reconstruction du cache des icones et des miniatures de l'utilisateur courant..."
+    taskkill /f /im explorer.exe >> "%LOGFILE%" 2>&1
+    del /f /q "%LocalAppData%\IconCache.db" >> "%LOGFILE%" 2>&1
+    del /f /q /a "%LocalAppData%\Microsoft\Windows\Explorer\iconcache*" >> "%LOGFILE%" 2>&1
+    del /f /q /a "%LocalAppData%\Microsoft\Windows\Explorer\thumbcache*" >> "%LOGFILE%" 2>&1
+    start explorer.exe
+    call :Say "Cache reconstruit, l'explorateur a ete relance."
+    goto :EOF
+
+:Fix_Time
+    call :Log "FONCTION Fix_Time"
+    call :Say "Resynchronisation de l'heure..."
+    net start w32time >> "%LOGFILE%" 2>&1
+    set "TEE_CMD=w32tm /resync /force"
+    call :RunTee
+    if errorlevel 1 (
+        call :Say "La resynchronisation a echoue (service w32time ou serveur de temps injoignable)."
+        set "RC=1"
+    ) else (
+        call :Say "Heure resynchronisee."
+    )
+    goto :EOF
+
+:Fix_Wmi
+    call :Log "FONCTION Fix_Wmi"
+    call :Say "Verification de la base WMI..."
+    set "TEE_CMD=winmgmt /verifyrepository"
+    call :RunTee
+    if errorlevel 1 (
+        call :Say "La base WMI signale un probleme. Reparation manuelle : winmgmt /salvagerepository."
+        set "RC=1"
+    )
+    goto :EOF
+
+:Fix_Disk_Scan
+    call :Log "FONCTION Fix_Disk_Scan"
+    call :Say "Analyse en ligne du disque systeme (aucun redemarrage)..."
+    set "TEE_CMD=chkdsk %SystemDrive% /scan"
+    call :RunTee
+    if errorlevel 1 (
+        call :Say "chkdsk signale un probleme. Planifiez une verification complete (Outils systeme, option 4)."
+        set "RC=1"
+    )
+    goto :EOF
+
+:Fix_Defender_Signatures
+    call :Log "FONCTION Fix_Defender_Signatures"
+    call :Say "Mise a jour des signatures de Windows Defender..."
+    set "TEE_CMD=powershell -NoProfile -Command Update-MpSignature"
+    call :RunTee
+    if errorlevel 1 (
+        call :Say "La mise a jour des signatures a echoue."
+        set "RC=1"
+    )
+    goto :EOF
 
 :: ---------------------------------------------------------------------------
 :: Fonctions de nettoyage

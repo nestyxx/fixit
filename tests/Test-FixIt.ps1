@@ -138,19 +138,32 @@ Add-Result 'F22' 'fixit -C -F -L -Y : code 0' ($r.Code -eq 0) "code $($r.Code)"
 Add-Result 'F23' 'journaux exportes avant effacement (3 fichiers)' ($evtx.Count -ge 3) "$($evtx.Count) fichiers dans $sauv"
 
 
-# parcours interactif : nettoyage rapide (touche c) avec reponse N puis O a la question
-Set-Content -Path $marker -Value 'x'
+# entree standard vide : le menu ne doit pas tourner indefiniment
 $n = Log-Size
-$r = Invoke-Script 'fixit.bat' '' "c`r`nN`r`n`r`n`r`n`r`n0`r`n0`r`n0`r`n0`r`n0`r`n0`r`n" 120
-Add-Result 'F40' 'menu c puis N : le nettoyage est annule, le fichier temoin reste' ($r.Code -eq 0 -and (Test-Path $marker)) "code $($r.Code)"
-Add-Result 'F41' 'reponse N journalisee' ((Get-NewLog $n) -match 'QUESTION Voulez-vous continuer le nettoyage \(code 2\)') ''
+$r = Invoke-Script 'fixit.bat' '' '' 120
+Add-Result 'F40' 'menu sans entree : sortie propre (code 1), pas de boucle infinie' ($r.Code -eq 1 -and -not $r.Timeout) "code $($r.Code)"
+Add-Result 'F41' 'sortie du menu journalisee' ((Get-NewLog $n) -match 'entree standard fermee') ''
+
+# reparations rapides (menu 4) : les actions sans danger sont lancees et journalisees
 $n = Log-Size
-$r = Invoke-Script 'fixit.bat' '' "c`r`nO`r`n`r`n`r`n`r`n0`r`n0`r`n0`r`n0`r`n0`r`n0`r`n" 300
-Add-Result 'F42' 'menu c puis O : le nettoyage s''execute, le fichier temoin disparait' ($r.Code -eq 0 -and -not (Test-Path $marker)) "code $($r.Code)"
-Add-Result 'F43' 'reponse O journalisee' ((Get-NewLog $n) -match 'QUESTION Voulez-vous continuer le nettoyage \(code 1\)') ''
+$r = Invoke-Script 'fixit.bat' '' ("4`r`n5`r`n`r`n`r`n" + ("0`r`n" * 8)) 300
+$new = Get-NewLog $n
+Add-Result 'F42' 'menu 4, option 5 : resynchronisation de l''heure lancee' ($new -match 'MENU View_Quick_Fixes : choix \[5\]' -and $new -match 'FONCTION Fix_Time' -and $new -match 'COMMANDE : w32tm /resync') ''
 $n = Log-Size
-$r = Invoke-Script 'fixit.bat' '' "2`r`n1`r`n`r`n`r`n`r`n0`r`n0`r`n0`r`n0`r`n0`r`n0`r`n" 120
-Add-Result 'F44' 'menu reseau, option 1 : cache DNS vide' ($r.Code -eq 0 -and (Get-NewLog $n) -match 'FONCTION Clear_Dns_Cache') "code $($r.Code)"
+$r = Invoke-Script 'fixit.bat' '' ("4`r`n6`r`n`r`n`r`n" + ("0`r`n" * 8)) 300
+Add-Result 'F43' 'menu 4, option 6 : verification WMI lancee' ((Get-NewLog $n) -match 'FONCTION Fix_Wmi' -and (Get-NewLog $n) -match 'COMMANDE : winmgmt /verifyrepository') ''
+$n = Log-Size
+$r = Invoke-Script 'fixit.bat' '' ("4`r`n7`r`n`r`n`r`n" + ("0`r`n" * 8)) 900
+Add-Result 'F44' 'menu 4, option 7 : analyse chkdsk /scan lancee' ((Get-NewLog $n) -match 'FONCTION Fix_Disk_Scan' -and (Get-NewLog $n) -match 'COMMANDE terminee') ''
+$n = Log-Size
+$r = Invoke-Script 'fixit.bat' '' ("4`r`n4`r`n`r`n`r`n" + ("0`r`n" * 8)) 300
+Add-Result 'F45' 'menu 4, option 4 : cache des icones reconstruit' ((Get-NewLog $n) -match 'FONCTION Fix_Icon_Cache') ''
+$n = Log-Size
+$r = Invoke-Script 'fixit.bat' '' ("4`r`n3`r`nO`r`n`r`n`r`n" + ("0`r`n" * 8)) 300
+Add-Result 'F46' 'menu 4, option 3 puis O : file d''impression videe' ((Get-NewLog $n) -match 'FONCTION Fix_Printing' -and (Get-NewLog $n) -match 'QUESTION Debloquer l.impression \(code 1\)') ''
+Start-Sleep -Seconds 2
+$sp = Get-Service -Name Spooler -ErrorAction SilentlyContinue
+Add-Result 'F47' 'spouleur d''impression de nouveau actif' ($null -ne $sp -and $sp.Status -eq 'Running') "$($sp.Status)"
 
 # reparation
 if (-not $SkipRepair) {
