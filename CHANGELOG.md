@@ -1,0 +1,76 @@
+# Changelog
+
+Fork interne de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
+
+Les changements ci-dessous n'ont **pas encore été testés sous Windows** (voir `docs/wiki/Checklist-de-test.md`).
+
+## fixit.bat 2.3.0 / packet_handler.bat 1.2.0 - 2026-12-03
+
+### Corrections de bugs graves
+
+1. **Conversion MBR vers GPT lancée en tapant « 0 »** (`fixit.bat`) : la condition était inversée (`neq "0"`). Désormais seule la confirmation explicite lance `mbr2gpt /convert`.
+2. **Test UEFI faux dans la conversion MBR vers GPT** : la propriété `BootMode` n'existe pas, le test échouait toujours. Il refusait aussi un poste démarré en BIOS, qui est pourtant le cas à convertir. Le test est supprimé, `mbr2gpt /validate` fait foi.
+3. **Redémarrage automatique après conversion** supprimé : le poste doit passer en UEFI dans le firmware avant de redémarrer.
+4. **Suppression du dossier OneDrive de l'utilisateur quand il n'était pas vide** (`packet_handler.bat`) : la logique du test (`count`) était inversée. Le dossier n'est plus supprimé que s'il est vide, sans option récursive.
+5. **Mot de passe affiché en clair** (`packet_handler.bat`, changement de mot de passe) : remplacé par `net user <nom> *`, saisie masquée par Windows.
+6. **Tâches planifiées inutilisables** (`fixit.bat`) : le script attendait une saisie au clavier et bouclait indéfiniment sans console. Ajout du mode silencieux `-Y`, tâches créées sous `SYSTEM` avec `/rl HIGHEST` au lieu d'une tâche liée à une session ouverte.
+7. **Point de restauration jamais créé en ligne de commande** (`-S`, `-T`) : la variable n'était pas initialisée. La commande `Checkpoint-Computer` utilisait en plus des guillemets imbriqués invalides. Remplacée par une fonction unique : active la protection système, contourne la limite de 24 h, signale l'échec.
+8. **Libellé `:DISM_Restore` défini deux fois** : doublon supprimé.
+9. **Dates des journaux fausses en locale française** (`%date:~4%`) : horodatage obtenu via PowerShell, indépendant de la langue.
+10. **`-D` (debloat) exécuté sans aucune confirmation** : confirmation ajoutée, sauf avec `-Y`.
+11. **Clé de stratégie OneDrive écrite au mauvais endroit** (`Wow6432Node`) : écrite dans la clé native.
+12. **Tâches OneDrive jamais supprimées** (`schtasks /tn "OneDrive*"` n'accepte pas de joker) : remplacé par `Get-ScheduledTask | Unregister-ScheduledTask`.
+13. **Option 6 « sans extensions »** : chemins de Chrome et d'Edge en `Program Files (x86)` incorrects pour les versions 64 bits. Remplacés par `start chrome` et `start msedge`.
+14. **`RemoteRegistry start= disable`** : valeur invalide, corrigée.
+15. **`wuauclt /detectnow /updatenow`** (obsolète) remplacé par `UsoClient`.
+16. **`cleanmgr /sagerun:65535`** sans `/sageset` préalable ne faisait rien d'utile : remplacé par un nettoyage explicite (voir « Changé »).
+17. **`chkdsk /F /R` suivi d'un `shutdown /r` immédiat** : chkdsk attendait une réponse manuelle au milieu du script, puis le poste redémarrait aussitôt. Réponse automatique après confirmation, redémarrage en 60 s annulable (`shutdown /a`).
+18. **`Set-ExecutionPolicy Unrestricted` puis `Restricted`** autour de commandes qui n'en dépendent pas : supprimé (écrasait la politique existante).
+19. **Visionneuse de photos classique** : la commande ouverte pour les images lançait `cmd /c` sur une DLL. Remplacée par la commande `rundll32` standard.
+20. **Ligne de commande `WMIC product`** (désinstallation d'applications) : lente, déclenche la reconfiguration des paquets MSI, supprimée de Windows 11 24H2. Remplacée par `winget`.
+21. **Récupération de fichiers (`winfr`)** : la logique O/N mélangeait les langues et ne détectait pas l'outil. Détection par `where winfr`.
+22. **Défragmentation systématique** (`defrag C: /U /V`) : remplacée par `defrag /O` (TRIM sur SSD, défragmentation sur HDD).
+
+### Supprimé (risque pour un poste client)
+
+- **Effacement automatique des journaux d'événements** Application, Security et System dans Quick Clean et dans le nettoyage complet. Reste disponible avec `-L` ou dans le menu, après export de chaque journal dans `%ProgramData%\FixIt\logs`.
+- **Désactivation de services critiques** : `Netlogon` (authentification de domaine), `BITS` (Windows Update, Intune, Defender), `defragsvc` (nécessaire à `defrag`), `TapiSrv` (téléphonie), `RmSvc` (radio Wi-Fi et Bluetooth), `SysMain`, `PcaSvc`, `BDESVC` (BitLocker), `CertPropSvc`, `SharedAccess` (partage de connexion, hotspot, NAT Hyper-V et WSL), `WbioSrvc` (Windows Hello), `TrkWks`, `RemoteAccess`, `ndu`.
+- **Option « Désactiver Windows Update »** (`NoAutoUpdate`, arrêt de `wuauserv`, `icacls /deny` sur `MusNotification.exe`) : remplacée par une option de **réparation** de Windows Update.
+- **Fichier `hosts` (≈ 250 entrées) et règles de pare-feu par adresse IP** « télémétrie » : pouvaient casser des services Microsoft légitimes et n'avaient aucune option d'annulation.
+- **Désactivation des tâches planifiées Application Experience** (Compatibility Appraiser, etc.) : peut bloquer les évaluations de compatibilité des mises à jour de fonctionnalités et la migration vers Windows 11.
+- **`AutoDownload=2` du Microsoft Store** : empêchait la mise à jour automatique des applications du Store.
+- **Téléchargement du codec HEVC depuis `free-codecs.com`** : source tierce non vérifiable. Remplacé par l'ouverture de la page Microsoft Store.
+- **Installation d'Office 2021 « sans licence »** : remplacée par l'installation de Microsoft 365 Apps via `winget`, qui nécessite une licence.
+- **Suppression d'OneDrive dans le debloat** : désormais séparée, uniquement par l'option 4 du menu Packages, avec avertissement et confirmation.
+- **Applications Appx conservées** (retirées de la liste de suppression) : Capture d'écran (`Microsoft.ScreenSketch`), Appareil photo, Enregistreur vocal, Alarmes, OneNote, Contacts, Courrier et Calendrier, Lien avec le téléphone, Dolby Access, gestionnaire de mots de passe Keeper.
+- **Arrêt systématique de `explorer.exe`** : plus de relance de l'explorateur sauf pour les options qui en ont besoin (OneDrive, menu contextuel Windows 11).
+
+### Changé
+
+- **Nettoyage basique** (`-C`) : temp de tous les profils utilisateurs (avant : seulement celui de l'administrateur), `C:\Windows\Temp`, corbeille de tous les lecteurs (via `Clear-RecycleBin`, avant : `rd C:\$Recycle.Bin`), cache DNS (`ipconfig /flushdns`).
+- **Nettoyage complet** (`-C -F` et Quick Clean) : basique + fichiers récents, rapports WER, cache de téléchargement Windows Update (service arrêté puis relancé seulement s'il tournait), cache Delivery Optimization, `DISM /StartComponentCleanup`.
+- **Journaux** : `%ProgramData%\FixIt\logs`, un fichier par exécution (avant : dossier du script).
+- **Analyse des options** : les options peuvent être combinées dans n'importe quel ordre (`-C -F -Y`, `-Y -R`).
+- **Services** : liste « courte et sûre » (`Fax`, `MapsBroker`, `SNMPTRAP`, `RemoteRegistry`, `DiagTrack`, `dmwappushservice`).
+- **Politique d'exécution PowerShell** : trois choix (`RemoteSigned` recommandé, `AllSigned`, retour au défaut). `AllSigned` casse les scripts internes non signés.
+- **SmartScreen** : l'option désactiver demande un choix explicite et une option réactiver existe.
+- **Désinstallation d'Office** : l'outil de scrub Microsoft est téléchargé dans `%TEMP%`, sa signature Authenticode est vérifiée avant exécution, puis il est supprimé.
+- **GodMode** : dossier créé sur le Bureau de l'utilisateur (avant : dossier courant).
+- **Debloat** : liste de services réduite à `diagnosticshub.standardcollector.service`, `DiagTrack`, `dmwappushservice`, `lfsvc`, `MapsBroker`, `NetTcpPortSharing`, `RemoteRegistry`, `WMPNetworkSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`. Une seule invocation PowerShell pour les applications Appx (avant : 2 par application).
+- **Paquets `winget`** : options `--accept-package-agreements --accept-source-agreements`, source explicite.
+- **Fichiers** : ASCII uniquement, fins de ligne CRLF forcées par `.gitattributes`.
+
+### Ajouté
+
+- Mode silencieux `-Y` (aucune confirmation, aucune pause) et codes de retour documentés (`0`, `1`, `2`, `3`, `4`, `5`).
+- Option `-L` dans `fixit.bat` : efface les journaux d'événements après export.
+- Options `-U` (réparation de Windows Update), `-X` (restauration des services désactivés par les anciennes versions) et `-FORCE` dans `packet_handler.bat`.
+- **Garde-fou poste géré** : `-D` refuse de s'exécuter sur un poste joint à un domaine ou à Entra ID sans `-FORCE`.
+- Création et suppression des tâches planifiées depuis le menu de `fixit.bat`.
+- Documentation : `README.md`, `CHANGELOG.md`, pages wiki dans `docs/wiki/`.
+
+### Points à vérifier lors des tests
+
+- Identifiant Microsoft Store de l'extension HEVC (`9N4WGH0Z6VHQ`) et identifiant `winget` `Microsoft.Office` (Microsoft 365 Apps).
+- Valeurs par défaut des services restaurés par `-X` sur Windows 10 et sur Windows 11.
+- Comportement de `UsoClient` sur la version de Windows des postes cibles.
