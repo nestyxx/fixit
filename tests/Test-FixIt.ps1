@@ -119,6 +119,21 @@ $evtx = @(Get-ChildItem $sauv -Filter 'eventlog_*.evtx' -ErrorAction SilentlyCon
 Add-Result 'F22' 'fixit -C -F -L -Y : code 0' ($r.Code -eq 0) "code $($r.Code)"
 Add-Result 'F23' 'journaux exportes avant effacement (3 fichiers)' ($evtx.Count -ge 3) "$($evtx.Count) fichiers dans $sauv"
 
+
+# parcours interactif : nettoyage rapide (touche c) avec reponse N puis O a la question
+Set-Content -Path $marker -Value 'x'
+$n = Log-Size
+$r = Invoke-Script 'fixit.bat' '' "c`r`nN`r`n`r`n0`r`n" 120
+Add-Result 'F40' 'menu c puis N : le nettoyage est annule, le fichier temoin reste' ($r.Code -eq 0 -and (Test-Path $marker)) "code $($r.Code)"
+Add-Result 'F41' 'reponse N journalisee' ((Get-NewLog $n) -match 'QUESTION Voulez-vous continuer le nettoyage \(code 2\)') ''
+$n = Log-Size
+$r = Invoke-Script 'fixit.bat' '' "c`r`nO`r`n`r`n0`r`n" 300
+Add-Result 'F42' 'menu c puis O : le nettoyage s''execute, le fichier temoin disparait' ($r.Code -eq 0 -and -not (Test-Path $marker)) "code $($r.Code)"
+Add-Result 'F43' 'reponse O journalisee' ((Get-NewLog $n) -match 'QUESTION Voulez-vous continuer le nettoyage \(code 1\)') ''
+$n = Log-Size
+$r = Invoke-Script 'fixit.bat' '' "2`r`n1`r`n`r`n0`r`n0`r`n" 120
+Add-Result 'F44' 'menu reseau, option 1 : cache DNS vide' ($r.Code -eq 0 -and (Get-NewLog $n) -match 'FONCTION Clear_Dns_Cache') "code $($r.Code)"
+
 # reparation
 if (-not $SkipRepair) {
     $n = Log-Size
@@ -173,6 +188,8 @@ $wu = Get-Service -Name wuauserv -ErrorAction SilentlyContinue
 Add-Result 'P41' 'service Windows Update present et pas desactive' ($null -ne $wu -and $wu.StartType -ne 'Disabled') "$($wu.StartType)"
 
 if ($Destructive) {
+    $hostsFile = "$env:SystemRoot\System32\drivers\etc\hosts"
+    $hostsBefore = (Get-FileHash $hostsFile).Hash
     $n = Log-Size
     $r = Invoke-Script 'packet_handler.bat' '-D -Y' $null 1800
     $new = Get-NewLog $n
@@ -182,8 +199,7 @@ if ($Destructive) {
         Add-Result 'P51' 'fonctions grand public desactivees' ($v -eq 1) "valeur $v"
         $wuAfter = Get-Service -Name wuauserv -ErrorAction SilentlyContinue
         Add-Result 'P52' 'Windows Update toujours actif apres -D' ($wuAfter.StartType -ne 'Disabled') ''
-        $hosts = Get-Content "$env:SystemRoot\System32\drivers\etc\hosts" -Raw
-        Add-Result 'P53' 'fichier hosts non modifie par -D' ($hosts -notmatch 'telemetry|vortex|microsoft') ''
+        Add-Result 'P53' 'fichier hosts non modifie par -D' ((Get-FileHash $hostsFile).Hash -eq $hostsBefore) ''
     }
 }
 

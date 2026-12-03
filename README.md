@@ -8,7 +8,7 @@
 ![fixit.bat 2.3.0](https://img.shields.io/badge/fixit.bat-2.3.0-informational)
 ![packet_handler.bat 1.2.0](https://img.shields.io/badge/packet__handler.bat-1.2.0-informational)
 
-> **Fork interne en cours de validation.** Le code a été relu et vérifié, mais il n'a pas encore été exécuté sous Windows. Suivez la [checklist de test](docs/wiki/Checklist-de-test.md) sur une machine virtuelle avant tout déploiement chez un client.
+> **Fork interne en cours de validation.** Les scripts sont testés automatiquement sur Windows Server à chaque modification. Lancez `tests\Test-FixIt.ps1` sur une machine virtuelle Windows 10 ou 11 avant tout déploiement chez un client.
 
 ## Pourquoi ce fork ?
 
@@ -48,7 +48,7 @@ fixit.bat -C -F -Y
 fixit.bat -R -B -Y
 ```
 
-Chaque exécution écrit un journal dans `%ProgramData%\FixIt\logs` et renvoie un code de retour : `0` tout va bien, `1` une étape a échoué, `2` option inconnue, `5` droits administrateur manquants.
+Chaque exécution renvoie un code de retour : `0` tout va bien, `1` une étape a échoué, `2` option inconnue, `5` droits administrateur manquants. Tout est écrit dans le [journal `@Arobase-FixIt.log`](#journal).
 
 ## Fonctions utiles
 
@@ -76,6 +76,18 @@ packet_handler.bat [-H] [-D | -S | -T | -U | -X | -M] [-Y] [-FORCE]
 - **`-M` : outil de suppression de logiciels malveillants** de Microsoft.
 - **Menu interactif.** Vingt raccourcis vers les outils Windows, récupération de fichiers supprimés, réglages système (UAC, SmartScreen, stratégie d'exécution PowerShell), désinstallation d'applications et de Microsoft Office, installation de Microsoft 365 Apps avec `winget`.
 
+## Journal
+
+Chaque action des deux scripts est écrite dans **un seul fichier, à la racine du lecteur système : `C:\@Arobase-FixIt.log`**. Le `@` dans le nom le rend facile à repérer sur un poste client.
+
+- **Une ligne par événement** : date, heure, `DOMAINE\utilisateur@POSTE`, script (`fixit` ou `packet_handler`), message.
+- **Chaque lancement** commence par un bloc `DEMARRAGE` (version, arguments, utilisateur, poste, version de Windows) et finit par `FIN ... code de retour`.
+- **Tout est enregistré** : menus choisis, réponses aux questions, fonctions exécutées, messages affichés, et la sortie complète des commandes (`sfc`, `DISM`, `reg`, `sc`, `net`, etc.).
+- **Le fichier se complète, il n'est jamais écrasé.** Au-delà de 10 Mo, l'ancien fichier devient `C:\@Arobase-FixIt.old.log`.
+- **Les secrets restent dehors** : ni mot de passe Windows, ni clé Wi-Fi n'y est écrit.
+
+Les sauvegardes des journaux d'événements Windows (option `-L`) sont dans `%ProgramData%\FixIt\sauvegardes`.
+
 ## Sécurité
 
 - **Les journaux sont préservés.** Aucun journal d'événements n'est effacé sans `-L` ou sans un choix explicite dans le menu, et chaque journal est d'abord exporté.
@@ -86,7 +98,7 @@ packet_handler.bat [-H] [-D | -S | -T | -U | -X | -M] [-Y] [-FORCE]
 
 ## Limites à connaître
 
-- **Pas encore testé sous Windows.** C'est la première chose à faire avant un déploiement.
+- **Testé sur Windows Server 2022 et 2025 (GitHub Actions) mais pas sur un poste Windows 10 ou 11 réel.** Voir la [checklist de test](docs/wiki/Checklist-de-test.md) et `tests\Test-FixIt.ps1`.
 - **Les tâches planifiées ne rattrapent pas une exécution manquée** si le poste est éteint à l'heure prévue.
 - **La désinstallation d'OneDrive est à proscrire sur un poste qui synchronise SharePoint ou OneDrive Entreprise.** Elle reste dans le menu, avec un avertissement.
 - **`AllSigned` bloque les scripts PowerShell non signés**, y compris les scripts internes. Préférez `RemoteSigned`.
@@ -97,7 +109,7 @@ packet_handler.bat [-H] [-D | -S | -T | -U | -X | -M] [-Y] [-FORCE]
 - [Guide d'utilisation](docs/wiki/Guide-d-utilisation.md) : cas d'usage, tâches planifiées, déploiement, annulation.
 - [Changements et raisons](docs/wiki/Changements-et-raisons.md) : ce qui a été retiré ou modifié, et pourquoi.
 - [Analyse initiale](docs/wiki/Analyse-initiale.md) : ce que faisait réellement le projet d'origine.
-- [Checklist de test](docs/wiki/Checklist-de-test.md) : les tests à faire sur machine virtuelle.
+- [Checklist de test](docs/wiki/Checklist-de-test.md) : les tests à faire sur machine virtuelle, et le script `tests/Test-FixIt.ps1` qui en automatise la plupart.
 - [CHANGELOG](CHANGELOG.md) : liste complète des modifications.
 
 ## Contribuer
