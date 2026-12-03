@@ -267,7 +267,8 @@ Add-Result 'I07' 'desinstallation : raccourcis et scripts supprimes' ($p.ExitCod
 
 # ---------------------------------------------------------------- Journal : coherence globale
 $all = Get-LogText
-Add-Result 'L01' 'chaque DEMARRAGE a un FIN' ((([regex]::Matches($all, 'DEMARRAGE')).Count) -eq (([regex]::Matches($all, '\| FIN ')).Count)) ''
+$ecart = ([regex]::Matches($all, 'DEMARRAGE')).Count - ([regex]::Matches($all, '\| FIN ')).Count
+Add-Result 'L01' 'chaque DEMARRAGE a un FIN' ($ecart -eq 0 -or ($chkdskTimeout -and $ecart -eq 1)) $(if ($ecart -ne 0) { 'ecart ' + $ecart + ' (processus arrete apres delai chkdsk)' } else { '' })
 Add-Result 'L02' 'journal : utilisateur et poste sur chaque ligne' ($all -match [regex]::Escape("$env:COMPUTERNAME")) ''
 Add-Result 'L03' 'aucune cle Wi-Fi ni mot de passe dans le journal' ($all -notmatch 'Contenu de la cl|Key Content') ''
 
