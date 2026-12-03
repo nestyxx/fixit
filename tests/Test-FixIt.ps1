@@ -144,6 +144,14 @@ $r = Invoke-Script 'fixit.bat' '' '' 120
 Add-Result 'F40' 'menu sans entree : sortie propre (code 1), pas de boucle infinie' ($r.Code -eq 1 -and -not $r.Timeout) "code $($r.Code)"
 Add-Result 'F41' 'sortie du menu journalisee' ((Get-NewLog $n) -match 'entree standard fermee') ''
 
+$n = Log-Size
+$r = Invoke-Script 'packet_handler.bat' '' '' 120
+Add-Result 'P05' 'packet_handler sans entree : sortie propre (code 1), pas de boucle infinie' ($r.Code -eq 1 -and -not $r.Timeout) "code $($r.Code)"
+# sous-menu avec entree epuisee : sortie propre aussi
+$n = Log-Size
+$r = Invoke-Script 'fixit.bat' '' "4`r`n" 120
+Add-Result 'F48' 'sous-menu sans entree : pas de boucle infinie' ($r.Code -eq 1 -and -not $r.Timeout) "code $($r.Code)"
+
 # reparations rapides (menu 4) : les actions sans danger sont lancees et journalisees
 $n = Log-Size
 $r = Invoke-Script 'fixit.bat' '' ("4`r`n5`r`n`r`n`r`n" + ("0`r`n" * 8)) 300

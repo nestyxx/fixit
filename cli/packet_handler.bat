@@ -11,6 +11,7 @@ set "MODE="
 set "SILENT=0"
 set "FORCE=0"
 set "RC=0"
+set "EMPTY_COUNT=0"
 set "restorePoint=0"
 set "GUARD_OK=1"
 set "RP_OK=1"
@@ -418,6 +419,12 @@ echo.
 set "option="
 set /p option="Option : "
 call :Log "MENU menu : choix [%option%]"
+if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+if %EMPTY_COUNT% GTR 10 (
+    call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+    set "RC=1"
+    goto :ExitNow
+)
 if "%option%"=="0" goto :ExitNow
 if "%option%"=="1" goto :system_shortcuts
 if "%option%"=="2" goto :process_and_services
@@ -455,6 +462,12 @@ echo.
 set "option="
 set /p option="Option : "
 call :Log "MENU system_shortcuts : choix [%option%]"
+if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+if %EMPTY_COUNT% GTR 10 (
+    call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+    set "RC=1"
+    goto :ExitNow
+)
 if "%option%"=="0" goto :menu
 if "%option%"=="1" winver
 if "%option%"=="2" UserAccountControlSettings
@@ -506,6 +519,12 @@ echo.
 set "option="
 set /p option="Option : "
 call :Log "MENU process_and_services : choix [%option%]"
+if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+if %EMPTY_COUNT% GTR 10 (
+    call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+    set "RC=1"
+    goto :ExitNow
+)
 if "%option%"=="0" goto :menu
 if "%option%"=="1" call :Do_Services
 if "%option%"=="2" call :Do_Xbox
@@ -565,6 +584,12 @@ echo.
 set "option="
 set /p option="Option : "
 call :Log "MENU system_settings : choix [%option%]"
+if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+if %EMPTY_COUNT% GTR 10 (
+    call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+    set "RC=1"
+    goto :ExitNow
+)
 if "%option%"=="0" goto :menu
 if "%option%"=="1" call :Set_PhotoViewer
 if "%option%"=="2" reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v "ConsentPromptBehaviorAdmin" /t REG_DWORD /d 1 /f
@@ -686,6 +711,12 @@ echo.
 set "option="
 set /p option="Option : "
 call :Log "MENU packages : choix [%option%]"
+if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+if %EMPTY_COUNT% GTR 10 (
+    call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+    set "RC=1"
+    goto :ExitNow
+)
 if "%option%"=="0" goto :menu
 if "%option%"=="1" call :Uninstall_App
 if "%option%"=="2" call :Uninstall_Appx

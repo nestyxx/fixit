@@ -203,6 +203,12 @@ echo.       =        4]     Reparations rapides                                 
     set "option="
     set /p option="Option : "
     call :Log "MENU View_Scheduled_Tasks : choix [%option%]"
+    if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+    if %EMPTY_COUNT% GTR 10 (
+        call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+        set "RC=1"
+        goto :EOF
+    )
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Create_Task "Fixit.AutoRepair" "-R -B -Y"
     if "%option%"=="2" call :Create_Task "Fixit.AutoClean" "-C -B -Y"
@@ -256,6 +262,12 @@ echo.       =        4]     Reparations rapides                                 
     set "option="
     set /p option="Option : "
     call :Log "MENU View_System_Tools : choix [%option%]"
+    if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+    if %EMPTY_COUNT% GTR 10 (
+        call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+        set "RC=1"
+        goto :EOF
+    )
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Sfc
     if "%option%"=="2" (call :DISM_Scan & call :DISM_Check)
@@ -290,6 +302,12 @@ echo.       =        4]     Reparations rapides                                 
     set "option="
     set /p option="Option : "
     call :Log "MENU View_Web_Tools : choix [%option%]"
+    if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+    if %EMPTY_COUNT% GTR 10 (
+        call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+        set "RC=1"
+        goto :EOF
+    )
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Clear_Dns_Cache
     if "%option%"=="2" call :Test_Dns_s
@@ -323,6 +341,12 @@ echo.       =        4]     Reparations rapides                                 
     set "option="
     set /p option="Option : "
     call :Log "MENU View_Cleaning_Tools : choix [%option%]"
+    if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+    if %EMPTY_COUNT% GTR 10 (
+        call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+        set "RC=1"
+        goto :EOF
+    )
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Clear_Full
     if "%option%"=="2" cleanmgr
@@ -354,6 +378,12 @@ echo.       =        4]     Reparations rapides                                 
     set "option="
     set /p option="Option : "
     call :Log "MENU View_Quick_Fixes : choix [%option%]"
+    if "%option%"=="" (set /a EMPTY_COUNT+=1) else (set "EMPTY_COUNT=0")
+    if %EMPTY_COUNT% GTR 10 (
+        call :Log "ERREUR entree standard fermee ou vide, sortie du menu"
+        set "RC=1"
+        goto :EOF
+    )
     if "%option%"=="0" goto :EOF
     if "%option%"=="1" call :Fix_Network
     if "%option%"=="2" call :Fix_Store
