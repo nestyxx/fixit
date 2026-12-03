@@ -5,6 +5,7 @@
 ![Licence MIT](https://img.shields.io/badge/licence-MIT-green)
 ![Windows 11 25H2 et plus](https://img.shields.io/badge/Windows-11%2025H2%2B-blue)
 ![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-informational)
+[![Offrir un café sur Ko-fi](https://img.shields.io/badge/Ko--fi-offrir%20un%20caf%C3%A9-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/nestyx)
 
 > **Version 1.0.0.** Les scripts sont testés automatiquement sur Windows Server à chaque modification. Lancez `tests\Test-Fixit.ps1` sur une machine virtuelle Windows 11 avant tout usage sur un poste important.
 
@@ -126,6 +127,10 @@ Les sauvegardes des journaux d'événements Windows (option `-L`) sont dans `%Pr
 - [Analyse initiale](docs/wiki/Analyse-initiale.md) : ce que faisait réellement le projet d'origine.
 - [Checklist de test](docs/wiki/Checklist-de-test.md) : les tests à faire sur machine virtuelle, et le script `tests/Test-Fixit.ps1` qui en automatise la plupart.
 - [CHANGELOG](CHANGELOG.md) : liste complète des modifications.
+
+## Soutenir mes projets
+
+Fixit est **gratuit et le restera** : pas de publicité, pas de compte, pas de version payante. Il fait partie des petits outils libres que je développe sur mon temps libre. Si l'outil vous est utile et que vous avez envie de m'encourager, vous pouvez [m'offrir un café sur Ko-fi](https://ko-fi.com/nestyx) : c'est libre, sans contrepartie, et cela m'aide à consacrer du temps aux corrections et aux nouveautés. Un ticket, une idée ou une étoile sur le dépôt aident tout autant. Merci !
 
 ## Contribuer
 
