@@ -1,0 +1,214 @@
+
+       ===================================================================================
+       =                                      FIXIT                                      =
+       ===================================================================================
+       =                                                                                 =
+       =        AUTO                                                                     =
+       =        s]     Reparation rapide                                                 =
+       =                                                                                 =
+       =        c]     Nettoyage rapide  (journaux conserves)                            =
+       =                                                                                 =
+       =        t]     Taches planifiees                                                 =
+       =                                                                                 =
+       =        AVANCE                                                                   =
+       =        1]     Outils systeme                                                    =
+       =                                                                                 =
+       =        2]     Outils reseau                                                     =
+       =                                                                                 =
+       =        3]     Outils de nettoyage                                               =
+       =                                                                                 =
+       =                                                                                 =
+       =        4]     Reparations rapides                                               =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+       =                                 OUTILS WINDOWS                                  =
+       ===================================================================================
+       =                                                                                 =
+       =      1]   Verification des fichiers systeme                                     =
+       =                                                                                 =
+       =      2]   Verification de l'image systeme                                       =
+       =                                                                                 =
+       =      3]   Restauration de l'image systeme                                       =
+       =                                                                                 =
+       =      4]   Analyse de la structure du disque, redemarrage requis                 =
+       =                                                                                 =
+       =      5]   Convertir un disque MBR en GPT, deconseille                           =
+       =                                                                                 =
+       =      6]   Forcer les mises a jour Windows                                       =
+       =                                                                                 =
+       =      7]   Optimiser le disque systeme, TRIM sur SSD, defrag sur HDD             =
+       =                                                                                 =
+       =      0]   Retour                                                                =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25
+
+Option : 
+       ===================================================================================
+       =                                      FIXIT                                      =
+       ===================================================================================
+       =                                                                                 =
+       =        AUTO                                                                     =
+       =        s]     Reparation rapide                                                 =
+       =                                                                                 =
+       =        c]     Nettoyage rapide  (journaux conserves)                            =
+       =                                                                                 =
+       =        t]     Taches planifiees                                                 =
+       =                                                                                 =
+       =        AVANCE                                                                   =
+       =        1]     Outils systeme                                                    =
+       =                                                                                 =
+       =        2]     Outils reseau                                                     =
+       =                                                                                 =
+       =        3]     Outils de nettoyage                                               =
+       =                                                                                 =
+       =                                                                                 =
+       =        4]     Reparations rapides                                               =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+       =                                 OUTILS RESEAU                                   =
+       ===================================================================================
+       =                                                                                 =
+       =      1]   Vider le cache DNS                                                    =
+       =                                                                                 =
+       =      2]   Test des serveurs DNS                                                 =
+       =                                                                                 =
+       =      3]   Changer les serveurs DNS                                              =
+       =                                                                                 =
+       =      4]   Afficher un mot de passe Wi-Fi                                        =
+       =                                                                                 =
+       =      0]   Retour                                                                =
+       =                                                                                 =
+       ===================================================================================
+                                             par Ec25
+
+Option : 
+       ===================================================================================
+       =                                      FIXIT                                      =
+       ===================================================================================
+       =                                                                                 =
+       =        AUTO                                                                     =
+       =        s]     Reparation rapide                                                 =
+       =                                                                                 =
+       =        c]     Nettoyage rapide  (journaux conserves)                            =
+       =                                                                                 =
+       =        t]     Taches planifiees                                                 =
+       =                                                                                 =
+       =        AVANCE                                                                   =
+       =        1]     Outils systeme                                                    =
+       =                                                                                 =
+       =        2]     Outils reseau                                                     =
+       =                                                                                 =
+       =        3]     Outils de nettoyage                                               =
+       =                                                                                 =
+       =                                                                                 =
+       =        4]     Reparations rapides                                               =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+       =                                 OUTILS DE NETTOYAGE                             =
+       ===================================================================================
+       =                                                                                 =
+       =      1]   Nettoyage du systeme, niveau complet, journaux conserves              =
+       =                                                                                 =
+       =      2]   Nettoyage personnalise, outil Windows                                 =
+       =                                                                                 =
+       =      3]   Vider l'historique de Windows Defender                                =
+       =                                                                                 =
+       =      4]   Vider la liste des fichiers recents                                   =
+       =                                                                                 =
+       =      5]   Effacer les journaux d'evenements, export prealable                   =
+       =                                                                                 =
+       =      0]   Retour                                                                =
+       =                                                                                 =
+       ===================================================================================
+                                             par Ec25
+
+Option : 
+       ===================================================================================
+       =                                      FIXIT                                      =
+       ===================================================================================
+       =                                                                                 =
+       =        AUTO                                                                     =
+       =        s]     Reparation rapide                                                 =
+       =                                                                                 =
+       =        c]     Nettoyage rapide  (journaux conserves)                            =
+       =                                                                                 =
+       =        t]     Taches planifiees                                                 =
+       =                                                                                 =
+       =        AVANCE                                                                   =
+       =        1]     Outils systeme                                                    =
+       =                                                                                 =
+       =        2]     Outils reseau                                                     =
+       =                                                                                 =
+       =        3]     Outils de nettoyage                                               =
+       =                                                                                 =
+       =                                                                                 =
+       =        4]     Reparations rapides                                               =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 
+       ===================================================================================
+       =                               TACHES PLANIFIEES                                 =
+       ===================================================================================
+       =                                                                                 =
+       =      1]   Reparation mensuelle du systeme, basique, silencieuse, SYSTEM         =
+       =                                                                                 =
+       =      2]   Nettoyage mensuel du systeme, basique, silencieux, SYSTEM             =
+       =                                                                                 =
+       =      3]   Supprimer les deux taches planifiees                                  =
+       =                                                                                 =
+       =      0]   Retour                                                                =
+       =                                                                                 =
+       ===================================================================================
+       Garder fixit.bat dans un dossier permanent, par exemple C:\ProgramData\Fixit.
+
+Option : 
+       ===================================================================================
+       =                                      FIXIT                                      =
+       ===================================================================================
+       =                                                                                 =
+       =        AUTO                                                                     =
+       =        s]     Reparation rapide                                                 =
+       =                                                                                 =
+       =        c]     Nettoyage rapide  (journaux conserves)                            =
+       =                                                                                 =
+       =        t]     Taches planifiees                                                 =
+       =                                                                                 =
+       =        AVANCE                                                                   =
+       =        1]     Outils systeme                                                    =
+       =                                                                                 =
+       =        2]     Outils reseau                                                     =
+       =                                                                                 =
+       =        3]     Outils de nettoyage                                               =
+       =                                                                                 =
+       =                                                                                 =
+       =        4]     Reparations rapides                                               =
+       =        QUITTER                                                                  =
+       =        0]     Quitter                                                           =
+       =                                                                                 =
+       ===================================================================================
+                                          par Ec25 - fork Arobase
+
+Option : 

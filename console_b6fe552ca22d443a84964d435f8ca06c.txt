@@ -1,0 +1,24 @@
+
+L'option Debloat supprime les applications Windows preinstallees pour TOUS les utilisateurs et desactive
+les fonctions grand public. Elle NE desactive PAS Windows Update, NE modifie PAS le fichier hosts,
+N'ajoute PAS de regles de pare-feu et NE supprime PAS OneDrive.
+Les applications supprimees se restaurent avec l'option 5 du menu Paquets ou depuis le Microsoft Store.
+N'eteignez pas l'ordinateur et ne fermez pas cette fenetre pendant l'execution.
+
+Desinstallation des applications par defaut...
+Blocage de la reinstallation des applications...
+Desactivation des services Windows inutiles...
+Desactivation du service diagnosticshub.standardcollector.service
+Desactivation du service DiagTrack
+Desactivation du service dmwappushservice
+Desactivation du service lfsvc
+Desactivation du service MapsBroker
+Desactivation du service NetTcpPortSharing
+Desactivation du service RemoteRegistry
+Desactivation du service WMPNetworkSvc
+Desactivation du service XblAuthManager
+Desactivation du service XblGameSave
+Desactivation du service XboxNetApiSvc
+Desactivation de la telemetrie par strategie...
+Desactivation de la distribution des mises a jour en pair a pair...
+Termine. Fermez la session ou redemarrez le poste pour finir. Journal : C:\@Arobase-Fixit.log

@@ -1,0 +1,7 @@
+Desactivation du service Fax
+Desactivation du service MapsBroker
+Desactivation du service SNMPTRAP
+Desactivation du service RemoteRegistry
+Desactivation du service DiagTrack
+Desactivation du service dmwappushservice
+Termine.

@@ -1,0 +1,21 @@
+Fixit 1.0.0
+Utilisation : fixit.bat [-H] [-R | -C] [-B | -F] [-Y] [-L]
+
+Options en ligne de commande :
+  -H   Affiche cette aide.
+  -R   Lance la reparation du systeme.
+  -C   Lance le nettoyage du systeme.
+  -B   Niveau basique, par defaut.
+  -F   Niveau complet.
+  -Y   Silencieux : aucune confirmation ni pause, pour les taches planifiees et le RMM.
+  -L   Avec -C -F : efface aussi les journaux d'evenements, apres export de sauvegarde.
+
+Niveaux :
+  Reparation basique : sfc, DISM ScanHealth, DISM CheckHealth.
+  Reparation complete : basique + DISM StartComponentCleanup et RestoreHealth + optimisation du disque.
+  Nettoyage basique : temp de tous les profils, temp Windows, corbeille, cache DNS.
+  Nettoyage complet : basique + fichiers recents, rapports d'erreurs, cache de
+                      telechargement Windows Update, cache Delivery Optimization, DISM.
+
+Codes de retour : 0 ok, 1 une etape a echoue, 2 option inconnue, 5 pas administrateur, 6 Windows non pris en charge.
+Journal : C:\@Arobase-Fixit.log

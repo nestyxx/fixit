@@ -1,0 +1,36 @@
+ATTENTION : cette operation supprime des fichiers temporaires.
+Les fichiers des emplacements suivants seront supprimes :
+- dossier temp de chaque profil utilisateur
+- C:\Windows\Temp
+- corbeille de chaque lecteur
+Les journaux d'evenements Windows ne sont PAS touches.
+
+Suppression des fichiers temporaires de tous les profils...
+Vidage des corbeilles...
+Vidage du cache DNS...
+Cache DNS vide avec succes.
+Suppression de l'historique des fichiers recents de l'utilisateur courant...
+Suppression des rapports d'erreurs Windows...
+Nettoyage du cache de telechargement Windows Update...
+Nettoyage du cache Delivery Optimization...
+Nettoyage du magasin de composants, DISM /StartComponentCleanup...
+
+Deployment Image Servicing and Management tool
+Version: 10.0.26100.5074
+
+Image Version: 10.0.26100.33828
+
+
+[===========================65.0%=====                     ] 
+
+[===========================70.0%========                  ] 
+
+[===========================70.0%========                  ] 
+
+[===========================70.0%========                  ] 
+
+[===========================70.0%========                  ] 
+
+[==========================100.0%==========================] 
+The operation completed successfully.
+Nettoyage termine. Journal : C:\@Arobase-Fixit.log
