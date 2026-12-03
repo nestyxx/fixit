@@ -21,14 +21,14 @@ La liste complète et numérotée est dans le [CHANGELOG](https://github.com/nes
 | `AutoDownload=2` du Store | Les applications du Store ne se mettent plus à jour | Retiré |
 | Téléchargement HEVC sur `free-codecs.com` | Source tierce, aucune vérification | Page du Microsoft Store |
 | Office 2021 « sans licence » | Conformité des licences | Microsoft 365 Apps via `winget` |
-| OneDrive supprimé dans le debloat | Casse la synchronisation SharePoint des clients Microsoft 365 | Option séparée, avec avertissement |
+| OneDrive supprimé dans le debloat | Casse la synchronisation SharePoint de Microsoft 365 | Option séparée, avec avertissement |
 | `explorer.exe` tué systématiquement | Perte de travail dans les fenêtres ouvertes | Uniquement quand une option en a besoin |
 
 ## Fonctions conservées mais encadrées
 
 - **Debloat** : refuse un poste géré, crée un point de restauration, liste d'applications réduite (voir [Guide d'utilisation](Guide-d-utilisation)).
 - **Désactivation de SmartScreen** : réservée aux postes de test, avec option de réactivation.
-- **Politique d'exécution PowerShell** : `RemoteSigned` recommandé. `AllSigned` casse les scripts internes non signés (par exemple un `setup.ps1` téléchargé).
+- **Politique d'exécution PowerShell** : `RemoteSigned` recommandé. `AllSigned` casse les scripts non signés (par exemple un script téléchargé).
 - **Changement de mot de passe** : saisie masquée par Windows.
 - **Conversion MBR vers GPT** : confirmation explicite, avertissement BitLocker, aucun redémarrage automatique.
 

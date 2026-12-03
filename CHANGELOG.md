@@ -1,6 +1,6 @@
 # Changelog
 
-Fork interne de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
+Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
 Les changements ci-dessous n'ont **pas encore été testés sous Windows** (voir `docs/wiki/Checklist-de-test.md`).
 
@@ -9,11 +9,11 @@ Les changements ci-dessous n'ont **pas encore été testés sous Windows** (voir
 Première version du fork, numérotée 1.0.0 pour les deux scripts (les numéros 2.3.0 et 1.2.0 de la phase de développement disparaissent).
 
 ### Ajouts de la 1.0.0
-- **Journal unique `C:\@Arobase-FixIt.log`** à la racine du lecteur système : une ligne par événement (date, utilisateur, poste, script), menus et réponses, fonctions exécutées, messages affichés et sortie complète des commandes. Rotation à 10 Mo. Les mots de passe et clés Wi-Fi n'y sont jamais écrits.
+- **Journal unique `C:\@Arobase-Fixit.log`** à la racine du lecteur système : une ligne par événement (date, utilisateur, poste, script), menus et réponses, fonctions exécutées, messages affichés et sortie complète des commandes. Rotation à 10 Mo. Les mots de passe et clés Wi-Fi n'y sont jamais écrits.
 - **Windows 11 uniquement** : contrôle de version au démarrage (25H2, 26H1, 26H2 et suivantes ; 24H2 seulement en Enterprise et Education). Sinon refus, code de retour 6. `FIXIT_ALLOW_UNSUPPORTED_OS=1` ignore le contrôle (machines de test).
-- **`Installer-FixIt.bat`** : installe dans `C:\ProgramData\FixIt` et crée deux raccourcis administrateur sur le Bureau (`-U` pour désinstaller).
+- **`Installer-Fixit.bat`** : installe dans `C:\ProgramData\Fixit` et crée deux raccourcis administrateur sur le Bureau (`-U` pour désinstaller).
 - **Menu Réparations rapides** : pile réseau, Microsoft Store, impression, cache des icônes, heure, WMI, chkdsk `/scan`, signatures Defender.
-- **Tests automatiques** `tests/Test-FixIt.ps1`, exécutés à chaque modification sur Windows Server 2022 et 2025 (GitHub Actions). `FIXIT_SKIP_RESTORE_POINT=1` permet de tester `packet_handler.bat` sans point de restauration.
+- **Tests automatiques** `tests/Test-Fixit.ps1`, exécutés à chaque modification sur Windows Server 2022 et 2025 (GitHub Actions). `FIXIT_SKIP_RESTORE_POINT=1` permet de tester `packet_handler.bat` sans point de restauration.
 - Les menus ne tournent plus indéfiniment si l'entrée standard est vide (sortie avec le code 1).
 
 ### Détail des corrections (ancienne numérotation fixit.bat 2.3.0 / packet_handler.bat 1.2.0)
@@ -43,9 +43,9 @@ Première version du fork, numérotée 1.0.0 pour les deux scripts (les numéros
 21. **Récupération de fichiers (`winfr`)** : la logique O/N mélangeait les langues et ne détectait pas l'outil. Détection par `where winfr`.
 22. **Défragmentation systématique** (`defrag C: /U /V`) : remplacée par `defrag /O` (TRIM sur SSD, défragmentation sur HDD).
 
-### Supprimé (risque pour un poste client)
+### Supprimé (risque pour un poste de production)
 
-- **Effacement automatique des journaux d'événements** Application, Security et System dans Quick Clean et dans le nettoyage complet. Reste disponible avec `-L` ou dans le menu, après export de chaque journal dans `%ProgramData%\FixIt\logs`.
+- **Effacement automatique des journaux d'événements** Application, Security et System dans Quick Clean et dans le nettoyage complet. Reste disponible avec `-L` ou dans le menu, après export de chaque journal dans `%ProgramData%\Fixit\logs`.
 - **Désactivation de services critiques** : `Netlogon` (authentification de domaine), `BITS` (Windows Update, Intune, Defender), `defragsvc` (nécessaire à `defrag`), `TapiSrv` (téléphonie), `RmSvc` (radio Wi-Fi et Bluetooth), `SysMain`, `PcaSvc`, `BDESVC` (BitLocker), `CertPropSvc`, `SharedAccess` (partage de connexion, hotspot, NAT Hyper-V et WSL), `WbioSrvc` (Windows Hello), `TrkWks`, `RemoteAccess`, `ndu`.
 - **Option « Désactiver Windows Update »** (`NoAutoUpdate`, arrêt de `wuauserv`, `icacls /deny` sur `MusNotification.exe`) : remplacée par une option de **réparation** de Windows Update.
 - **Fichier `hosts` (≈ 250 entrées) et règles de pare-feu par adresse IP** « télémétrie » : pouvaient casser des services Microsoft légitimes et n'avaient aucune option d'annulation.
@@ -61,10 +61,10 @@ Première version du fork, numérotée 1.0.0 pour les deux scripts (les numéros
 
 - **Nettoyage basique** (`-C`) : temp de tous les profils utilisateurs (avant : seulement celui de l'administrateur), `C:\Windows\Temp`, corbeille de tous les lecteurs (via `Clear-RecycleBin`, avant : `rd C:\$Recycle.Bin`), cache DNS (`ipconfig /flushdns`).
 - **Nettoyage complet** (`-C -F` et Quick Clean) : basique + fichiers récents, rapports WER, cache de téléchargement Windows Update (service arrêté puis relancé seulement s'il tournait), cache Delivery Optimization, `DISM /StartComponentCleanup`.
-- **Journaux** : `%ProgramData%\FixIt\logs`, un fichier par exécution (avant : dossier du script).
+- **Journaux** : `%ProgramData%\Fixit\logs`, un fichier par exécution (avant : dossier du script).
 - **Analyse des options** : les options peuvent être combinées dans n'importe quel ordre (`-C -F -Y`, `-Y -R`).
 - **Services** : liste « courte et sûre » (`Fax`, `MapsBroker`, `SNMPTRAP`, `RemoteRegistry`, `DiagTrack`, `dmwappushservice`).
-- **Politique d'exécution PowerShell** : trois choix (`RemoteSigned` recommandé, `AllSigned`, retour au défaut). `AllSigned` casse les scripts internes non signés.
+- **Politique d'exécution PowerShell** : trois choix (`RemoteSigned` recommandé, `AllSigned`, retour au défaut). `AllSigned` casse les scripts non signés.
 - **SmartScreen** : l'option désactiver demande un choix explicite et une option réactiver existe.
 - **Désinstallation d'Office** : l'outil de scrub Microsoft est téléchargé dans `%TEMP%`, sa signature Authenticode est vérifiée avant exécution, puis il est supprimé.
 - **GodMode** : dossier créé sur le Bureau de l'utilisateur (avant : dossier courant).

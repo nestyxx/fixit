@@ -19,9 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tests FixIt (poste jetable, mode complet)
+      - name: Tests Fixit (poste jetable, mode complet)
         shell: powershell
-        run: .\tests\Test-FixIt.ps1 -Destructive -OutDir "$env:RUNNER_TEMP\resultats"
+        run: .\tests\Test-Fixit.ps1 -Destructive -OutDir "$env:RUNNER_TEMP\resultats"
 
       - name: Publier les resultats sur la branche ci-resultats
         if: always()

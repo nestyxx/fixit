@@ -21,7 +21,7 @@ Le code n'a **jamais été exécuté sous Windows**. À faire sur machines virtu
 | 4 | `fixit.bat -C -B -Y` depuis une console | Aucune question, temp, corbeille, DNS nettoyés, code `0` |
 | 5 | Idem, vérifier un fichier créé avant dans le temp d'un **autre** profil | Fichier supprimé |
 | 6 | `fixit.bat -C -F -Y` | Journaux d'événements **intacts** (compter les événements Security avant et après) |
-| 7 | `fixit.bat -C -F -Y -L` | Fichiers `.evtx` exportés dans `%ProgramData%\FixIt\logs`, puis journaux effacés |
+| 7 | `fixit.bat -C -F -Y -L` | Fichiers `.evtx` exportés dans `%ProgramData%\Fixit\logs`, puis journaux effacés |
 | 8 | `fixit.bat -R -B -Y` | `sfc`, `DISM` Scan et Check exécutés, journal créé, code `0` |
 | 9 | Tâche planifiée créée depuis le menu, puis `schtasks /run /tn Fixit.AutoClean` | S'exécute sans fenêtre, journal créé, ne boucle pas |
 | 10 | Menu, touche `c`, répondre `N` | Aucune suppression |

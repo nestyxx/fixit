@@ -3,8 +3,8 @@
 ## Avant de commencer
 
 - Windows 11 25H2 ou plus récent (24H2 seulement en Enterprise ou Education), session **administrateur**. Sinon les scripts refusent de s'exécuter (code 6).
-- Copier le dossier `cli` dans un emplacement permanent, par exemple `C:\ProgramData\FixIt`.
-- Les journaux sont écrits dans `%ProgramData%\FixIt\logs`, un fichier par exécution.
+- Copier le dossier `cli` dans un emplacement permanent, par exemple `C:\ProgramData\Fixit`.
+- Les journaux sont écrits dans `%ProgramData%\Fixit\logs`, un fichier par exécution.
 - Un code de retour est renvoyé : `0` succès, `1` une étape a échoué, `2` option inconnue, `3` point de restauration impossible, `4` refusé sur poste géré, `5` pas administrateur.
 
 ## Cas d'usage courants
@@ -17,7 +17,7 @@
 | Réparation légère | `fixit.bat -R -B` |
 | Nettoyage + effacement des journaux (rare) | `fixit.bat -C -F -L` : chaque journal est exporté avant d'être effacé |
 | Réparer Windows Update | `packet_handler.bat -U` |
-| Poste touché par une ancienne version de FixIt | `packet_handler.bat -U` puis `packet_handler.bat -X`, puis redémarrer |
+| Poste touché par une ancienne version de Fixit | `packet_handler.bat -U` puis `packet_handler.bat -X`, puis redémarrer |
 | Debloat d'un poste isolé (hors domaine) | `packet_handler.bat -D` |
 | Debloat d'un poste géré | `packet_handler.bat -D -FORCE` (à éviter, voir ci-dessous) |
 
@@ -55,8 +55,8 @@ Applications volontairement conservées : Capture d'écran, Appareil photo, Enre
 Utiliser toujours `-Y` (sinon le script attend une saisie) et lire le code de retour. Exemple :
 
 ```
-C:\ProgramData\FixIt\fixit.bat -C -B -Y
-C:\ProgramData\FixIt\fixit.bat -R -B -Y
+C:\ProgramData\Fixit\fixit.bat -C -B -Y
+C:\ProgramData\Fixit\fixit.bat -R -B -Y
 ```
 
 Le dossier `cli` doit déjà être présent sur le poste.

@@ -1,10 +1,10 @@
 <#
- Tests de FixIt (fixit.bat et packet_handler.bat) - a lancer en administrateur.
+ Tests de Fixit (fixit.bat et packet_handler.bat) - a lancer en administrateur.
 
-   powershell -ExecutionPolicy Bypass -File tests\Test-FixIt.ps1            tests sans danger (nettoyage, reparation, services)
-   powershell -ExecutionPolicy Bypass -File tests\Test-FixIt.ps1 -Destructive   ajoute le debloat (-D) : a reserver a une VM jetable
+   powershell -ExecutionPolicy Bypass -File tests\Test-Fixit.ps1            tests sans danger (nettoyage, reparation, services)
+   powershell -ExecutionPolicy Bypass -File tests\Test-Fixit.ps1 -Destructive   ajoute le debloat (-D) : a reserver a une VM jetable
 
- Le script lance les vrais scripts, controle les codes de retour, le journal @Arobase-FixIt.log
+ Le script lance les vrais scripts, controle les codes de retour, le journal @Arobase-Fixit.log
  et l'etat de Windows, puis ecrit un rapport dans le dossier -OutDir (par defaut tests\resultats).
  Il ne s'arrete jamais sur une erreur : tous les tests sont joues et le rapport dit lesquels echouent.
  Fichier volontairement en ASCII.
@@ -16,7 +16,7 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 $Cli = Join-Path (Split-Path $PSScriptRoot -Parent) 'cli'
-$Log = Join-Path $env:SystemDrive '@Arobase-FixIt.log'
+$Log = Join-Path $env:SystemDrive '@Arobase-Fixit.log'
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $Results = New-Object System.Collections.ArrayList
 
@@ -83,7 +83,7 @@ $osInfo = Get-CimInstance Win32_OperatingSystem
 $osBuild = [int]$osInfo.BuildNumber
 $osEdition = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').EditionID
 $supported = ($osInfo.ProductType -eq 1) -and ($osBuild -ge 26200 -or ($osBuild -ge 26100 -and $osEdition -match 'Enterprise|Education'))
-Write-Host "Build $osBuild, edition $osEdition, prise en charge par FixIt : $supported"
+Write-Host "Build $osBuild, edition $osEdition, prise en charge par Fixit : $supported"
 Remove-Item Env:FIXIT_ALLOW_UNSUPPORTED_OS -ErrorAction SilentlyContinue
 $expected = if ($supported) { 0 } else { 6 }
 $n = Log-Size
@@ -101,7 +101,7 @@ $n = Log-Size
 $r = Invoke-Script 'fixit.bat' '-H'
 Add-Result 'F01' 'fixit -H : aide, code 0' ($r.Code -eq 0 -and $r.Out -match 'Utilisation') "code $($r.Code)"
 $new = Get-NewLog $n
-Add-Result 'F02' 'journal @Arobase-FixIt.log cree a la racine' ((Test-Path $Log) -and $new -match 'DEMARRAGE fixit' -and $new -match 'FIN fixit - code de retour 0') $Log
+Add-Result 'F02' 'journal @Arobase-Fixit.log cree a la racine' ((Test-Path $Log) -and $new -match 'DEMARRAGE fixit' -and $new -match 'FIN fixit - code de retour 0') $Log
 $n = Log-Size
 $r = Invoke-Script 'fixit.bat' '-Z'
 Add-Result 'F03' 'fixit -Z : option inconnue, code 2' ($r.Code -eq 2) "code $($r.Code)"
@@ -131,7 +131,7 @@ $r = Invoke-Script 'fixit.bat' '-C -F -Y'
 $after = (Get-WinEvent -ListLog System).RecordCount
 Add-Result 'F20' 'fixit -C -F -Y : code 0' ($r.Code -eq 0) "code $($r.Code)"
 Add-Result 'F21' 'journaux d''evenements conserves sans -L' ($after -ge ($before - 5)) "avant $before, apres $after"
-$sauv = Join-Path $env:ProgramData 'FixIt\sauvegardes'
+$sauv = Join-Path $env:ProgramData 'Fixit\sauvegardes'
 $r = Invoke-Script 'fixit.bat' '-C -F -L -Y'
 $evtx = @(Get-ChildItem $sauv -Filter 'eventlog_*.evtx' -ErrorAction SilentlyContinue)
 Add-Result 'F22' 'fixit -C -F -L -Y : code 0' ($r.Code -eq 0) "code $($r.Code)"
@@ -246,12 +246,12 @@ if ($Destructive) {
 # ---------------------------------------------------------------- Installateur et raccourcis
 $root = Split-Path $Cli -Parent
 $desk = Join-Path $env:PUBLIC 'Desktop'
-$dest = Join-Path $env:ProgramData 'FixIt'
-$p = Start-Process cmd.exe -ArgumentList ('/c ""{0}\Installer-FixIt.bat" -Y"' -f $root) -Wait -PassThru -WindowStyle Hidden
+$dest = Join-Path $env:ProgramData 'Fixit'
+$p = Start-Process cmd.exe -ArgumentList ('/c ""{0}\Installer-Fixit.bat" -Y"' -f $root) -Wait -PassThru -WindowStyle Hidden
 $null = $p.Handle
-Add-Result 'I01' 'Installer-FixIt.bat -Y : code 0' ($p.ExitCode -eq 0) "code $($p.ExitCode)"
-Add-Result 'I02' 'scripts copies dans ProgramData\FixIt' ((Test-Path "$dest\fixit.bat") -and (Test-Path "$dest\packet_handler.bat")) $dest
-$l1 = Join-Path $desk 'FixIt.lnk'; $l2 = Join-Path $desk 'FixIt - Win Tools.lnk'
+Add-Result 'I01' 'Installer-Fixit.bat -Y : code 0' ($p.ExitCode -eq 0) "code $($p.ExitCode)"
+Add-Result 'I02' 'scripts copies dans ProgramData\Fixit' ((Test-Path "$dest\fixit.bat") -and (Test-Path "$dest\packet_handler.bat")) $dest
+$l1 = Join-Path $desk 'Fixit.lnk'; $l2 = Join-Path $desk 'Fixit - Win Tools.lnk'
 Add-Result 'I03' 'deux raccourcis crees sur le Bureau public' ((Test-Path $l1) -and (Test-Path $l2)) $desk
 if (Test-Path $l1) {
     $b = [IO.File]::ReadAllBytes($l1)
@@ -261,7 +261,7 @@ if (Test-Path $l1) {
 }
 $r = Invoke-Script "`"$dest\fixit.bat`"" '-H'
 Add-Result 'I06' 'fixit.bat installe fonctionne depuis ProgramData' ($r.Code -eq 0 -and $r.Out -match 'Utilisation') "code $($r.Code)"
-$p = Start-Process cmd.exe -ArgumentList ('/c ""{0}\Installer-FixIt.bat" -U -Y"' -f $root) -Wait -PassThru -WindowStyle Hidden
+$p = Start-Process cmd.exe -ArgumentList ('/c ""{0}\Installer-Fixit.bat" -U -Y"' -f $root) -Wait -PassThru -WindowStyle Hidden
 $null = $p.Handle
 Add-Result 'I07' 'desinstallation : raccourcis et scripts supprimes' ($p.ExitCode -eq 0 -and -not (Test-Path $l1) -and -not (Test-Path $l2) -and -not (Test-Path "$dest\fixit.bat")) "code $($p.ExitCode)"
 
@@ -274,7 +274,7 @@ Add-Result 'L03' 'aucune cle Wi-Fi ni mot de passe dans le journal' ($all -notma
 # ---------------------------------------------------------------- Rapport
 $fail = @($Results | Where-Object { $_.Statut -ne 'OK' })
 $md = New-Object System.Text.StringBuilder
-[void]$md.AppendLine("# Resultats des tests FixIt")
+[void]$md.AppendLine("# Resultats des tests Fixit")
 [void]$md.AppendLine("")
 [void]$md.AppendLine("Poste : $env:COMPUTERNAME - $((Get-CimInstance Win32_OperatingSystem).Caption) - $(Get-Date -Format 'yyyy-MM-dd HH:mm')")
 [void]$md.AppendLine("Tests : $($Results.Count), echecs : $($fail.Count)")
@@ -283,7 +283,7 @@ $md = New-Object System.Text.StringBuilder
 [void]$md.AppendLine('|---|---|---|---|')
 foreach ($x in $Results) { [void]$md.AppendLine(('| {0} | {1} | {2} | {3} |' -f $x.Id, $x.Test, $x.Statut, ($x.Detail -replace '\|', '/'))) }
 Set-Content -Path (Join-Path $OutDir 'rapport.md') -Value $md.ToString() -Encoding ASCII
-if (Test-Path $Log) { Copy-Item $Log (Join-Path $OutDir 'Arobase-FixIt.log.txt') -Force }
+if (Test-Path $Log) { Copy-Item $Log (Join-Path $OutDir 'Arobase-Fixit.log.txt') -Force }
 Get-ChildItem $OutDir -Filter 'sortie_*.txt' | ForEach-Object { Rename-Item $_.FullName ('console_' + $_.Name.Substring(7)) -ErrorAction SilentlyContinue }
 Write-Host ''
 Write-Host "Tests : $($Results.Count), echecs : $($fail.Count). Rapport : $OutDir\rapport.md"

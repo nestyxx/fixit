@@ -1,30 +1,26 @@
 ---
-name: Bug report
-about: Create a report to help us improve
-title: "[BUG]"
-labels: ''
+name: Signaler un bogue
+about: Décrire un problème rencontré avec Fixit
+title: "[BOGUE] "
+labels: bug
 assignees: ''
 
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+**Description du problème**
+Ce qui s'est passé, en quelques phrases.
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**Comment le reproduire**
+1. Commande ou option utilisée (par exemple `fixit.bat -C`)
+2. Menu choisi
+3. Résultat obtenu
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+**Comportement attendu**
+Ce que vous pensiez obtenir.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**Environnement**
+- Version de Fixit (affichée au démarrage) :
+- Version de Windows 11 (`winver`) :
 
-**Desktop (please complete the following information):**
- - Windows Version [e.g. 10]
-
-**Additional context**
-Add any other context about the problem here.
+**Journal**
+Joignez les dernières lignes de `C:\@Arobase-Fixit.log`.

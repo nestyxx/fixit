@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableExtensions
 :: ============================================================================
-::  FixIt packet_handler (Win Tools) - raccourcis systeme, services, reglages,
+::  Fixit packet_handler (Win Tools) - raccourcis systeme, services, reglages,
 ::  paquets et debloat.
-::  Projet d'origine : Ec-25/FixIt (MIT). Ce fork est maintenu en interne.
+::  Projet d'origine : Ec-25/FixIt (MIT). Fork maintenu par Arobase.
 ::  Voir CHANGELOG.md pour la liste des modifications. Garder ce fichier en ASCII.
 :: ============================================================================
 set "PH_VERSION=1.0.0"
@@ -20,9 +20,9 @@ set "LOGTAG=packet_handler"
 set "ARGS=%*"
 :: Journal unique a la racine du lecteur systeme, commun a fixit.bat et packet_handler.bat.
 :: Il est identifiable par le @ de son nom et recoit toutes les actions et la sortie des commandes.
-set "LOGFILE=%SystemDrive%\@Arobase-FixIt.log"
+set "LOGFILE=%SystemDrive%\@Arobase-Fixit.log"
 :: Sauvegardes des journaux d'evenements, avant effacement
-set "LOGDIR=%ProgramData%\FixIt\sauvegardes"
+set "LOGDIR=%ProgramData%\Fixit\sauvegardes"
 set "STAMP=run"
 for /f "delims=" %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HH-mm-ss" 2^>nul') do set "STAMP=%%i"
 
@@ -31,7 +31,7 @@ net session >nul 2>&1
 if errorlevel 1 (
     (>> "%LOGFILE%" echo %date% %time% ^| %USERNAME%@%COMPUTERNAME% ^| %LOGTAG% ^| ERREUR droits administrateur manquants, arguments [%*]) 2>nul
     color 4f
-    title FixIt necessite les droits ADMINISTRATEUR
+    title Fixit necessite les droits ADMINISTRATEUR
     echo Le script n'est pas execute avec les droits administrateur.
     echo Veuillez lancer le script en tant qu'administrateur.
     if "%~1"=="" pause
@@ -39,8 +39,8 @@ if errorlevel 1 (
 )
 
 if not exist "%LOGDIR%" mkdir "%LOGDIR%" >nul 2>&1
-:: Rotation : au dela de 10 Mo, l'ancien journal devient @Arobase-FixIt.old.log
-if exist "%LOGFILE%" for %%F in ("%LOGFILE%") do if %%~zF GTR 10485760 move /y "%LOGFILE%" "%SystemDrive%\@Arobase-FixIt.old.log" >nul 2>&1
+:: Rotation : au dela de 10 Mo, l'ancien journal devient @Arobase-Fixit.old.log
+if exist "%LOGFILE%" for %%F in ("%LOGFILE%") do if %%~zF GTR 10485760 move /y "%LOGFILE%" "%SystemDrive%\@Arobase-Fixit.old.log" >nul 2>&1
 call :Log "=========================================================="
 call :Log "DEMARRAGE packet_handler %PH_VERSION% - arguments [%ARGS%]"
 call :Log "Utilisateur %USERDOMAIN%\%USERNAME% - poste %COMPUTERNAME% - script %~f0"
@@ -171,7 +171,7 @@ goto :ExitNow
     )
     call :Say "Creation d'un point de restauration..."
     reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore" /v SystemRestorePointCreationFrequency /t REG_DWORD /d 0 /f >nul 2>&1
-    powershell -NoProfile -Command "try { Enable-ComputerRestore -Drive ($env:SystemDrive + '\'); Checkpoint-Computer -Description 'FixIt packet_handler' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }" >> "%LOGFILE%" 2>&1
+    powershell -NoProfile -Command "try { Enable-ComputerRestore -Drive ($env:SystemDrive + '\'); Checkpoint-Computer -Description 'Fixit packet_handler' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }" >> "%LOGFILE%" 2>&1
     set "RP_RC=%errorlevel%"
     call :Log "Point de restauration : code %RP_RC%"
     reg delete "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore" /v SystemRestorePointCreationFrequency /f >nul 2>&1
@@ -239,7 +239,7 @@ goto :ExitNow
 
 :Do_UpdateReset
     call :Log "FONCTION Do_UpdateReset"
-    call :Say "Suppression des blocages de mise a jour poses par les anciennes versions de FixIt..."
+    call :Say "Suppression des blocages de mise a jour poses par les anciennes versions de Fixit..."
     for %%K in ("HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" "HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\WindowsUpdate\AU") do (
         reg delete %%K /v NoAutoUpdate /f >nul 2>&1
         reg delete %%K /v AUOptions /f >nul 2>&1
@@ -354,10 +354,10 @@ goto :ExitNow
     reg add "HKCR\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" /v "System.IsPinnedToNameSpaceTree" /t REG_DWORD /d 0 /f >> "%LOGFILE%" 2>&1
     reg add "HKCR\Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" /v "System.IsPinnedToNameSpaceTree" /t REG_DWORD /d 0 /f >> "%LOGFILE%" 2>&1
     call :Say "Retrait du lancement automatique pour les nouveaux utilisateurs"
-    reg load "HKU\FixItDefault" "C:\Users\Default\NTUSER.DAT" >nul 2>&1
+    reg load "HKU\FixitDefault" "C:\Users\Default\NTUSER.DAT" >nul 2>&1
     if not errorlevel 1 (
-        reg delete "HKU\FixItDefault\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "OneDriveSetup" /f >nul 2>&1
-        reg unload "HKU\FixItDefault" >nul 2>&1
+        reg delete "HKU\FixitDefault\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "OneDriveSetup" /f >nul 2>&1
+        reg unload "HKU\FixitDefault" >nul 2>&1
     )
     call :Say "Suppression du raccourci du menu Demarrer et des taches planifiees"
     del /f /q "%userprofile%\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\OneDrive.lnk" >nul 2>&1
@@ -414,7 +414,7 @@ echo.       =        QUITTER                                                    
 echo.       =        0]     Quitter                                                           =
 echo.       =                                                                                 =
 echo.       ===================================================================================
-echo.                                          par Ec25 - maintenu en interne
+echo.                                          par Ec25 - fork Arobase
 echo.
 set "option="
 set /p option="Option : "
@@ -630,7 +630,7 @@ goto :system_settings
 :Set_ExecutionPolicy
     call :Log "FONCTION Set_ExecutionPolicy"
     call :Say "1] RemoteSigned - les scripts locaux s'executent, les scripts telecharges doivent etre signes, recommande"
-    call :Say "2] AllSigned    - tous les scripts doivent etre signes, bloque les scripts internes non signes"
+    call :Say "2] AllSigned    - tous les scripts doivent etre signes, bloque les scripts non signes"
     call :Say "3] Restaurer la valeur par defaut de Windows, supprime les valeurs posees ici"
     choice /c 123 /m "Choix"
     call :LogEL "QUESTION Choix"
@@ -798,12 +798,12 @@ goto :packages
     )
     if not "%OS_TYPE%"=="1" (
         set "OS_OK=0"
-        call :Say "REFUSE : FixIt est prevu pour Windows 11 sur poste de travail, pas pour Windows Server."
+        call :Say "REFUSE : Fixit est prevu pour Windows 11 sur poste de travail, pas pour Windows Server."
         goto :OS_Refused
     )
     if %OS_BUILD% LSS 26100 (
         set "OS_OK=0"
-        call :Say "REFUSE : build %OS_BUILD% trop ancienne. FixIt demande Windows 11 25H2 ou plus recent."
+        call :Say "REFUSE : build %OS_BUILD% trop ancienne. Fixit demande Windows 11 25H2 ou plus recent."
         goto :OS_Refused
     )
     if %OS_BUILD% LSS 26200 (

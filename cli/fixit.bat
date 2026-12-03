@@ -1,8 +1,8 @@
 @echo off
 setlocal EnableExtensions
 :: ============================================================================
-::  FixIt - outil de reparation et de nettoyage Windows
-::  Projet d'origine : Ec-25/FixIt (MIT). Ce fork est maintenu en interne.
+::  Fixit - outil de reparation et de nettoyage Windows
+::  Projet d'origine : Ec-25/FixIt (MIT). Fork maintenu par Arobase.
 ::  Voir CHANGELOG.md pour la liste des modifications. Garder ce fichier en ASCII.
 :: ============================================================================
 set "FIXIT_VERSION=1.0.0"
@@ -17,9 +17,9 @@ set "LOGTAG=fixit"
 set "ARGS=%*"
 :: Journal unique a la racine du lecteur systeme, commun a fixit.bat et packet_handler.bat.
 :: Il est identifiable par le @ de son nom et recoit toutes les actions et la sortie des commandes.
-set "LOGFILE=%SystemDrive%\@Arobase-FixIt.log"
+set "LOGFILE=%SystemDrive%\@Arobase-Fixit.log"
 :: Sauvegardes des journaux d'evenements, avant effacement
-set "LOGDIR=%ProgramData%\FixIt\sauvegardes"
+set "LOGDIR=%ProgramData%\Fixit\sauvegardes"
 set "STAMP=run"
 for /f "delims=" %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HH-mm-ss" 2^>nul') do set "STAMP=%%i"
 
@@ -28,7 +28,7 @@ net session >nul 2>&1
 if errorlevel 1 (
     (>> "%LOGFILE%" echo %date% %time% ^| %USERNAME%@%COMPUTERNAME% ^| %LOGTAG% ^| ERREUR droits administrateur manquants, arguments [%*]) 2>nul
     color 4f
-    title FixIt necessite les droits ADMINISTRATEUR
+    title Fixit necessite les droits ADMINISTRATEUR
     echo Le script n'est pas execute avec les droits administrateur.
     echo Veuillez lancer le script en tant qu'administrateur.
     if "%~1"=="" pause
@@ -36,8 +36,8 @@ if errorlevel 1 (
 )
 
 if not exist "%LOGDIR%" mkdir "%LOGDIR%" >nul 2>&1
-:: Rotation : au dela de 10 Mo, l'ancien journal devient @Arobase-FixIt.old.log
-if exist "%LOGFILE%" for %%F in ("%LOGFILE%") do if %%~zF GTR 10485760 move /y "%LOGFILE%" "%SystemDrive%\@Arobase-FixIt.old.log" >nul 2>&1
+:: Rotation : au dela de 10 Mo, l'ancien journal devient @Arobase-Fixit.old.log
+if exist "%LOGFILE%" for %%F in ("%LOGFILE%") do if %%~zF GTR 10485760 move /y "%LOGFILE%" "%SystemDrive%\@Arobase-Fixit.old.log" >nul 2>&1
 call :Log "=========================================================="
 call :Log "DEMARRAGE fixit %FIXIT_VERSION% - arguments [%ARGS%]"
 call :Log "Utilisateur %USERDOMAIN%\%USERNAME% - poste %COMPUTERNAME% - script %~f0"
@@ -91,7 +91,7 @@ if "%LEVEL%"=="F" (call :Clear_Full) else (call :Clear_Simple)
 goto :Finish
 
 :Help
-    echo FixIt %FIXIT_VERSION%
+    echo Fixit %FIXIT_VERSION%
     echo Utilisation : fixit.bat [-H] [-R ^| -C] [-B ^| -F] [-Y] [-L]
     echo.
     echo Options en ligne de commande :
@@ -131,7 +131,7 @@ goto :Finish
 :: ---------------------------------------------------------------------------
 :App
     color 17
-    title FixIt V%FIXIT_VERSION%
+    title Fixit V%FIXIT_VERSION%
     goto :View_Menu
 
 :View_Menu
@@ -161,7 +161,7 @@ echo.       =        4]     Reparations rapides                                 
     echo.       =        0]     Quitter                                                           =
     echo.       =                                                                                 =
     echo.       ===================================================================================
-    echo.                                          par Ec25 - maintenu en interne
+    echo.                                          par Ec25 - fork Arobase
     echo.
     set "option="
     set /p option="Option : "
@@ -198,7 +198,7 @@ echo.       =        4]     Reparations rapides                                 
     echo.       =      0]   Retour                                                                =
     echo.       =                                                                                 =
     echo.       ===================================================================================
-    echo.       Garder fixit.bat dans un dossier permanent, par exemple C:\ProgramData\FixIt.
+    echo.       Garder fixit.bat dans un dossier permanent, par exemple C:\ProgramData\Fixit.
     echo.
     set "option="
     set /p option="Option : "
@@ -775,7 +775,7 @@ echo.       =        4]     Reparations rapides                                 
     choice /c ON /m "Redemarrer dans 60 secondes"
     call :LogEL "QUESTION Redemarrer dans 60 secondes"
     if errorlevel 2 goto :EOF
-    shutdown /r /t 60 /c "FixIt : verification du disque planifiee. Lancez shutdown /a pour annuler." >> "%LOGFILE%" 2>&1
+    shutdown /r /t 60 /c "Fixit : verification du disque planifiee. Lancez shutdown /a pour annuler." >> "%LOGFILE%" 2>&1
     goto :EOF
 
 :Convert_Mbr_To_Gpt
@@ -924,12 +924,12 @@ echo.       =        4]     Reparations rapides                                 
     )
     if not "%OS_TYPE%"=="1" (
         set "OS_OK=0"
-        call :Say "REFUSE : FixIt est prevu pour Windows 11 sur poste de travail, pas pour Windows Server."
+        call :Say "REFUSE : Fixit est prevu pour Windows 11 sur poste de travail, pas pour Windows Server."
         goto :OS_Refused
     )
     if %OS_BUILD% LSS 26100 (
         set "OS_OK=0"
-        call :Say "REFUSE : build %OS_BUILD% trop ancienne. FixIt demande Windows 11 25H2 ou plus recent."
+        call :Say "REFUSE : build %OS_BUILD% trop ancienne. Fixit demande Windows 11 25H2 ou plus recent."
         goto :OS_Refused
     )
     if %OS_BUILD% LSS 26200 (

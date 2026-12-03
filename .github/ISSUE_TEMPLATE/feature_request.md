@@ -1,20 +1,17 @@
 ---
-name: Feature request
-about: Suggest an idea for this project
-title: "[REQUEST]"
-labels: ''
+name: Proposer une amélioration
+about: Suggérer une idée pour Fixit
+title: "[IDEE] "
+labels: enhancement
 assignees: ''
 
 ---
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+**Le besoin**
+Quel problème Windows voulez-vous résoudre ?
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen.
+**La solution envisagée**
+Commande ou réglage proposé, et page de documentation Microsoft si elle existe.
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
-
-**Additional context**
-Add any other context or screenshots about the feature request here.
+**Autres pistes**
+Alternatives envisagées.

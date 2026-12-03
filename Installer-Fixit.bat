@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions
 :: ============================================================================
-::  Installer-FixIt.bat - installe FixIt sur un poste
-::    - copie fixit.bat, packet_handler.bat et l'icone dans C:\ProgramData\FixIt
+::  Installer-Fixit.bat - installe Fixit sur un poste
+::    - copie fixit.bat, packet_handler.bat et l'icone dans C:\ProgramData\Fixit
 ::    - cree deux raccourcis sur le Bureau (tous les utilisateurs), lances en administrateur
-::  Utilisation : Installer-FixIt.bat [-U] [-Y]
+::  Utilisation : Installer-Fixit.bat [-U] [-Y]
 ::    -U  desinstalle (supprime les raccourcis et le dossier, le journal est conserve)
 ::    -Y  silencieux : pas de pause (UAC non propose, lancer deja en administrateur)
 ::  Garder ce fichier en ASCII.
@@ -13,8 +13,8 @@ set "MODE=I"
 set "SILENT=0"
 set "RC=0"
 set "LOGTAG=installateur"
-set "LOGFILE=%SystemDrive%\@Arobase-FixIt.log"
-set "DEST=%ProgramData%\FixIt"
+set "LOGFILE=%SystemDrive%\@Arobase-Fixit.log"
+set "DEST=%ProgramData%\Fixit"
 set "DESK=%PUBLIC%\Desktop"
 set "SRC=%~dp0cli"
 
@@ -39,7 +39,7 @@ if errorlevel 1 (
 
 if "%MODE%"=="U" goto :Uninstall
 
-call :Log "INSTALLATION de FixIt depuis %SRC% vers %DEST%"
+call :Log "INSTALLATION de Fixit depuis %SRC% vers %DEST%"
 if not exist "%SRC%\fixit.bat" (
     echo Introuvable : %SRC%\fixit.bat. Lancez l'installateur depuis le dossier du depot.
     call :Log "ERREUR source introuvable %SRC%"
@@ -50,11 +50,11 @@ if not exist "%DEST%" mkdir "%DEST%"
 copy /y "%SRC%\fixit.bat" "%DEST%\" >> "%LOGFILE%" 2>&1
 copy /y "%SRC%\packet_handler.bat" "%DEST%\" >> "%LOGFILE%" 2>&1
 if exist "%~dp0fixit.ico" copy /y "%~dp0fixit.ico" "%DEST%\" >> "%LOGFILE%" 2>&1
-call :Shortcut "%DESK%\FixIt.lnk" "%DEST%\fixit.bat" "FixIt - reparation et nettoyage Windows"
-call :Shortcut "%DESK%\FixIt - Win Tools.lnk" "%DEST%\packet_handler.bat" "FixIt - reglages, services et applications"
-if exist "%DESK%\FixIt.lnk" if exist "%DESK%\FixIt - Win Tools.lnk" (
-    echo FixIt est installe dans %DEST%
-    echo Deux raccourcis ont ete crees sur le Bureau : "FixIt" et "FixIt - Win Tools".
+call :Shortcut "%DESK%\Fixit.lnk" "%DEST%\fixit.bat" "Fixit - reparation et nettoyage Windows"
+call :Shortcut "%DESK%\Fixit - Win Tools.lnk" "%DEST%\packet_handler.bat" "Fixit - reglages, services et applications"
+if exist "%DESK%\Fixit.lnk" if exist "%DESK%\Fixit - Win Tools.lnk" (
+    echo Fixit est installe dans %DEST%
+    echo Deux raccourcis ont ete crees sur le Bureau : "Fixit" et "Fixit - Win Tools".
     call :Log "INSTALLATION terminee"
 ) else (
     echo ERREUR : les raccourcis n'ont pas pu etre crees.
@@ -64,12 +64,12 @@ if exist "%DESK%\FixIt.lnk" if exist "%DESK%\FixIt - Win Tools.lnk" (
 goto :End
 
 :Uninstall
-call :Log "DESINSTALLATION de FixIt"
-del /f /q "%DESK%\FixIt.lnk" "%DESK%\FixIt - Win Tools.lnk" >> "%LOGFILE%" 2>&1
+call :Log "DESINSTALLATION de Fixit"
+del /f /q "%DESK%\Fixit.lnk" "%DESK%\Fixit - Win Tools.lnk" >> "%LOGFILE%" 2>&1
 del /f /q "%DEST%\fixit.bat" "%DEST%\packet_handler.bat" "%DEST%\fixit.ico" >> "%LOGFILE%" 2>&1
 rmdir "%DEST%\sauvegardes" >nul 2>&1
 rmdir "%DEST%" >nul 2>&1
-echo FixIt est desinstalle. Le journal %LOGFILE% est conserve.
+echo Fixit est desinstalle. Le journal %LOGFILE% est conserve.
 call :Log "DESINSTALLATION terminee"
 goto :End
 
