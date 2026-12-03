@@ -7,7 +7,7 @@ Le code n'a **jamais été exécuté sous Windows**. À faire sur machines virtu
 | Machine | Rôle |
 |---|---|
 | A | Windows 11, poste seul, compte local |
-| B | Windows 10 22H2, poste seul |
+| B | Windows 11 24H2 Pro, poste seul (doit etre refuse, code 6) |
 | C | Windows 11 joint à un domaine ou à Entra ID (pour tester le garde-fou) |
 | D | VM en BIOS legacy avec disque MBR (uniquement pour tester la conversion GPT) |
 
@@ -56,7 +56,7 @@ Le code n'a **jamais été exécuté sous Windows**. À faire sur machines virtu
 ## À valider en particulier
 
 - Identifiants : HEVC `9N4WGH0Z6VHQ`, `winget` `Microsoft.Office`.
-- Valeurs par défaut restaurées par `-X`, sur Windows 10 et 11.
+- Valeurs par défaut restaurées par `-X`, sur Windows 11.
 - `UsoClient` sur les versions de Windows des postes cibles.
-- Options de `defrag` (`/O /U /V`) sur Windows 10.
+- Options de `defrag` (`/O /U /V`) sur Windows 11.
 - Comportement des codes de retour lancés depuis un RMM.

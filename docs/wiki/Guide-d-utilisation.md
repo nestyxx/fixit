@@ -2,7 +2,7 @@
 
 ## Avant de commencer
 
-- Windows 10 ou 11, session **administrateur**.
+- Windows 11 25H2 ou plus récent (24H2 seulement en Enterprise ou Education), session **administrateur**. Sinon les scripts refusent de s'exécuter (code 6).
 - Copier le dossier `cli` dans un emplacement permanent, par exemple `C:\ProgramData\FixIt`.
 - Les journaux sont écrits dans `%ProgramData%\FixIt\logs`, un fichier par exécution.
 - Un code de retour est renvoyé : `0` succès, `1` une étape a échoué, `2` option inconnue, `3` point de restauration impossible, `4` refusé sur poste géré, `5` pas administrateur.

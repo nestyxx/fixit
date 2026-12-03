@@ -1,6 +1,6 @@
 # FixIt - wiki interne
 
-Fork interne de [Ec-25/FixIt](https://github.com/Ec-25/FixIt) (MIT) : outil de réparation et de nettoyage pour postes Windows 10/11.
+Fork interne de [Ec-25/FixIt](https://github.com/Ec-25/FixIt) (MIT) : outil de réparation et de nettoyage pour postes Windows 11 (25H2, 26H1, 26H2 et suivantes).
 
 | Page | Contenu |
 |---|---|

@@ -73,5 +73,5 @@ Les changements ci-dessous n'ont **pas encore été testés sous Windows** (voir
 ### Points à vérifier lors des tests
 
 - Identifiant Microsoft Store de l'extension HEVC (`9N4WGH0Z6VHQ`) et identifiant `winget` `Microsoft.Office` (Microsoft 365 Apps).
-- Valeurs par défaut des services restaurés par `-X` sur Windows 10 et sur Windows 11.
+- Valeurs par défaut des services restaurés par `-X` sur Windows 11.
 - Comportement de `UsoClient` sur la version de Windows des postes cibles.

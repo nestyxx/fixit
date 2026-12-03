@@ -71,6 +71,11 @@ goto :parse_args
 
 :args_done
 call :Log "ACTION demandee : mode [%MODE%]"
+if not "%MODE%"=="H" call :Check_OS
+if "%OS_OK%"=="0" (
+    set "RC=6"
+    goto :ExitNow
+)
 if "%MODE%"=="H" goto :Help
 if "%MODE%"=="R" goto :Run_Repair
 if "%MODE%"=="C" goto :Run_Clean
@@ -104,7 +109,7 @@ goto :Finish
     echo   Nettoyage complet : basique + fichiers recents, rapports d'erreurs, cache de
     echo                       telechargement Windows Update, cache Delivery Optimization, DISM.
     echo.
-    echo Codes de retour : 0 ok, 1 une etape a echoue, 2 option inconnue, 5 pas administrateur.
+    echo Codes de retour : 0 ok, 1 une etape a echoue, 2 option inconnue, 5 pas administrateur, 6 Windows non pris en charge.
     echo Journal : %LOGFILE%
     goto :ExitNow
 
@@ -570,7 +575,7 @@ goto :Finish
 
 :Force_System_Update
     call :Log "FONCTION Force_System_Update"
-    :: wuauclt ne fonctionne plus sous Windows 10 et 11, UsoClient le remplace.
+    :: wuauclt ne fonctionne plus sous Windows 11, UsoClient le remplace.
     call :Say "Recherche des mises a jour..."
     UsoClient StartScan
     UsoClient StartDownload
@@ -714,6 +719,52 @@ goto :Finish
     set "TEE_CMD=ping 208.67.220.220"
     call :RunTee
     echo.
+    goto :EOF
+
+:: ---------------------------------------------------------------------------
+:: Controle de version : Windows 11 poste de travail, versions encore maintenues.
+:: 25H2 (build 26200), 26H1 (28000), 26H2 (26300) et suivantes. La 24H2 (26100) n'est
+:: acceptee qu'en Enterprise et Education (fin de maintenance le 12 octobre 2027).
+:: Pour une machine de test : FIXIT_ALLOW_UNSUPPORTED_OS=1 ignore ce controle.
+:: ---------------------------------------------------------------------------
+:Check_OS
+    set "OS_OK=1"
+    set "OS_BUILD=0"
+    set "OS_TYPE=0"
+    set "OS_ED=inconnue"
+    for /f "usebackq tokens=1-3" %%a in (`powershell -NoProfile -Command "$o = Get-CimInstance Win32_OperatingSystem; $e = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').EditionID; '{0} {1} {2}' -f $o.BuildNumber, $o.ProductType, $e" 2^>nul`) do (
+        set "OS_BUILD=%%a"
+        set "OS_TYPE=%%b"
+        set "OS_ED=%%c"
+    )
+    call :Log "Systeme detecte : build %OS_BUILD%, type %OS_TYPE% (1 = poste de travail), edition %OS_ED%"
+    if "%FIXIT_ALLOW_UNSUPPORTED_OS%"=="1" (
+        call :Log "ATTENTION controle de version ignore, FIXIT_ALLOW_UNSUPPORTED_OS=1, reserve aux machines de test"
+        goto :EOF
+    )
+    if not "%OS_TYPE%"=="1" (
+        set "OS_OK=0"
+        call :Say "REFUSE : FixIt est prevu pour Windows 11 sur poste de travail, pas pour Windows Server."
+        goto :OS_Refused
+    )
+    if %OS_BUILD% LSS 26100 (
+        set "OS_OK=0"
+        call :Say "REFUSE : build %OS_BUILD% trop ancienne. FixIt demande Windows 11 25H2 ou plus recent."
+        goto :OS_Refused
+    )
+    if %OS_BUILD% LSS 26200 (
+        echo %OS_ED% | findstr /i /c:"Enterprise" /c:"Education" >nul
+        if errorlevel 1 (
+            set "OS_OK=0"
+            call :Say "REFUSE : Windows 11 24H2 ne recoit plus de mises a jour en edition %OS_ED% depuis le 13 octobre 2026."
+            goto :OS_Refused
+        )
+        call :Say "ATTENTION : Windows 11 24H2 Enterprise ou Education n'est maintenue que jusqu'au 12 octobre 2027."
+    )
+    goto :EOF
+
+:OS_Refused
+    call :Say "Versions acceptees : 25H2 (build 26200), 26H1 (28000), 26H2 (26300) et suivantes. Build detectee : %OS_BUILD%."
     goto :EOF
 
 :: ---------------------------------------------------------------------------

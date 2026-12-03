@@ -78,6 +78,24 @@ foreach ($f in 'fixit.bat', 'packet_handler.bat') {
     Add-Result 'S03' "$f : cadres des menus alignes" ($lens.Count -le 2) ("longueurs " + ($lens -join ','))
 }
 
+# ---------------------------------------------------------------- Controle de version de Windows
+$osInfo = Get-CimInstance Win32_OperatingSystem
+$osBuild = [int]$osInfo.BuildNumber
+$osEdition = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').EditionID
+$supported = ($osInfo.ProductType -eq 1) -and ($osBuild -ge 26200 -or ($osBuild -ge 26100 -and $osEdition -match 'Enterprise|Education'))
+Write-Host "Build $osBuild, edition $osEdition, prise en charge par FixIt : $supported"
+Remove-Item Env:FIXIT_ALLOW_UNSUPPORTED_OS -ErrorAction SilentlyContinue
+$expected = if ($supported) { 0 } else { 6 }
+$n = Log-Size
+$r = Invoke-Script 'fixit.bat' '-C -B -Y'
+Add-Result 'O01' "fixit : controle de version, code attendu $expected" ($r.Code -eq $expected) "code $($r.Code), build $osBuild"
+if (-not $supported) {
+    Add-Result 'O02' 'refus journalise (Windows non pris en charge)' ((Get-NewLog $n) -match 'REFUSE' -and (Get-NewLog $n) -match 'code de retour 6') ''
+    $r = Invoke-Script 'packet_handler.bat' '-S -Y'
+    Add-Result 'O03' 'packet_handler : meme refus, code 6' ($r.Code -eq 6) "code $($r.Code)"
+    $env:FIXIT_ALLOW_UNSUPPORTED_OS = '1'   # machine de test (Windows Server, Windows 10...) : le reste des tests s'execute quand meme
+}
+
 # ---------------------------------------------------------------- fixit.bat : aide, erreurs, journal
 $n = Log-Size
 $r = Invoke-Script 'fixit.bat' '-H'
@@ -123,15 +141,15 @@ Add-Result 'F23' 'journaux exportes avant effacement (3 fichiers)' ($evtx.Count 
 # parcours interactif : nettoyage rapide (touche c) avec reponse N puis O a la question
 Set-Content -Path $marker -Value 'x'
 $n = Log-Size
-$r = Invoke-Script 'fixit.bat' '' "c`r`nN`r`n`r`n0`r`n" 120
+$r = Invoke-Script 'fixit.bat' '' "c`r`nN`r`n`r`n`r`n`r`n0`r`n0`r`n0`r`n0`r`n0`r`n0`r`n" 120
 Add-Result 'F40' 'menu c puis N : le nettoyage est annule, le fichier temoin reste' ($r.Code -eq 0 -and (Test-Path $marker)) "code $($r.Code)"
 Add-Result 'F41' 'reponse N journalisee' ((Get-NewLog $n) -match 'QUESTION Voulez-vous continuer le nettoyage \(code 2\)') ''
 $n = Log-Size
-$r = Invoke-Script 'fixit.bat' '' "c`r`nO`r`n`r`n0`r`n" 300
+$r = Invoke-Script 'fixit.bat' '' "c`r`nO`r`n`r`n`r`n`r`n0`r`n0`r`n0`r`n0`r`n0`r`n0`r`n" 300
 Add-Result 'F42' 'menu c puis O : le nettoyage s''execute, le fichier temoin disparait' ($r.Code -eq 0 -and -not (Test-Path $marker)) "code $($r.Code)"
 Add-Result 'F43' 'reponse O journalisee' ((Get-NewLog $n) -match 'QUESTION Voulez-vous continuer le nettoyage \(code 1\)') ''
 $n = Log-Size
-$r = Invoke-Script 'fixit.bat' '' "2`r`n1`r`n`r`n0`r`n0`r`n" 120
+$r = Invoke-Script 'fixit.bat' '' "2`r`n1`r`n`r`n`r`n`r`n0`r`n0`r`n0`r`n0`r`n0`r`n0`r`n" 120
 Add-Result 'F44' 'menu reseau, option 1 : cache DNS vide' ($r.Code -eq 0 -and (Get-NewLog $n) -match 'FONCTION Clear_Dns_Cache') "code $($r.Code)"
 
 # reparation
