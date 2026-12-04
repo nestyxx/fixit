@@ -2,7 +2,43 @@
 
 Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
-Les changements ci-dessous n'ont **pas encore été testés sous Windows** (voir `docs/wiki/Checklist-de-test.md`).
+## [2.0.0] - 2026-12-04
+
+Fixit devient une **application Windows en français** (Rust, Tauri 2, React), livrée en un seul fichier `Fixit.exe`. Elle remplace les scripts Batch, conservés dans `legacy/` jusqu'à validation de la parité.
+
+**Ces changements n'ont pas encore été exécutés sur un vrai Windows 11** : voir `docs/wiki/Checklist-de-test.md`.
+
+### Ajouts
+- **Application graphique** : écrans Accueil (diagnostic), Réparation, Nettoyage, Optimisation, Réparations rapides, Outils, Problèmes connus, Historique, À propos ; thème clair ou sombre ; identité visuelle de MailBridge.
+- **`Fixit.exe` autonome** : aucun installateur, interface embarquée, demande les droits administrateur au lancement (manifeste `requireAdministrator`).
+- **Actions décrites comme des données** (identifiant, libellé français, risque, commandes, prérequis) : affichées, journalisées et testées sans être exécutées. Sortie en direct, progression, bouton Annuler.
+- **Mode simulation** : chaque commande est décrite et journalisée, rien n'est exécuté (interface : case « Simulation » ; ligne de commande : `--simulation`).
+- **Niveaux de risque** avec confirmation explicite ; texte à recopier pour la conversion MBR vers GPT ; point de restauration automatique avant les actions qui changent le système (refus si impossible, sauf option explicite).
+- **Diagnostic en lecture seule**, exportable en texte pour un ticket.
+- **Problèmes connus** : catalogue embarqué (aucun appel réseau), filtre par symptôme, badges « à risque / non concerné / corrigé / non vérifiable », bouton « Analyser tout », fiches avec statut (confirmé, non confirmé, résolu) et sources.
+- **Fiche PxHlpa64.sys et VBS** : détection, identification du logiciel, renommage réversible du pilote, script de secours autonome `.cmd` pour l'environnement de récupération.
+- **Fiche 0xc0000001 (Réparation automatique en échec)** : procédure guidée depuis une clé USB, avec contrôle des pièges courants (barre oblique, lettre de lecteur, `/ScratchDir`). Fiche marquée **non confirmée**.
+- **Journal unique `C:\fixit-log.txt`** (date, utilisateur@poste, composant, message), rotation à 10 Mo vers `fixit-log.old.txt`, écrit avant chaque action ; si l'écriture échoue, les actions à risque sont bloquées. L'ancien `C:\@Arobase-Fixit.log` est signalé dans l'historique, jamais supprimé.
+- **Historique structuré** : liste, détail avec la sortie complète, filtre, export, bouton « Ouvrir le fichier journal ».
+- **Ligne de commande conservée** : `--reparer`, `--nettoyer`, `--complet`, `--basique`, `--journaux`, `--action=<id>`, `--diagnostic`, `--silencieux`, `--simulation`, `--forcer`, `--sans-point-restauration` ; anciennes options `-R -C -B -F -Y -L -H` conservées. Codes de retour 0, 1, 2, 3, 4, 5, 6.
+- **Règles de versions de Windows dans un fichier de données** (`crates/core/data/versions-windows.json`).
+- **Copie dans `C:\ProgramData\Fixit`** proposée avant la création d'une tâche planifiée.
+- **Tests** : 101 tests Rust (`cargo test`), tests vitest de la logique d'affichage, intégration continue (typecheck, `npm test`, `cargo test`, clippy). Aucune action destructive dans les tests automatiques.
+
+### Changé
+- Les fonctions des scripts deviennent des écrans. Dates de maintenance mises à jour : 24H2 Home et Pro terminée le 14 octobre 2026, 25H2 Entreprise et Éducation jusqu'au 10 octobre 2028.
+- Le changement de mot de passe ne se fait plus dans Fixit : l'outil ouvre `lusrmgr.msc`.
+
+### Supprimé
+- Le workflow GitHub sur Windows Server et `tests/Test-Fixit.ps1` (remplacés par les tests Rust et vitest).
+- Aucune des corrections de sécurité de la 1.0.0 n'est perdue : journaux d'événements conservés, Windows Update jamais bloqué, services critiques jamais désactivés, OneDrive facultatif et dossier supprimé seulement s'il est vide, `UsoClient` à la place de `wuauclt`, etc. Chacune est vérifiée par un test du catalogue.
+
+### Problèmes connus ajoutés
+- PxHlpa64.sys et sécurité basée sur la virtualisation (statut : confirmé par Microsoft).
+- Écran « Réparation automatique » en échec, code 0xc0000001 (statut : non confirmé).
+
+### Non signé
+Si la release l'indique, `Fixit.exe` n'est **pas signé** : SmartScreen peut avertir au premier lancement.
 
 ## 1.0.0 - 2026-12-03
 

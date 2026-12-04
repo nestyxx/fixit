@@ -1,62 +1,60 @@
 # Guide d'utilisation
 
-## Avant de commencer
+## Lancer Fixit
 
-- Windows 11 25H2 ou plus récent (24H2 seulement en Enterprise ou Education), session **administrateur**. Sinon les scripts refusent de s'exécuter (code 6).
-- Copier le dossier `cli` dans un emplacement permanent, par exemple `C:\ProgramData\Fixit`.
-- Les journaux sont écrits dans `%ProgramData%\Fixit\logs`, un fichier par exécution.
-- Un code de retour est renvoyé : `0` succès, `1` une étape a échoué, `2` option inconnue, `3` point de restauration impossible, `4` refusé sur poste géré, `5` pas administrateur.
+Téléchargez [`Fixit.exe`](https://github.com/nestyxx/fixit/releases/latest/download/Fixit.exe) et double-cliquez. Windows demande les droits administrateur. Il n'y a rien à installer.
 
-## Cas d'usage courants
+## Les écrans
 
-| Besoin | Commande |
+| Écran | À quoi il sert |
 |---|---|
-| Nettoyage rapide (celui utilisé au quotidien) | menu de `fixit.bat`, touche `c` ; ou `fixit.bat -C -F` |
-| Nettoyage minimal sans confirmation (RMM) | `fixit.bat -C -B -Y` |
-| Réparation complète | `fixit.bat -R -F` (long : `sfc` et `DISM`) |
-| Réparation légère | `fixit.bat -R -B` |
-| Nettoyage + effacement des journaux (rare) | `fixit.bat -C -F -L` : chaque journal est exporté avant d'être effacé |
-| Réparer Windows Update | `packet_handler.bat -U` |
-| Poste touché par une ancienne version de Fixit | `packet_handler.bat -U` puis `packet_handler.bat -X`, puis redémarrer |
-| Debloat d'un poste isolé (hors domaine) | `packet_handler.bat -D` |
-| Debloat d'un poste géré | `packet_handler.bat -D -FORCE` (à éviter, voir ci-dessous) |
+| **Accueil** | Vérifie que la version de Windows est prise en charge ; diagnostic en lecture seule ; raccourcis vers la réparation et le nettoyage basiques |
+| **Réparation** | Fichiers système (`sfc`), image Windows (DISM), disque, Windows Update |
+| **Nettoyage** | Temporaires, corbeilles, caches. Les journaux d'événements ne sont jamais effacés par défaut |
+| **Optimisation** | Services superflus, télémétrie, applications préinstallées. OneDrive et Office : options séparées |
+| **Réparations rapides** | Réseau, Microsoft Store, impression, icônes, heure, WMI, Defender |
+| **Outils** | Informations système, DNS, Wi-Fi, tâches planifiées, MBR vers GPT, raccourcis vers les outils Windows |
+| **Problèmes connus** | Pannes documentées, détection, corrections réversibles, script de secours |
+| **Historique** | Tout ce qui a été lancé, avec la sortie complète |
 
-## Ce que fait chaque niveau de nettoyage
+Chaque action s'ouvre dans une boîte de dialogue : explication, **avertissement** (ce qui change et comment revenir en arrière), paramètres éventuels, puis **Lancer**. La case **Simulation** décrit les commandes sans les exécuter. Pendant l'exécution, la sortie défile en direct ; **Annuler l'action** arrête la commande en cours.
 
-**Basique** : fichiers temporaires de tous les profils, `C:\Windows\Temp`, corbeille de tous les lecteurs, cache DNS.
+## Niveaux de risque
 
-**Complet** : basique + fichiers récents de l'utilisateur courant, rapports d'erreurs Windows, cache de téléchargement Windows Update, cache Delivery Optimization, nettoyage du magasin de composants (`DISM /StartComponentCleanup`).
+| Niveau | Ce que ça veut dire | Ce que Fixit exige |
+|---|---|---|
+| Lecture seule | Ne modifie rien | rien |
+| Faible | Cache, file d'attente : sans conséquence durable | rien |
+| Moyen | Change un réglage ou supprime des données | une case de confirmation |
+| Élevé | Difficile à annuler | confirmation (texte à recopier pour la conversion de disque), point de restauration |
 
-Les journaux d'événements ne sont **jamais** effacés sans l'option `-L` (ou le choix explicite du menu).
+Avant une action qui change le système, Fixit crée un **point de restauration**. S'il est impossible, l'action est refusée, sauf si vous cochez « Continuer même si le point de restauration est impossible ».
+
+## Poste géré
+
+Sur un poste joint à un domaine, à Entra ID ou géré par Intune, les actions risquées (comme le débloat) sont refusées. « Forcer sur un poste géré » (ou `--forcer`) les autorise : à ne faire qu'en connaissance de cause.
+
+## Ligne de commande
+
+```
+Fixit.exe --reparer --silencieux        # réparation basique, sans question
+Fixit.exe --reparer --complet -Y        # réparation complète
+Fixit.exe --nettoyer --silencieux       # nettoyage basique
+Fixit.exe --action=rapide.impression --simulation
+Fixit.exe --diagnostic
+Fixit.exe --aide
+```
+
+Codes de retour : `0` réussi, `1` étape en échec, `2` option invalide, `3` point de restauration impossible, `4` poste géré, `5` droits administrateur manquants, `6` Windows non pris en charge. La liste des identifiants d'actions est dans l'[analyse des fonctionnalités](Analyse-fonctionnalites).
 
 ## Tâches planifiées
 
-Menu de `fixit.bat` puis touche `t`. Les tâches `Fixit.AutoRepair` et `Fixit.AutoClean` tournent le 1er de chaque mois à 12:00, sous le compte SYSTEM, en mode silencieux (`-B -Y`). Si le poste est éteint à ce moment, l'exécution est perdue. `fixit.bat` doit rester à son emplacement : déplacer le dossier casse les tâches (les supprimer et les recréer).
+Les tâches (réparation et nettoyage mensuels, sous SYSTEM) lancent `C:\ProgramData\Fixit\Fixit.exe`. Fixit propose de s'y copier avant de créer une tâche. **Si vous téléchargez une nouvelle version, recopiez-la dans ProgramData** (écran À propos → « Copier dans ProgramData »), sinon les tâches continuent d'utiliser l'ancienne.
 
-## Debloat et postes gérés
+## Journal
 
-Le debloat (`-D`) supprime des applications préinstallées pour tous les utilisateurs. Sur un poste **joint à un domaine ou à Entra ID**, il est refusé (code `4`), car les stratégies de l'organisation prennent le dessus. `-FORCE` lève ce garde-fou : à n'utiliser que sur un poste précis, en connaissance de cause.
+`C:\fixit-log.txt` : une ligne par événement (date, utilisateur@poste, composant, message), avec chaque commande et sa sortie complète. Rotation à 10 Mo. Les mots de passe et les clés Wi-Fi n'y figurent jamais. Écran **Historique** → « Ouvrir le fichier journal ».
 
-Le debloat ne désactive pas Windows Update, ne modifie pas le fichier `hosts`, n'ajoute pas de règle de pare-feu et ne supprime pas OneDrive. La suppression d'OneDrive est une option distincte (menu Packages, option 4), à ne **jamais** utiliser sur un poste qui synchronise SharePoint ou OneDrive Entreprise.
+## Un poste qui ne démarre plus
 
-Applications volontairement conservées : Capture d'écran, Appareil photo, Enregistreur vocal, Alarmes, OneNote, Contacts, Courrier et Calendrier, Lien avec le téléphone, Dolby Access, Keeper.
-
-## Annuler
-
-- **Point de restauration** : créé avant toute modification de `packet_handler.bat` (Windows : Restauration du système).
-- **Applications supprimées** : menu Packages, option 5 (ré-enregistrer toutes les applications) ou Microsoft Store.
-- **Services** : `packet_handler.bat -X`.
-- **OneDrive** : `winget install Microsoft.OneDrive`, puis supprimer la valeur `DisableFileSyncNGSC` de `HKLM\SOFTWARE\Policies\Microsoft\Windows\OneDrive`.
-- **SmartScreen** : menu Réglages système, option 8, choix 2.
-- **Politique d'exécution PowerShell** : menu Réglages système, option 7, choix 3.
-
-## Déploiement par RMM
-
-Utiliser toujours `-Y` (sinon le script attend une saisie) et lire le code de retour. Exemple :
-
-```
-C:\ProgramData\Fixit\fixit.bat -C -B -Y
-C:\ProgramData\Fixit\fixit.bat -R -B -Y
-```
-
-Le dossier `cli` doit déjà être présent sur le poste.
+Écran **Problèmes connus**, fiche concernée → « Script de secours (WinRE) » : enregistrez le fichier `.cmd` sur une clé USB, démarrez le poste en récupération (Invite de commandes), lancez le script. Il affiche ce qu'il compte faire, demande confirmation avant chaque commande et écrit un compte rendu sur la clé.

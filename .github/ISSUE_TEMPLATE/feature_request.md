@@ -1,17 +1,19 @@
 ---
-name: Proposer une amélioration
-about: Suggérer une idée pour Fixit
-title: "[IDEE] "
+name: Proposer une fonction
+about: Suggérer une réparation, un nettoyage ou une amélioration
+title: "[IDÉE] "
 labels: enhancement
 assignees: ''
 
 ---
 
-**Le besoin**
-Quel problème Windows voulez-vous résoudre ?
+**Le problème rencontré**
+Quelle panne ou quelle tâche répétitive voulez-vous traiter ?
 
 **La solution envisagée**
-Commande ou réglage proposé, et page de documentation Microsoft si elle existe.
+La commande ou la procédure que vous utilisez aujourd'hui, avec sa source (documentation Microsoft, KB…).
 
-**Autres pistes**
-Alternatives envisagées.
+**Risque et retour arrière**
+Que peut-on casser ? Comment revient-on en arrière ?
+
+**Versions de Windows concernées**

@@ -1,0 +1,37 @@
+name: Build Fixit.exe (test, non signé)
+
+# Compilation d'essai à lancer à la main (onglet Actions). L'exécutable obtenu n'est PAS signé : la version officielle
+# est compilée et publiée depuis le poste du mainteneur (voir docs/releasing.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+      - name: Tests Rust (cœur)
+        run: cargo test -p fixit-core
+      - name: Compilation (sans installateur)
+        run: npx tauri build --no-bundle
+      - name: Préparer le fichier
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force sortie | Out-Null
+          Copy-Item target/release/fixit.exe sortie/Fixit.exe
+          Get-FileHash sortie/Fixit.exe -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fixit-non-signe
+          path: sortie/Fixit.exe
+          if-no-files-found: error

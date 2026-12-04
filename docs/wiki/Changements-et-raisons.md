@@ -1,3 +1,5 @@
+> **Historique des scripts Batch.** Cette page décrit les anciens scripts (`legacy/`) ; elle est conservée pour mémoire. Le catalogue actuel est dans [Analyse des fonctionnalités](Analyse-fonctionnalites).
+
 # Changements et raisons
 
 La liste complète et numérotée est dans le [CHANGELOG](https://github.com/nestyxx/fixit/blob/main/CHANGELOG.md). Cette page explique **pourquoi** les fonctions risquées ont été retirées ou modifiées.

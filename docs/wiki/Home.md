@@ -1,14 +1,15 @@
 # Fixit - documentation
 
-Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt) (MIT) : outil de réparation et de nettoyage pour postes Windows 11 (25H2, 26H1, 26H2 et suivantes).
+Application Windows en français qui répare et nettoie les postes Windows 11 (25H2, 26H1, 26H2 et suivantes), avec des garde-fous : point de restauration, confirmation, journal, simulation. Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt) (MIT), réécrit en Rust sur le modèle de [MailBridge](https://github.com/nestyxx/mailbridge).
 
 | Page | Contenu |
 |---|---|
-| [Guide d'utilisation](Guide-d-utilisation) | Comment lancer chaque fonction, cas d'usage, tâches planifiées, déploiement RMM |
-| [Changements et raisons](Changements-et-raisons) | Ce qui a été retiré ou modifié par rapport à l'original, et pourquoi |
-| [Analyse initiale](Analyse-initiale) | Ce que faisait réellement le projet d'origine, fonction par fonction |
-| [Checklist de test](Checklist-de-test) | Tests à faire sur VM avant tout déploiement |
+| [Guide d'utilisation](Guide-d-utilisation) | Utiliser l'application, la ligne de commande, les tâches planifiées |
+| [Analyse des fonctionnalités](Analyse-fonctionnalites) | Chaque action : problème, commande, source, risque, réversibilité, priorité ; ce qui est volontairement exclu |
+| [Checklist de test](Checklist-de-test) | Tests à faire sur machine virtuelle avant tout usage |
+| [Changements et raisons](Changements-et-raisons) | *Historique des scripts* : ce qui a été retiré ou corrigé et pourquoi |
+| [Analyse initiale](Analyse-initiale) | *Historique des scripts* : ce que faisait le projet d'origine |
 
-**État** : code relu et vérifié statiquement, **pas encore exécuté sous Windows**.
+**État** : la logique est testée automatiquement ; **les réparations n'ont pas encore été exécutées sur un vrai Windows 11**.
 
-Version 1.0.0. Détail dans le [CHANGELOG](https://github.com/nestyxx/fixit/blob/main/CHANGELOG.md).
+Version 2.0.0. Détail dans le [CHANGELOG](https://github.com/nestyxx/fixit/blob/main/CHANGELOG.md).

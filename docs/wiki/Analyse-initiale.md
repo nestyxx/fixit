@@ -1,3 +1,5 @@
+> **Historique des scripts Batch.** Cette page décrit les anciens scripts (`legacy/`) ; elle est conservée pour mémoire. Le catalogue actuel est dans [Analyse des fonctionnalités](Analyse-fonctionnalites).
+
 # Analyse initiale du projet d'origine
 
 Base : `Ec-25/FixIt`, commit `626ee42` du 11/10/2024. Analyse statique de `cli/fixit.bat` (688 lignes) et `cli/packet_handler.bat` (863 lignes). Rien n'a été exécuté.
