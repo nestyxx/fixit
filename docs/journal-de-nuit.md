@@ -6,7 +6,7 @@
 - **Vérifié** : `npx tsc`, `npm test` (13 tests), `cargo test -p fixit-core` (101 tests) verts ; clippy sans avertissement ; `npx tauri build --no-bundle` produit un `fixit.exe` d'environ 5,9 Mo : un seul fichier, uniquement des DLL système importées, manifeste `requireAdministrator` présent, chemin `C:ixit-log.txt` présent. Rendu de l'interface contrôlé dans un navigateur (mode démonstration).
 - **Non vérifié, à faire par vous sur une VM Windows 11** (`docs/wiki/Checklist-de-test.md`) : lancement réel de l'exe (invite UAC), écriture réelle du journal, **toutes** les commandes système (SFC, DISM, chkdsk, netsh, Appx, winget, schtasks, wevtutil, mbr2gpt, diskpart…), point de restauration, détection domaine/Entra, les deux scripts de secours dans un vrai WinRE, mode console depuis une invite (AttachConsole), rendu dans WebView2 (la fenêtre sans cadre, le glisser-déposer de la barre de titre).
 - **Signature** : aucune configuration Azure trouvée sur cette machine : `Fixit.exe` est publié **non signé**, SmartScreen peut avertir (écrit en gras dans la release).
-- **Publication** : voir l'état dans la section « Avancement » ci-dessous.
+- **Publication** : release **v2.0.0** publiée (non signée, asset `Fixit.exe`, lien direct vérifié) : https://github.com/nestyxx/fixit/releases/tag/v2.0.0. Description et topics du dépôt mis à jour.
 
 ## Décisions que vous pouvez avoir à corriger
 
@@ -24,7 +24,6 @@
 ## À mettre à jour par vous
 
 - Document Outline `22e100fe-8fba-46ca-a39f-d84d2a6ac1ac` : non modifié (hors du périmètre de ce que j'ai fait cette nuit).
-- Description et topics du dépôt : voir « Avancement ».
 
 ## Plan
 
