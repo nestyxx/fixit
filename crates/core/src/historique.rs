@@ -84,7 +84,7 @@ impl Historique {
     /// Les exécutions les plus récentes d'abord, sans leur sortie (voir `detail`).
     pub fn lister(&self, limite: usize) -> Vec<Execution> {
         let mut t = self.tout_lire();
-        t.sort_by(|a, b| b.id.cmp(&a.id));
+        t.sort_by_key(|e| std::cmp::Reverse(e.id));
         t.truncate(limite);
         for e in &mut t {
             e.sortie.clear();

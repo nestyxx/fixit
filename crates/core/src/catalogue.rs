@@ -624,11 +624,10 @@ mod tests {
         let interdits = ["Netlogon", "BITS", "defragsvc", "TapiSrv", "RmSvc", "SysMain", "PcaSvc", "BDESVC", "CertPropSvc", "SharedAccess", "WbioSrvc", "TrkWks", "RemoteAccess", "wuauserv"];
         for x in toutes_les_actions() {
             for c in &x.commandes {
-                if let Genre::Exe { programme, args, .. } = &c.genre {
-                    if programme == "sc" && args.first().map(|s| s.as_str()) == Some("config") && args.iter().any(|a| a == "disabled") {
+                if let Genre::Exe { programme, args, .. } = &c.genre
+                    && programme == "sc" && args.first().map(|s| s.as_str()) == Some("config") && args.iter().any(|a| a == "disabled") {
                         assert!(!interdits.contains(&args[1].as_str()), "{} désactive {}", x.id, args[1]);
                     }
-                }
             }
         }
     }

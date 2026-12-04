@@ -349,7 +349,7 @@ mod tests {
             let c = script(id);
             assert!(c.is_ascii(), "{id} : caractère non ASCII (la console de WinRE ne le supporterait pas)");
             assert!(!c.replace("\r\n", "").contains('\n'), "{id} : fin de ligne LF seule");
-            assert!(c.contains("{version}") == false, "{id} : version non remplacée");
+            assert!(!c.contains("{version}"), "{id} : version non remplacée");
             assert!(c.contains(crate::VERSION));
         }
     }

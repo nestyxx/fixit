@@ -209,14 +209,13 @@ impl Moteur {
         };
 
         // 1. Pas d'action sans journal (les lectures seules n'agissent sur rien).
-        if let Err(e) = self.journal.ecrire("moteur", &format!("ACTION demandée : {} ({}){}", action.id, action.libelle, if demande.simulation { " [simulation]" } else { "" })) {
-            if action.risque != Risque::Lecture {
+        if let Err(e) = self.journal.ecrire("moteur", &format!("ACTION demandée : {} ({}){}", action.id, action.libelle, if demande.simulation { " [simulation]" } else { "" }))
+            && action.risque != Risque::Lecture {
                 let msg = format!("Le journal est inaccessible, l'action est bloquée : {e}");
                 sink(Evenement::Ligne { texte: msg.clone() });
                 sink(Evenement::Fin { statut: Statut::Refuse, code: codes::ETAPE_ECHOUEE });
                 return Resultat { statut: Statut::Refuse, code_retour: codes::ETAPE_ECHOUEE, message: msg, duree_ms: 0, execution_id: None };
             }
-        }
         if !demande.parametres.is_empty() {
             let texte = if action.sortie_sensible {
                 "[valeurs masquées]".to_string()
@@ -266,11 +265,10 @@ impl Moteur {
         if action.risque.demande_confirmation() && !demande.confirme {
             return self.refus(Some(&action), demande, codes::OPTION_INVALIDE, "Confirmation requise pour cette action.", debut, sink);
         }
-        if let Some(attendu) = &action.confirmation_forte {
-            if demande.confirmation_texte.as_deref().map(str::trim) != Some(attendu.as_str()) {
+        if let Some(attendu) = &action.confirmation_forte
+            && demande.confirmation_texte.as_deref().map(str::trim) != Some(attendu.as_str()) {
                 return self.refus(Some(&action), demande, codes::OPTION_INVALIDE, &format!("Confirmation forte requise : tapez {attendu}."), debut, sink);
             }
-        }
         if action.risque.demande_confirmation() {
             let _ = self.journal.ecrire("moteur", &format!("QUESTION {} : confirmée", action.id));
         }

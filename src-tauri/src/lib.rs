@@ -240,11 +240,10 @@ pub fn run() {
             copier_vers_programdata
         ])
         .on_window_event(|fenetre, evenement| {
-            if let tauri::WindowEvent::Destroyed = evenement {
-                if let Some(etat) = fenetre.app_handle().try_state::<Etat>() {
+            if let tauri::WindowEvent::Destroyed = evenement
+                && let Some(etat) = fenetre.app_handle().try_state::<Etat>() {
                     etat.moteur.journaliser_fin(codes::OK);
                 }
-            }
         })
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Fixit");

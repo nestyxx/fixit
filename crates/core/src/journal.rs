@@ -64,12 +64,11 @@ impl Journal {
 
     /// Passe le journal en `.old` s'il dépasse la taille maximale (l'ancien `.old` est remplacé).
     fn tourner_si_besoin(&self) -> Result<(), ErreurJournal> {
-        if let Ok(m) = fs::metadata(&self.chemin) {
-            if m.len() > self.taille_max {
+        if let Ok(m) = fs::metadata(&self.chemin)
+            && m.len() > self.taille_max {
                 let _ = fs::remove_file(&self.ancien);
                 fs::rename(&self.chemin, &self.ancien).map_err(|e| ErreurJournal(format!("rotation du journal impossible : {e}")))?;
             }
-        }
         Ok(())
     }
 

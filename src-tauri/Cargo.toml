@@ -9,6 +9,9 @@ publish = false
 [lib]
 name = "fixit_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+# Le manifeste exige les droits administrateur : un exécutable de test ne se lancerait pas sans élévation. Toute la logique testable est dans fixit-core.
+test = false
+doctest = false
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -21,3 +24,9 @@ tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[[bin]]
+name = "fixit"
+path = "src/main.rs"
+test = false
+doctest = false
