@@ -25,6 +25,18 @@ Fixit **ne vérifie pas les mises à jour et n'envoie rien sur Internet**. Pour 
 
 > **Fichier non signé ?** Si la release précise « non signé », Windows SmartScreen peut afficher un avertissement au premier lancement. Vérifiez que vous avez téléchargé le fichier depuis cette page.
 
+## Aperçu
+
+Captures du mode démonstration (données fictives).
+
+![Accueil et diagnostic](docs/captures/accueil.png)
+
+![Confirmation d'une action](docs/captures/action.png)
+
+![Problèmes connus](docs/captures/problemes.png)
+
+![Historique, thème sombre](docs/captures/historique-sombre.png)
+
 ## Versions de Windows prises en charge
 
 Fixit est fait pour les **PC actuels : Windows 11 sur poste de travail**, dans une version encore maintenue par Microsoft. Il vérifie la version au démarrage et **refuse d'agir** sinon (code de retour `6`). Les règles sont dans [`crates/core/data/versions-windows.json`](crates/core/data/versions-windows.json), faciles à mettre à jour.

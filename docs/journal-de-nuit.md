@@ -1,6 +1,30 @@
 # Journal de nuit - Fixit 2.0.0
 
-> Rapport final : à écrire en tête de ce fichier à la fin du travail.
+## Rapport final (2026-12-04)
+
+- **Version visée : 2.0.0** (publication normale, pas une préversion : les cinq critères vérifiables ici sont remplis).
+- **Vérifié** : `npx tsc`, `npm test` (13 tests), `cargo test -p fixit-core` (101 tests) verts ; clippy sans avertissement ; `npx tauri build --no-bundle` produit un `fixit.exe` d'environ 5,9 Mo : un seul fichier, uniquement des DLL système importées, manifeste `requireAdministrator` présent, chemin `C:ixit-log.txt` présent. Rendu de l'interface contrôlé dans un navigateur (mode démonstration).
+- **Non vérifié, à faire par vous sur une VM Windows 11** (`docs/wiki/Checklist-de-test.md`) : lancement réel de l'exe (invite UAC), écriture réelle du journal, **toutes** les commandes système (SFC, DISM, chkdsk, netsh, Appx, winget, schtasks, wevtutil, mbr2gpt, diskpart…), point de restauration, détection domaine/Entra, les deux scripts de secours dans un vrai WinRE, mode console depuis une invite (AttachConsole), rendu dans WebView2 (la fenêtre sans cadre, le glisser-déposer de la barre de titre).
+- **Signature** : aucune configuration Azure trouvée sur cette machine : `Fixit.exe` est publié **non signé**, SmartScreen peut avertir (écrit en gras dans la release).
+- **Publication** : voir l'état dans la section « Avancement » ci-dessous.
+
+## Décisions que vous pouvez avoir à corriger
+
+1. **Changement de mot de passe local** : remplacé par l'ouverture de `lusrmgr.msc` (aucun mot de passe ne passe par Fixit).
+2. **Fiche 0xc0000001** : marquée « non confirmé ». La commande `DISM /RevertPendingActions` dans le script de secours vient de la documentation générale de DISM et de procédures d'atelier ; elle n'a pas été confirmée par un bulletin Microsoft. À valider avant de s'y fier.
+3. **Fiche PxHlpa64** : statut « confirmé » pour la cause et la VBS (page Microsoft consultée le 2026-12-04) ; KB5132061 et KB5127653 viennent de la presse et du terrain, pas de Microsoft (c'est écrit dans la fiche).
+4. **Pas d'exécutable de test pour la coque Tauri** : le manifeste administrateur empêche de lancer un binaire de test sans élévation ; toute la logique testable est dans `fixit-core`.
+5. **Dépendances Tauri npm alignées sur 2.13** (le crate résolu était plus récent que les paquets de MailBridge).
+6. **Analyse des fonctionnalités** : les sources d'idées (WinUtil, Sophia Script, O&O ShutUp10++, BleachBit, Windows Repair Toolbox) sont citées comme inspiration ; je n'ai copié aucun code. Le tableau « autres problèmes récents » est une **liste de travail non vérifiée** dans Windows release health.
+7. **Mode démonstration** retiré de la version finale (`import.meta.env.DEV`).
+8. **Anciens fichiers** : `fixit.ico` et le dossier `data/` vide à la racine n'ont pas été touchés.
+9. **Scripts `legacy/`** conservés ; aucune parité vérifiée sur Windows.
+10. Pas de connecteur Outline utilisé : le document Outline reste à mettre à jour par vous (voir plus bas).
+
+## À mettre à jour par vous
+
+- Document Outline `22e100fe-8fba-46ca-a39f-d84d2a6ac1ac` : non modifié (hors du périmètre de ce que j'ai fait cette nuit).
+- Description et topics du dépôt : voir « Avancement ».
 
 ## Plan
 
@@ -27,4 +51,4 @@
 
 ## Avancement
 
-- Cœur Rust : 101 tests verts (2026-12-04).
+- Cœur Rust : 101 tests verts. Coque Tauri, interface, documentation, CI : faits. Exe compilé.

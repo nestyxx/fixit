@@ -69,7 +69,7 @@ export async function demoAppel(commande: string, args?: Record<string, unknown>
         ],
         rapport: "Problèmes connus : 0 à risque, 1 non concerné, 1 non vérifiable.",
       } satisfies Analyse;
-    case "diagnostic":
+    case "diagnostiquer":
       return { rubriques: RUBRIQUES, texte: RUBRIQUES.map((r) => `== ${r.titre} ==\n${r.texte}`).join("\n\n") } satisfies Diagnostic;
     case "historique_lister":
       return HISTORIQUE.map((e) => ({ ...e, sortie: "" }));
