@@ -12,6 +12,9 @@ Fixit devient pilotable par une machine (skill de support à distance), sans cha
 - **`--origine=<texte>`** : inscrit au journal et au JSON qui a demandé l'opération (par exemple `support`).
 - `docs/telecommande.md` : le contrat et les règles d'usage pour un skill.
 
+### Corrigé
+- Fiche Secure Boot : un poste dont Secure Boot est désactivé est « non concerné » (il était « non vérifiable » à cause des certificats illisibles). Constaté sur un poste réel (DEV8).
+
 ## [2.2.0] - 2026-12-05
 
 Fonctions d'atelier issues de la rétrospective (`docs/retrospective-et-pistes.md`).
