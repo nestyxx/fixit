@@ -9,7 +9,7 @@ Fixit est une application Windows 11 en **français** (Tauri 2, Rust édition 20
 - **Aucun secret** (mot de passe, clé Wi-Fi, jeton, nom de client) dans le journal, l'historique, les fiches, les captures ou les commits.
 - Windows Update n'est jamais bloqué, Defender et le pare-feu ne sont jamais coupés, les services critiques ne sont jamais désactivés.
 - Tout texte visible est en français correct, avec accents.
-- Pas de `git push --force` sur `main`, pas de réécriture d'historique, pas de suppression de branche ou de release. Travailler sur une branche et ouvrir une pull request.
+- Pas de `git push --force` sur `main`, pas de réécriture d'historique, pas de suppression de branche ou de release. **On travaille directement sur `main`** (trois personnes, un seul fil, pas de branches ni de pull requests). Avant chaque travail : `git pull --rebase origin main`. Après chaque modification validée par les tests : un commit court, puis `git pull --rebase origin main` et `git push`. Pousser souvent, par petits commits, pour éviter les conflits. Si le rebase signale un conflit, le résoudre sans écraser le travail des autres, ou demander.
 
 ## Commandes
 
