@@ -21,6 +21,12 @@ pub struct Options {
     pub simulation: bool,
     pub forcer: bool,
     pub sans_point_restauration: bool,
+    /// Paramètres des actions (`--param=nom=valeur`).
+    pub params: Vec<(String, String)>,
+    /// `--lister` : affiche le catalogue des actions.
+    pub lister: bool,
+    /// `--problemes` : analyse les problèmes connus (lecture seule).
+    pub problemes: bool,
 }
 
 /// Y a-t-il une option de mode ligne de commande ? Sans option, l'application s'ouvre en fenêtre.
@@ -39,6 +45,8 @@ pub fn analyser(args: &[String]) -> Result<Options, String> {
             "-h" | "-help" | "--aide" | "--help" | "/?" => o.aide = true,
             "--version" => o.version = true,
             "--diagnostic" => o.diagnostic = true,
+            "--lister" => o.lister = true,
+            "--problemes" => o.problemes = true,
             "-r" | "-repair" | "--reparer" => mode = Some("reparation"),
             "-c" | "-clean" | "--nettoyer" => mode = Some("nettoyage"),
             "-b" | "--basique" => niveau_complet = false,
@@ -49,6 +57,13 @@ pub fn analyser(args: &[String]) -> Result<Options, String> {
             "--forcer" => o.forcer = true,
             "--sans-point-restauration" => o.sans_point_restauration = true,
             "--action" => return Err("--action attend un identifiant (ex. --action rapide.reseau)".into()),
+            autre if autre.starts_with("--param=") => {
+                let reste = &a["--param=".len()..];
+                match reste.split_once('=') {
+                    Some((k, v)) if !k.trim().is_empty() => o.params.push((k.trim().to_string(), v.to_string())),
+                    _ => return Err("--param attend nom=valeur (ex. --param=interface=Ethernet)".into()),
+                }
+            }
             autre if autre.starts_with("--action=") => {
                 let id = &a["--action=".len()..];
                 if catalogue::trouver(id).is_none() {
@@ -73,7 +88,7 @@ pub fn analyser(args: &[String]) -> Result<Options, String> {
             return Err(format!("Action inconnue : {id}"));
         }
     }
-    if !o.aide && !o.version && !o.diagnostic && o.actions.is_empty() {
+    if !o.aide && !o.version && !o.diagnostic && !o.lister && !o.problemes && o.actions.is_empty() {
         return Err("Aucune action demandée (utilisez --aide).".into());
     }
     Ok(o)
@@ -89,7 +104,10 @@ Utilisation : Fixit.exe [options]   (sans option : ouvre la fenêtre)\n\n\
   --complet, -F          Niveau complet\n\
   --journaux, -L         Avec -C : efface aussi les journaux d'événements (sauvegarde .evtx avant)\n\
   --action=<id>          Exécute une action précise du catalogue\n\
-  --diagnostic           Affiche l'état du poste (lecture seule)\n\
+  --param=nom=valeur     Paramètre d'une action (répétable), ex. --param=interface=Ethernet
+\n  --lister               Liste les actions du catalogue (identifiant, risque, libellé)
+\n  --problemes            Analyse les problèmes connus de Windows (lecture seule)
+\n  --diagnostic           Affiche l'état du poste (lecture seule)\n\
   --silencieux, -Y       Aucune question (confirme les actions demandées)\n\
   --simulation           Décrit les commandes sans les lancer\n\
   --forcer               Autorise les actions refusées sur un poste géré (domaine, Entra ID)\n\
@@ -114,6 +132,18 @@ pub fn lancer(moteur: &Moteur, o: &Options, annule: &AtomicBool, ecrire: &mut dy
         ecrire(&format!("Fixit {}", crate::VERSION));
         return codes::OK;
     }
+    if o.lister {
+        for a in catalogue::toutes_les_actions() {
+            ecrire(&format!("{:<44} {:<8} {}", a.id, format!("{:?}", a.risque).to_lowercase(), a.libelle));
+        }
+        return codes::OK;
+    }
+    if o.problemes {
+        let fiches = crate::problemes::charger();
+        let constats = crate::problemes::detecter_tout(moteur.systeme.as_ref());
+        ecrire(&crate::problemes::formater_rapport(&fiches, &constats));
+        return codes::OK;
+    }
     if o.diagnostic {
         let r = crate::diagnostic::executer(moteur.systeme.as_ref());
         let (u, p) = moteur.systeme.identite();
@@ -127,6 +157,9 @@ pub fn lancer(moteur: &Moteur, o: &Options, annule: &AtomicBool, ecrire: &mut dy
         demande.simulation = o.simulation;
         demande.forcer = o.forcer;
         demande.sans_point_restauration = o.sans_point_restauration;
+        for (k, v) in &o.params {
+            demande.parametres.insert(k.clone(), v.clone());
+        }
         if o.silencieux {
             demande.confirme = true;
         } else {
@@ -155,7 +188,9 @@ pub fn lancer(moteur: &Moteur, o: &Options, annule: &AtomicBool, ecrire: &mut dy
             Evenement::Ligne { texte } => ecrire(&texte),
             Evenement::Fin { .. } => {}
         });
-        ecrire(&format!("-> {}", r.message));
+        if r.statut != Statut::Refuse {
+            ecrire(&format!("-> {}", r.message));
+        }
         if r.statut != Statut::Reussi && retour == codes::OK {
             retour = r.code_retour;
         }

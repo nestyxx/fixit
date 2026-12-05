@@ -106,7 +106,8 @@ export interface Fiche {
   detecteur: string;
   corrections: { action_id: string; libelle: string }[];
   retour_arriere: string;
-  script_secours: string | null;
+  kb_correctif: string[];
+  scripts_secours: { id: string; libelle: string }[];
   statut: StatutFiche;
   resolu_par: string | null;
   statut_detail: string;

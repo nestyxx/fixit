@@ -74,8 +74,13 @@ Fixit.exe --reparer --silencieux
 Fixit.exe --nettoyer --complet --silencieux
 Fixit.exe --action=rapide.reseau --simulation
 Fixit.exe --diagnostic
+Fixit.exe --problemes
+Fixit.exe --lister
+Fixit.exe --action=outils.dns-changer --param=interface=Ethernet --param=dns1=1.1.1.1 --param=dns2=9.9.9.9 --silencieux
 Fixit.exe --aide
 ```
+
+`Fixit.exe` est une application graphique : `cmd` et PowerShell ne l'attendent pas. Pour lire son code de retour, lancez-la avec `start /wait Fixit.exe ...` (cmd) ou `Start-Process .\Fixit.exe -ArgumentList '...' -Wait -PassThru` (PowerShell, puis `$p.ExitCode`).
 
 Les anciennes options des scripts (`-R`, `-C`, `-B`, `-F`, `-Y`, `-L`, `-H`) sont conservées.
 

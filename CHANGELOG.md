@@ -2,6 +2,28 @@
 
 Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
+## [2.1.0] - 2026-12-05
+
+Première version testée sur un vrai poste Windows 11 (atelier, 24H2 build 26100.9711, en SSH) : plus de 60 actions exécutées en réel, sans la restauration complète ni les actions irréversibles.
+
+### Problèmes connus ajoutés
+- **Fiche unique « Windows 11 ne démarre plus »** : les anciennes fiches PxHlpa64.sys et 0xc0000001 sont réunies. Le détecteur regarde d'abord le pilote (cause confirmée par Microsoft), puis `SrtTrail.txt`. Deux scripts de secours WinRE restent proposés.
+- **Huit fiches issues des pages Microsoft « release health »** (consultées le 5 décembre 2026) : erreur 0x800f0922 de mai 2026 (partition EFI), écran noir après connexion, fond d'écran et souris réinitialisés, audio USB en Code 10, Bureau à distance 0xC000000D, connexion au compte Microsoft sans Internet, applications bloquées sur stockage cloud (.pst dans OneDrive), relation d'approbation de domaine rompue. Chaque fiche porte son statut, la KB d'origine, la KB de correction et ses sources.
+- **Détecteur par KB** : compare les mises à jour installées à la KB d'origine et à la KB de correction de la fiche (à risque, corrigé, non concerné). Détecteurs dédiés : périphériques en Code 10, canal sécurisé du domaine, échecs 0x800f0922 dans le journal Windows Update.
+- Nouvelles actions de correction : relancer l'explorateur, lister les périphériques en erreur, contournement EFI (`EspPaddingPercent`) et son retour arrière, tester le canal sécurisé, lire la stratégie de protection de l'administrateur, chercher les .pst dans OneDrive.
+
+### Ligne de commande
+- `--param=nom=valeur` : paramètres des actions (DNS, carte réseau, applications...). Jusque-là, les actions à paramètres étaient inutilisables en ligne de commande.
+- `--lister` (catalogue des actions) et `--problemes` (analyse des problèmes connus, lecture seule).
+- Le message de refus n'est plus affiché deux fois.
+
+### Corrigé
+- Sortie de `chkdsk` illisible (accents) : détection de la page ANSI cp1252 en plus d'UTF-8 et cp850.
+- « Réparer Windows Update » ne renommait pas `catroot2` (le service de chiffrement redémarrait aussitôt) : arrêt des services, nouvelles tentatives, et message d'avertissement si le dossier reste verrouillé.
+- « Resynchroniser l'heure » annonçait « Terminé » malgré un échec de `w32tm`.
+- Dates du diagnostic au format américain : format français.
+- « Lister les réseaux Wi-Fi » ne remonte plus d'échec sur un poste sans carte Wi-Fi.
+
 ## [2.0.0] - 2026-12-04
 
 Fixit devient une **application Windows en français** (Rust, Tauri 2, React), livrée en un seul fichier `Fixit.exe`. Elle remplace les scripts Batch, conservés dans `legacy/` jusqu'à validation de la parité.

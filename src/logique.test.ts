@@ -41,8 +41,8 @@ describe("catalogue (données du cœur Rust)", () => {
 describe("problèmes connus", () => {
   it("filtre par symptôme et par texte", () => {
     expect(filtrerFiches(fiches, [], "")).toHaveLength(fiches.length);
-    expect(filtrerFiches(fiches, ["ne_demarre_plus", "boucle_redemarrage"], "").map((f) => f.id)).toEqual(["pxhlpa64-vbs"]);
-    expect(filtrerFiches(fiches, [], "0xc0000001").map((f) => f.id)).toEqual(["demarrage-0xc0000001"]);
+    expect(filtrerFiches(fiches, ["ne_demarre_plus", "boucle_redemarrage"], "").map((f) => f.id)).toEqual(["windows-ne-demarre-plus"]);
+    expect(filtrerFiches(fiches, [], "0xc0000001").map((f) => f.id)).toContain("windows-ne-demarre-plus");
     expect(filtrerFiches(fiches, [], "introuvable")).toHaveLength(0);
   });
   it("liste les symptômes avec un libellé lisible", () => {

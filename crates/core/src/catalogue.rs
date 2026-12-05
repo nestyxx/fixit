@@ -126,7 +126,7 @@ fn reinitialiser_windows_update() -> Vec<Commande> {
     c.push(
         Commande::ps(
             "Mise de côté des dossiers SoftwareDistribution et catroot2",
-            r#"foreach ($p in @("$env:SystemRoot\SoftwareDistribution", "$env:SystemRoot\System32\catroot2")) { $old = "$p.old"; if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue }; if (Test-Path -LiteralPath $p) { Rename-Item -LiteralPath $p -NewName ((Split-Path $p -Leaf) + '.old') -ErrorAction Continue } }"#,
+            r#"foreach ($p in @("$env:SystemRoot\SoftwareDistribution", "$env:SystemRoot\System32\catroot2")) { $old = "$p.old"; $nom = Split-Path $p -Leaf; if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue }; if (-not (Test-Path -LiteralPath $p)) { continue }; $ok = $false; for ($i = 0; $i -lt 5 -and -not $ok; $i++) { Stop-Service cryptsvc, wuauserv, bits -Force -ErrorAction SilentlyContinue; try { Rename-Item -LiteralPath $p -NewName ($nom + '.old') -ErrorAction Stop; $ok = $true } catch { Start-Sleep -Seconds 2 } }; if ($ok) { Write-Output ($nom + ' mis de côté (' + $nom + '.old)') } else { Write-Output ('ATTENTION : ' + $nom + ' n’a pas pu être renommé (dossier verrouillé). Relancez après un redémarrage.') } }"#,
         )
         .tolere(),
     );
@@ -431,7 +431,7 @@ pub fn toutes_les_actions() -> Vec<Action> {
     ]));
     a.push(Action::nouvelle("rapide.heure", Rapides, "Système", "Resynchroniser l'heure", "Démarre w32time et force la synchronisation.", Faible, vec![
         Commande::exe("Démarrage du service de temps", "net", &["start", "w32time"]).tolere(),
-        Commande::exe("Synchronisation forcée", "w32tm", &["/resync", "/force"]),
+        Commande::ps("Synchronisation forcée", r#"$o = (w32tm /resync /force 2>&1 | Out-String); Write-Output $o; if ($LASTEXITCODE -ne 0 -or $o -match "rreur|error|n.a pas") { exit 1 }"#),
     ]));
     a.push(Action::nouvelle("rapide.wmi", Rapides, "Système", "Vérifier la base WMI", "winmgmt /verifyrepository.", Faible, vec![Commande::exe("Vérification de la base WMI", "winmgmt", &["/verifyrepository"]), Commande::info("En cas de problème : winmgmt /salvagerepository (à lancer à la main).")]));
     a.push(Action::nouvelle("rapide.disque-scan", Rapides, "Disque", "Analyser le disque sans redémarrage", "chkdsk /scan sur le lecteur système.", Faible, vec![Commande::exe("Analyse en ligne du disque", "chkdsk", &["{systemdrive}", "/scan"])]));
@@ -463,7 +463,7 @@ pub fn toutes_les_actions() -> Vec<Action> {
             .avec_parametre("interface", "Carte réseau", "Nom tel qu'affiché par « netsh interface show interface »", GenreParametre::Interface, true, "Ethernet"),
     );
     a.push(Action::nouvelle("outils.reseau-cartes", Outils, "Réseau", "Lister les cartes réseau et la configuration IP", "netsh interface show interface et ipconfig /all.", Lecture, vec![Commande::exe("Cartes réseau", "netsh", &["interface", "show", "interface"]), Commande::exe("Configuration IP", "ipconfig", &["/all"])]));
-    a.push(Action::nouvelle("outils.wifi-lister", Outils, "Réseau", "Lister les réseaux Wi-Fi enregistrés", "netsh wlan show profiles.", Lecture, vec![Commande::exe("Profils Wi-Fi", "netsh", &["wlan", "show", "profiles"])]));
+    a.push(Action::nouvelle("outils.wifi-lister", Outils, "Réseau", "Lister les réseaux Wi-Fi enregistrés", "netsh wlan show profiles.", Lecture, vec![Commande::exe("Profils Wi-Fi", "netsh", &["wlan", "show", "profiles"]).tolere()]));
     a.push(
         Action::nouvelle("outils.wifi-cle", Outils, "Réseau", "Afficher la clé d'un réseau Wi-Fi", "Affiche la clé enregistrée d'un réseau Wi-Fi. La sortie n'est jamais journalisée.", Moyen, vec![Commande::exe("Détail du profil Wi-Fi", "netsh", &["wlan", "show", "profile", "name={ssid}", "key=clear"])])
             .avertit("La clé Wi-Fi s'affichera à l'écran. Elle n'est écrite ni dans le journal ni dans l'historique.")

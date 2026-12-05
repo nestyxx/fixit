@@ -37,6 +37,14 @@ const SYMPTOMES: Record<string, string> = {
   reseau: "Réseau",
   impression: "Impression",
   lenteur: "Lenteur",
+  ecran_noir: "Écran noir",
+  affichage: "Affichage",
+  audio: "Audio",
+  bureau_a_distance: "Bureau à distance",
+  compte_microsoft: "Compte Microsoft",
+  messagerie: "Messagerie",
+  domaine: "Domaine",
+  connexion: "Connexion",
 };
 
 /** Libellé lisible d'une étiquette de symptôme (à défaut, l'étiquette mise en forme). */

@@ -25,7 +25,23 @@ pub fn decoder_ligne(octets: &[u8]) -> String {
     let propres: Vec<u8> = octets.iter().copied().filter(|b| *b != 0).collect();
     match std::str::from_utf8(&propres) {
         Ok(s) => s.to_string(),
+        Err(_) if ressemble_a_cp1252(&propres) => propres.iter().map(|&b| cp1252(b)).collect(),
         Err(_) => propres.iter().map(|&b| if b < 0x80 { b as char } else { CP850[(b - 0x80) as usize] }).collect(),
+    }
+}
+
+/// Certains outils (`chkdsk`) écrivent en page ANSI cp1252 et non en cp850. En cp850, les lettres accentuées
+/// courantes du français (é à è ê ç ô û ù...) sont toutes dans 0x80..=0x9F ; en cp1252 cette plage ne sert
+/// presque jamais. Aucun octet 0x80..=0x9F (hors apostrophe 0x92) et au moins un octet >= 0xA0 : cp1252.
+fn ressemble_a_cp1252(octets: &[u8]) -> bool {
+    !octets.iter().any(|&b| (0x80..=0x9F).contains(&b) && b != 0x92) && octets.iter().any(|&b| b >= 0xA0)
+}
+
+fn cp1252(b: u8) -> char {
+    match b {
+        0x92 => '\u{2019}',
+        0x80..=0x9F => '?',
+        _ => b as char,
     }
 }
 
@@ -66,6 +82,13 @@ mod tests {
     fn cp850_est_decode() {
         // 0x82 = é, 0x85 = à en cp850
         assert_eq!(decoder_ligne(&[b'a', 0x82, b' ', 0x85]), "aé à");
+    }
+
+    #[test]
+    fn cp1252_de_chkdsk_est_reconnu() {
+        // « Vérification » en cp1252 : é = 0xE9 (en cp850 ce serait Ù).
+        assert_eq!(decoder_ligne(&[b'V', 0xE9, b'r', b'i', b'f']), "Vérif");
+        assert_eq!(decoder_ligne(&[b'n', 0x92, b'e', b's', b't', b' ', 0xE0]), "n\u{2019}est à");
     }
 
     #[test]

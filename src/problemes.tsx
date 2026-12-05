@@ -130,11 +130,11 @@ export function Problemes({ infos, actions, onInfos }: { infos: Infos | null; ac
                         </button>
                       );
                     })}
-                    {f.script_secours && (
-                      <button type="button" className="btn-secondaire btn-petit" onClick={() => void exporterSecours(f.script_secours!)} title="Fichier .cmd à copier sur une clé USB, pour un poste qui ne démarre plus">
-                        <Icone nom="usb" className="text-[16px]" /> Script de secours (WinRE)
+                    {f.scripts_secours.map((sc) => (
+                      <button key={sc.id} type="button" className="btn-secondaire btn-petit" onClick={() => void exporterSecours(sc.id)} title="Fichier .cmd à copier sur une clé USB, pour un poste qui ne démarre plus">
+                        <Icone nom="usb" className="text-[16px]" /> {sc.libelle}
                       </button>
-                    )}
+                    ))}
                   </div>
                   <ul className="flex flex-col gap-0.5 text-xs">
                     {f.sources.map((s) => (

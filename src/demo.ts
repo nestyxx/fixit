@@ -64,10 +64,11 @@ export async function demoAppel(commande: string, args?: Record<string, unknown>
     case "problemes_analyser":
       return {
         constats: [
-          { id: "pxhlpa64-vbs", etat: "non_concerne", resume: "PxHlpa64.sys est absent de ce poste.", details: ["C:\\Windows\\System32\\drivers\\PxHlpa64.sys : introuvable"] },
-          { id: "demarrage-0xc0000001", etat: "non_verifiable", resume: "Se vérifie après un échec de démarrage (journal de réparation absent).", details: [] },
+          { id: "windows-ne-demarre-plus", etat: "non_concerne", resume: "Aucun signe de ce problème sur ce poste (pilote PxHlpa64.sys et rapport de Réparation automatique).", details: ["PxHlpa64.sys : le pilote n'est pas installé."] },
+          { id: "ecran-noir-apres-connexion", etat: "non_concerne", resume: "La mise à jour à l'origine du problème n'est pas installée : poste probablement non concerné.", details: [] },
+          { id: "audio-usb-code-10", etat: "a_risque", resume: "Un périphérique est en erreur « Code 10 » (ne peut pas démarrer).", details: ["Périphérique : Casque USB | code 10 | MEDIA"] },
         ],
-        rapport: "Problèmes connus : 0 à risque, 1 non concerné, 1 non vérifiable.",
+        rapport: "Problèmes connus : 1 à risque, 2 non concernés.",
       } satisfies Analyse;
     case "diagnostiquer":
       return { rubriques: RUBRIQUES, texte: RUBRIQUES.map((r) => `== ${r.titre} ==\n${r.texte}`).join("\n\n") } satisfies Diagnostic;

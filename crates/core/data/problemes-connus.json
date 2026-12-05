@@ -1,55 +1,252 @@
 [
   {
-    "id": "pxhlpa64-vbs",
-    "titre": "Windows peut ne plus démarrer avec un ancien pilote PxHlpa64.sys",
-    "symptomes": ["ne_demarre_plus", "boucle_redemarrage", "ecran_recuperation"],
-    "resume": "Après les mises à jour d'octobre et novembre 2026, certains PC restent bloqués sur le logo, redémarrent en boucle, passent en Réparation automatique ou affichent l'écran de récupération.",
-    "cause": "Le pilote de gravure PxHlpa64.sys en version 3.1.16 ou antérieure (installé par d'anciens Adobe Photoshop Elements, Roxio, Corel ou Sonic) ne peut pas être chargé quand la sécurité basée sur la virtualisation (VBS) est active. Les versions 3.1.17 et suivantes ne sont pas concernées. La page Microsoft ne cite que la VBS ; l'Intégrité de la mémoire (HVCI) repose sur la VBS et fait donc partie des cas à surveiller.",
+    "id": "windows-ne-demarre-plus",
+    "titre": "Windows 11 ne démarre plus (pilote PxHlpa64.sys, binaire de démarrage corrompu, code 0xc0000001)",
+    "symptomes": ["ne_demarre_plus", "boucle_redemarrage", "ecran_recuperation", "mise_a_jour_echouee"],
+    "resume": "Le PC reste bloqué sur le logo, redémarre en boucle, passe en Réparation automatique ou affiche l'écran de récupération (code 0xc0000001 possible). Deux causes sont traitées : l'ancien pilote PxHlpa64.sys avec la VBS (confirmé par Microsoft) et un binaire de démarrage corrompu par une mise à jour interrompue (piste d'atelier).",
+    "cause": "Cause confirmée par Microsoft : le pilote de gravure PxHlpa64.sys en version 3.1.16 ou antérieure (installé par d'anciens Adobe Photoshop Elements, Roxio, Corel ou Sonic) ne peut pas être chargé quand la sécurité basée sur la virtualisation (VBS) est active, après les mises à jour d'octobre et novembre 2026. Les versions 3.1.17 et suivantes ne sont pas concernées. La page Microsoft ne cite que la VBS ; l'Intégrité de la mémoire (HVCI) repose sur la VBS et fait partie des cas à surveiller. Seconde piste, non annoncée par Microsoft : SrtTrail.txt indique « un binaire de démarrage récemment mis à jour est corrompu » après une mise à jour interrompue ; c'est le tableau classique du code 0xc0000001.",
     "versions_windows": ["24H2", "25H2", "26H1", "26H2"],
     "kb_declencheur": ["KB5127936", "KB5132061", "KB5127653"],
-    "detecteur": "pxhlpa64",
+    "kb_correctif": [],
+    "detecteur": "demarrage",
     "corrections": [
       { "action_id": "pxhlpa64.identifier-logiciel", "libelle": "Identifier le logiciel qui a installé le pilote" },
-      { "action_id": "pxhlpa64.neutraliser", "libelle": "Renommer le pilote en PxHlpa64.sys.old (si nécessaire)" }
-    ],
-    "retour_arriere": "« Remettre le pilote PxHlpa64.sys en place » renomme PxHlpa64.sys.old en PxHlpa64.sys. À éviter tant que le logiciel concerné n'est pas mis à jour ou désinstallé.",
-    "script_secours": "pxhlpa64",
-    "statut": "confirme",
-    "resolu_par": null,
-    "statut_detail": "Confirmé par Microsoft le 2 décembre 2026 (Windows release health, 25H2, 26H1, 26H2 et 24H2 client). Page mise à jour le 2 décembre 2026 : Microsoft prépare une résolution « dans les prochains jours », sans numéro de KB annoncé à la date de consultation. KB5127936 est citée par Microsoft ; KB5132061 (10 novembre) et KB5127653 (26H1) proviennent de la presse et du terrain, pas de la page Microsoft.",
-    "date_statut": "2026-12-02",
-    "sources": [
-      { "titre": "Microsoft Learn : problèmes connus de Windows 11 25H2", "url": "https://learn.microsoft.com/fr-fr/windows/release-health/status-windows-11-25h2", "consulte_le": "2026-12-04" },
-      { "titre": "Clubic : Windows 11, votre PC ne démarre plus depuis la mise à jour de novembre", "url": "https://www.clubic.com/actualite-642559-windows-11-votre-pc-ne-demarre-plus-depuis-la-mise-a-jour-de-novembre-microsoft-a-identifie-le-coupable.html", "consulte_le": "2026-12-04" }
-    ],
-    "ajoute_le": "2026-12-04",
-    "version_fixit": "2.0.0"
-  },
-  {
-    "id": "demarrage-0xc0000001",
-    "titre": "Windows 11 ne démarre plus : code 0xc0000001, Réparation automatique en échec",
-    "symptomes": ["ne_demarre_plus", "ecran_recuperation", "mise_a_jour_echouee"],
-    "resume": "Après une mise à jour appliquée à moitié, le poste affiche le code 0xc0000001 et la Réparation automatique échoue.",
-    "cause": "Cause fréquente lue dans SrtTrail.txt : « un binaire de démarrage récemment mis à jour est corrompu » (mise à jour interrompue). Cette cause vient de l'expérience d'atelier et du fichier SrtTrail.txt du poste ; elle n'est pas une annonce Microsoft.",
-    "versions_windows": ["24H2", "25H2", "26H1", "26H2"],
-    "kb_declencheur": [],
-    "detecteur": "srttrail",
-    "corrections": [
+      { "action_id": "pxhlpa64.neutraliser", "libelle": "Renommer le pilote en PxHlpa64.sys.old (si nécessaire)" },
       { "action_id": "demarrage0xc0000001.lire-srttrail", "libelle": "Lire le dernier rapport de Réparation automatique (SrtTrail.txt)" },
       { "action_id": "demarrage0xc0000001.mises-a-jour-recentes", "libelle": "Lister les mises à jour installées récemment" }
     ],
-    "retour_arriere": "Le script de secours n'efface rien d'autre que les actions en attente et reconstruit les fichiers de démarrage ; chaque étape demande confirmation et affiche sa commande avant de la lancer.",
-    "script_secours": "demarrage-0xc0000001",
-    "statut": "non_confirme",
+    "retour_arriere": "« Remettre le pilote PxHlpa64.sys en place » renomme PxHlpa64.sys.old en PxHlpa64.sys (à éviter tant que le logiciel concerné n'est pas mis à jour ou désinstallé). Le script de secours générique n'efface rien d'autre que les actions en attente et reconstruit les fichiers de démarrage ; chaque étape demande confirmation et affiche sa commande avant de la lancer.",
+    "scripts_secours": [
+      { "id": "pxhlpa64", "libelle": "Script de secours WinRE : pilote PxHlpa64.sys" },
+      { "id": "demarrage-0xc0000001", "libelle": "Script de secours WinRE : réparation générique (0xc0000001)" }
+    ],
+    "statut": "confirme",
     "resolu_par": null,
-    "statut_detail": "Procédure vécue à l'atelier, non confirmée par une annonce Microsoft. Les étapes (DISM hors ligne, sfc hors ligne, bcdboot) sont des commandes documentées ; l'enchaînement exact reste à valider sur des cas réels. DISM /RevertPendingActions : source Microsoft Learn non retrouvée à la date de consultation.",
-    "date_statut": "2026-12-04",
+    "statut_detail": "PxHlpa64.sys : confirmé par Microsoft le 2 décembre 2026 (Windows release health, 24H2, 25H2, 26H1 et 26H2). Microsoft prépare une résolution « dans les prochains jours », sans KB annoncée à la date de consultation (5 décembre 2026). KB5127936 et KB5132061 (builds d'origine selon la version) et KB5127653 (26H1) sont citées par Microsoft. Procédure générique 0xc0000001 : vécue à l'atelier, non confirmée par une annonce Microsoft ; les étapes (DISM hors ligne, sfc hors ligne, bcdboot) sont des commandes documentées, l'enchaînement exact reste à valider sur des cas réels.",
+    "date_statut": "2026-12-05",
     "sources": [
+      { "titre": "Microsoft Learn : problèmes connus de Windows 11 25H2 (PxHlpa64.sys)", "url": "https://learn.microsoft.com/fr-fr/windows/release-health/status-windows-11-25h2", "consulte_le": "2026-12-05" },
+      { "titre": "Microsoft Learn : problèmes connus de Windows 11 24H2 (PxHlpa64.sys)", "url": "https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-24h2", "consulte_le": "2026-12-05" },
+      { "titre": "Clubic : Windows 11, votre PC ne démarre plus depuis la mise à jour de novembre", "url": "https://www.clubic.com/actualite-642559-windows-11-votre-pc-ne-demarre-plus-depuis-la-mise-a-jour-de-novembre-microsoft-a-identifie-le-coupable.html", "consulte_le": "2026-12-04" },
       { "titre": "Microsoft Learn : dépannage des problèmes de démarrage de Windows (SrtTrail.txt)", "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/windows-boot-issues-troubleshooting", "consulte_le": "2026-12-04" },
       { "titre": "Microsoft Learn : bcdboot", "url": "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/bcdboot-command-line-options-techref-di", "consulte_le": "2026-12-04" },
       { "titre": "Microsoft Learn : réparer une image Windows (DISM /RestoreHealth /Source)", "url": "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image", "consulte_le": "2026-12-04" }
     ],
     "ajoute_le": "2026-12-04",
     "version_fixit": "2.0.0"
+  },
+  {
+    "id": "maj-0x800f0922-partition-efi",
+    "titre": "Mise de mai 2026 : échec d'installation avec l'erreur 0x800f0922",
+    "symptomes": ["mise_a_jour_echouee", "windows_update"],
+    "resume": "La mise à jour de sécurité de mai 2026 échoue vers 35-36 % puis est annulée, avec l'erreur 0x800f0922.",
+    "cause": "Selon Microsoft, la partition système EFI a 10 Mo ou moins d'espace libre ; le journal de servicing contient « ServicingBootFiles failed. Error = 0x70 ».",
+    "versions_windows": ["24H2", "25H2"],
+    "kb_declencheur": ["KB5089549"],
+    "kb_correctif": ["KB5089573"],
+    "detecteur": "wu-0x800f0922",
+    "corrections": [
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour (dont le correctif)" },
+      { "action_id": "connus.esp-reserve-desactiver", "libelle": "Contournement Microsoft : EspPaddingPercent = 0" },
+      { "action_id": "connus.esp-reserve-retablir", "libelle": "Retour arrière : rétablir la réserve de la partition EFI" }
+    ],
+    "retour_arriere": "« Rétablir la réserve de la partition EFI » supprime la valeur EspPaddingPercent ajoutée.",
+    "scripts_secours": [],
+    "statut": "resolu",
+    "resolu_par": "KB5089573 (26 mai 2026)",
+    "statut_detail": "Résolu par Microsoft le 26 mai 2026 (KB5089573). Contournement publié avant la résolution : valeur EspPaddingPercent = 0 sous HKLM\\SYSTEM\\CurrentControlSet\\Control\\Bfsvc, redémarrage, nouvelle tentative. Le détecteur cherche l'erreur dans le journal Windows Update (événement 20) ; il ne mesure pas l'espace libre de la partition EFI. Les détails du contournement viennent d'un résumé de la page Microsoft et sont à recouper sur la page d'origine.",
+    "date_statut": "2026-05-26",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 24H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "consulte_le": "2026-12-05" },
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 25H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-25h2", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.1.0"
+  },
+  {
+    "id": "ecran-noir-apres-connexion",
+    "titre": "Écran noir ou bureau qui ne se charge pas après la connexion",
+    "symptomes": ["ecran_noir", "lenteur"],
+    "resume": "Après la connexion, l'écran reste noir et le bureau ne se charge pas (surtout sur des hôtes Azure Virtual Desktop avec FSLogix).",
+    "cause": "Problème introduit par la mise à jour du 27 août 2026 (KB5120998), selon la page des problèmes résolus de Microsoft.",
+    "versions_windows": ["24H2", "25H2", "26H2"],
+    "kb_declencheur": ["KB5120998"],
+    "kb_correctif": ["KB5127648"],
+    "detecteur": "kb",
+    "corrections": [
+      { "action_id": "connus.explorateur-relancer", "libelle": "Relancer explorer.exe" },
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour (dont le correctif)" }
+    ],
+    "retour_arriere": "Aucune modification n'est faite : explorer.exe est simplement lancé, comme avec « Exécuter une nouvelle tâche » du Gestionnaire des tâches (Ctrl+Maj+Échap).",
+    "scripts_secours": [],
+    "statut": "resolu",
+    "resolu_par": "KB5127648 (13 octobre 2026)",
+    "statut_detail": "Résolu par Microsoft le 13 octobre 2026 (KB5127648). Contournement indiqué : lancer explorer.exe depuis le Gestionnaire des tâches ; les administrateurs peuvent aussi utiliser la stratégie Known Issue Rollback citée par Microsoft. Symptôme et contournement lus dans un résumé de la page, à recouper.",
+    "date_statut": "2026-10-13",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 24H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.1.0"
+  },
+  {
+    "id": "fond-ecran-souris-reinitialises",
+    "titre": "Fond d'écran noir et réglages de souris réinitialisés",
+    "symptomes": ["affichage"],
+    "resume": "Le fond d'écran devient noir uni sur certains postes ; sur Windows non anglophone, le pointeur et son animation reviennent aux valeurs par défaut.",
+    "cause": "Problèmes introduits par la mise à jour du 27 août 2026 (KB5120998). Microsoft précise que restaurer les réglages à la main ne fonctionne pas tant que le correctif n'est pas installé.",
+    "versions_windows": ["24H2", "25H2", "26H2"],
+    "kb_declencheur": ["KB5120998"],
+    "kb_correctif": ["KB5124008"],
+    "detecteur": "kb",
+    "corrections": [
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour (dont le correctif)" },
+      { "action_id": "demarrage0xc0000001.mises-a-jour-recentes", "libelle": "Lister les mises à jour installées récemment" }
+    ],
+    "retour_arriere": "Aucune modification n'est faite par la fiche : seule la recherche de mises à jour est proposée.",
+    "scripts_secours": [],
+    "statut": "resolu",
+    "resolu_par": "KB5124008 (8 septembre 2026)",
+    "statut_detail": "Résolu par Microsoft le 8 septembre 2026 (KB5124008). Fiche fondée sur un résumé de la page des problèmes résolus ; à recouper.",
+    "date_statut": "2026-09-08",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 24H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.1.0"
+  },
+  {
+    "id": "audio-usb-code-10",
+    "titre": "Périphériques audio USB : « Cet appareil ne peut pas démarrer (Code 10) »",
+    "symptomes": ["audio"],
+    "resume": "Certains périphériques USB Audio Class 1.0 affichent le Code 10 dans le Gestionnaire de périphériques, ne produisent aucun son ou ont un volume qui ne répond plus.",
+    "cause": "Problème introduit par la mise à jour du 8 septembre 2026 (KB5124008 ; KB5124012 sur 26H1). Les modes 8 canaux et 3D avaient été corrigés plus tôt par la mise à jour hors bande du 14 septembre 2026.",
+    "versions_windows": ["24H2", "25H2", "26H1", "26H2"],
+    "kb_declencheur": ["KB5124008", "KB5124012"],
+    "kb_correctif": ["KB5132061", "KB5132059"],
+    "detecteur": "usb-code10",
+    "corrections": [
+      { "action_id": "connus.peripheriques-en-erreur", "libelle": "Lister les périphériques en erreur" },
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour (dont le correctif)" }
+    ],
+    "retour_arriere": "Aucune modification n'est faite par la fiche (liste en lecture seule et recherche de mises à jour).",
+    "scripts_secours": [],
+    "statut": "resolu",
+    "resolu_par": "KB5132061 (10 novembre 2026 ; KB5132059 sur 26H1)",
+    "statut_detail": "Résolu par Microsoft le 10 novembre 2026. Microsoft indique qu'aucun Known Issue Rollback ni stratégie particulière n'est nécessaire : il suffit d'installer la mise à jour du 10 novembre 2026 ou une plus récente. Le détecteur signale tout périphérique en Code 10, même sans rapport avec cette mise à jour.",
+    "date_statut": "2026-11-10",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes connus de Windows 11 25H2 (audio USB)", "url": "https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-25h2", "consulte_le": "2026-12-05" },
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 24H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.1.0"
+  },
+  {
+    "id": "bureau-a-distance-0xc000000d",
+    "titre": "Bureau à distance : échec avec l'erreur 0xC000000D pour les utilisateurs non administrateurs",
+    "symptomes": ["reseau", "bureau_a_distance"],
+    "resume": "Les utilisateurs non administrateurs ne peuvent plus ouvrir de connexion Bureau à distance quand la protection de l'administrateur est activée : « Le jeton passé à la fonction n'est pas valide » (0xC000000D).",
+    "cause": "Problème introduit par la mise à jour préliminaire du 22 septembre 2026 (KB5124010).",
+    "versions_windows": ["24H2", "25H2", "26H2"],
+    "kb_declencheur": ["KB5124010"],
+    "kb_correctif": ["KB5132061", "KB5127936"],
+    "detecteur": "kb",
+    "corrections": [
+      { "action_id": "connus.rdp-protection-admin-lire", "libelle": "Lire la stratégie de protection de l'administrateur" },
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour (dont le correctif)" }
+    ],
+    "retour_arriere": "Aucune modification n'est faite par la fiche. Désactiver la protection de l'administrateur se fait par Intune ou stratégie de groupe, hors de Fixit.",
+    "scripts_secours": [],
+    "statut": "resolu",
+    "resolu_par": "KB5132061 (10 novembre 2026) ; la page 25H2 cite KB5127936 (28 octobre 2026)",
+    "statut_detail": "Résolu : la page 24H2 cite KB5132061 (10 novembre 2026) et la page 25H2 cite KB5127936 (28 octobre 2026). Les deux KB sont donc recherchées. Le nom exact de la valeur de registre de la stratégie reste à confirmer sur un poste concerné.",
+    "date_statut": "2026-11-10",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes connus de Windows 11 24H2 (0xC000000D)", "url": "https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-24h2", "consulte_le": "2026-12-05" },
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 25H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-25h2", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.1.0"
+  },
+  {
+    "id": "compte-microsoft-sans-internet",
+    "titre": "Connexion au compte Microsoft impossible alors que le PC est en ligne",
+    "symptomes": ["reseau", "compte_microsoft"],
+    "resume": "La connexion à un compte Microsoft (Teams gratuit et autres applications) annonce l'absence d'Internet alors que le poste est connecté. Les comptes Entra ID ne sont pas touchés.",
+    "cause": "Problème introduit par la mise à jour du 10 mars 2026 (KB5079473).",
+    "versions_windows": ["24H2", "25H2"],
+    "kb_declencheur": ["KB5079473"],
+    "kb_correctif": ["KB5085516"],
+    "detecteur": "kb",
+    "corrections": [
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour (dont le correctif)" },
+      { "action_id": "outils.redemarrer-60s", "libelle": "Redémarrer dans 60 secondes (contournement Microsoft, poste connecté)" },
+      { "action_id": "outils.redemarrer-annuler", "libelle": "Annuler le redémarrage planifié" }
+    ],
+    "retour_arriere": "Le redémarrage peut être annulé dans les 60 secondes avec « Annuler le redémarrage planifié ».",
+    "scripts_secours": [],
+    "statut": "resolu",
+    "resolu_par": "KB5085516 (21 mars 2026)",
+    "statut_detail": "Résolu par Microsoft le 21 mars 2026 (KB5085516). Contournement : redémarrer l'appareil connecté à Internet. Fiche fondée sur un résumé de la page des problèmes résolus ; à recouper.",
+    "date_statut": "2026-03-21",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 24H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.1.0"
+  },
+  {
+    "id": "applications-bloquees-stockage-cloud",
+    "titre": "Applications qui ne répondent plus à l'enregistrement sur un stockage cloud (Outlook, fichiers .pst)",
+    "symptomes": ["lenteur", "messagerie"],
+    "resume": "Des applications, dont Outlook classique avec des fichiers .pst dans OneDrive, se bloquent à l'ouverture ou à l'enregistrement de fichiers.",
+    "cause": "Problème introduit par la mise à jour du 13 janvier 2026 (KB5074109) ; Microsoft recommande de ne pas garder les fichiers .pst dans OneDrive.",
+    "versions_windows": ["24H2", "25H2"],
+    "kb_declencheur": ["KB5074109"],
+    "kb_correctif": ["KB5078127"],
+    "detecteur": "kb",
+    "corrections": [
+      { "action_id": "connus.pst-onedrive-chercher", "libelle": "Chercher les fichiers .pst dans OneDrive" },
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour (dont le correctif)" }
+    ],
+    "retour_arriere": "Aucune modification n'est faite par la fiche : recherche en lecture seule et recherche de mises à jour.",
+    "scripts_secours": [],
+    "statut": "resolu",
+    "resolu_par": "KB5078127 (mise à jour hors bande, 23 janvier 2026)",
+    "statut_detail": "Résolu par la mise à jour hors bande du 23 janvier 2026 (KB5078127). Déplacer les fichiers .pst hors de OneDrive reste le conseil de Microsoft. Fiche fondée sur un résumé de la page des problèmes résolus ; à recouper.",
+    "date_statut": "2026-01-23",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 24H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "consulte_le": "2026-12-05" },
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 25H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-25h2", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.1.0"
+  },
+  {
+    "id": "domaine-relation-approbation-rompue",
+    "titre": "Poste de domaine : relation d'approbation rompue après la mise à jour de septembre 2026",
+    "symptomes": ["domaine", "connexion"],
+    "resume": "Sur des postes joints à un domaine avec Credential Guard, la connexion interactive échoue malgré des identifiants valides : la relation d'approbation avec le domaine est rompue.",
+    "cause": "Problème introduit par la mise à jour du 8 septembre 2026 (KB5124008) et par la mise à jour hors bande KB5129195 : le compte machine perd son canal sécurisé.",
+    "versions_windows": ["24H2", "25H2", "26H2"],
+    "kb_declencheur": ["KB5124008", "KB5129195"],
+    "kb_correctif": ["KB5124010"],
+    "detecteur": "canal-securise",
+    "corrections": [
+      { "action_id": "connus.canal-securise-tester", "libelle": "Tester la relation d'approbation du poste" },
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour (dont le correctif)" }
+    ],
+    "retour_arriere": "Aucune modification n'est faite par la fiche. La réparation du canal sécurisé (Test-ComputerSecureChannel -Repair) et la stratégie Known Issue Rollback relèvent de l'administrateur du domaine.",
+    "scripts_secours": [],
+    "statut": "resolu",
+    "resolu_par": "KB5124010 (22 septembre 2026)",
+    "statut_detail": "Résolu par Microsoft le 22 septembre 2026 (KB5124010). Contournements de Microsoft : stratégie Known Issue Rollback ou valeur MachineIdentityIsolation à 0, puis réparation du canal sécurisé avec un compte du domaine. Ces opérations ne sont pas automatisées par Fixit (poste géré). Fiche fondée sur un résumé de la page des problèmes résolus ; à recouper.",
+    "date_statut": "2026-09-22",
+    "sources": [
+      { "titre": "Microsoft Learn : problèmes résolus de Windows 11 24H2", "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.1.0"
   }
 ]

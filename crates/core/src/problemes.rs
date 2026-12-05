@@ -37,6 +37,12 @@ pub struct Correction {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScriptSecours {
+    pub id: String,
+    pub libelle: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Fiche {
     pub id: String,
     pub titre: String,
@@ -45,13 +51,18 @@ pub struct Fiche {
     pub resume: String,
     pub cause: String,
     pub versions_windows: Vec<String>,
+    /// Mises à jour à l'origine du problème (KB).
     pub kb_declencheur: Vec<String>,
+    /// Mises à jour qui corrigent le problème (KB), quand Microsoft les a publiées.
+    #[serde(default)]
+    pub kb_correctif: Vec<String>,
     /// Identifiant du détecteur (fonction de ce module).
     pub detecteur: String,
     pub corrections: Vec<Correction>,
     pub retour_arriere: String,
-    /// Script de secours pour WinRE (voir `secours`).
-    pub script_secours: Option<String>,
+    /// Scripts de secours pour WinRE (voir `secours`).
+    #[serde(default)]
+    pub scripts_secours: Vec<ScriptSecours>,
     pub statut: StatutFiche,
     pub resolu_par: Option<String>,
     pub statut_detail: String,
@@ -195,6 +206,109 @@ fn detecter_srttrail(id: &str, systeme: &dyn Systeme) -> Constat {
     Constat::nouveau(id, Etat::NonVerifiable, "SrtTrail.txt est présent mais illisible.", vec![format!("Rapport : {chemin}")])
 }
 
+// ------------------------------------------------------------------------------------------ démarrage (fiche unifiée)
+
+/// PxHlpa64.sys d'abord (cause confirmée par Microsoft), puis SrtTrail.txt (procédure générique).
+fn detecter_demarrage(id: &str, systeme: &dyn Systeme) -> Constat {
+    let pilote = detecter_pxhlpa64(id, systeme);
+    if matches!(pilote.etat, Etat::ARisque | Etat::Corrige) {
+        return pilote;
+    }
+    let srt = detecter_srttrail(id, systeme);
+    if srt.etat == Etat::ARisque {
+        return srt;
+    }
+    let mut details = pilote.details.clone();
+    details.push(format!("PxHlpa64.sys : {}", pilote.resume));
+    details.push(format!("SrtTrail.txt : {}", srt.resume));
+    details.extend(srt.details);
+    let etat = if pilote.etat == Etat::NonConcerne { Etat::NonConcerne } else { Etat::NonVerifiable };
+    Constat::nouveau(id, etat, "Aucun signe de ce problème sur ce poste (pilote PxHlpa64.sys et rapport de Réparation automatique).", details)
+}
+
+// ------------------------------------------------------------------------------------------ KB
+
+/// Détecteur générique : compare les mises à jour installées (Get-HotFix) à la KB d'origine et à la KB de correction de la fiche.
+fn detecter_kb(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
+    let id = &fiche.id;
+    let toutes: Vec<&String> = fiche.kb_declencheur.iter().chain(fiche.kb_correctif.iter()).collect();
+    if toutes.is_empty() {
+        return Constat::nouveau(id, Etat::NonVerifiable, "Cette fiche n'a pas de KB à rechercher.", vec![]);
+    }
+    let liste = toutes.iter().map(|k| format!("'{k}'")).collect::<Vec<_>>().join(",");
+    let r = systeme.powershell(&format!("Get-HotFix -ErrorAction SilentlyContinue | Where-Object {{ @({liste}) -contains $_.HotFixID }} | ForEach-Object {{ $_.HotFixID }}"));
+    if r.code != 0 {
+        return Constat::nouveau(id, Etat::NonVerifiable, "La liste des mises à jour installées est illisible.", vec![]);
+    }
+    let installees: Vec<String> = r.texte.split_whitespace().filter(|k| k.starts_with("KB")).map(String::from).collect();
+    let a_l_origine: Vec<&String> = fiche.kb_declencheur.iter().filter(|k| installees.contains(k)).collect();
+    let correctifs: Vec<&String> = fiche.kb_correctif.iter().filter(|k| installees.contains(k)).collect();
+    let mut details = vec![format!("KB recherchées : {}", toutes.iter().map(|k| k.as_str()).collect::<Vec<_>>().join(", "))];
+    details.push(if installees.is_empty() { "Aucune n'est installée.".to_string() } else { format!("Installée(s) : {}", installees.join(", ")) });
+    if !correctifs.is_empty() {
+        return Constat::nouveau(id, Etat::Corrige, "Le correctif de Microsoft est installé.", details);
+    }
+    if !a_l_origine.is_empty() {
+        if fiche.kb_correctif.is_empty() {
+            return Constat::nouveau(id, Etat::ARisque, "La mise à jour à l'origine du problème est installée ; Microsoft n'a pas encore publié de correctif.", details);
+        }
+        details.push("Un cumul plus récent contient aussi le correctif : lancez la recherche de mises à jour.".into());
+        return Constat::nouveau(id, Etat::ARisque, "La mise à jour à l'origine du problème est installée et le correctif ne l'est pas : installez les mises à jour.", details);
+    }
+    Constat::nouveau(id, Etat::NonConcerne, "La mise à jour à l'origine du problème n'est pas installée : poste probablement non concerné.", details)
+}
+
+/// Périphériques en erreur « Code 10 » (USB audio) : constat direct, indépendant des KB.
+fn detecter_usb_code10(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
+    let r = systeme.powershell("Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Error' } | ForEach-Object { $c = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_ProblemCode -ErrorAction SilentlyContinue).Data; \"$($_.FriendlyName) | code $c | $($_.Class)\" }");
+    let base = detecter_kb(fiche, systeme);
+    if r.code != 0 {
+        return base;
+    }
+    let lignes: Vec<String> = r.texte.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+    let code10: Vec<&String> = lignes.iter().filter(|l| l.contains("| code 10 |")).collect();
+    if code10.is_empty() {
+        return base;
+    }
+    let mut details: Vec<String> = code10.iter().map(|l| format!("Périphérique : {l}")).collect();
+    details.extend(base.details);
+    Constat::nouveau(&fiche.id, Etat::ARisque, "Un périphérique est en erreur « Code 10 » (ne peut pas démarrer).", details)
+}
+
+/// Relation d'approbation avec le domaine (Test-ComputerSecureChannel), seulement sur un poste de domaine.
+fn detecter_canal_securise(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
+    let dom = systeme.powershell("(Get-CimInstance Win32_ComputerSystem).PartOfDomain");
+    if dom.code != 0 || !dom.texte.trim().eq_ignore_ascii_case("true") {
+        return Constat::nouveau(&fiche.id, Etat::NonConcerne, "Poste hors domaine : cette fiche ne s'applique pas.", vec![]);
+    }
+    let t = systeme.powershell("Test-ComputerSecureChannel -ErrorAction Stop");
+    let ok = t.texte.trim().eq_ignore_ascii_case("true");
+    if t.code == 0 && ok {
+        return Constat::nouveau(&fiche.id, Etat::NonConcerne, "La relation d'approbation avec le domaine est valide.", vec![]);
+    }
+    let mut c = detecter_kb(fiche, systeme);
+    c.etat = Etat::ARisque;
+    c.resume = "La relation d'approbation avec le domaine est rompue (ou illisible).".into();
+    c
+}
+
+/// Échecs de Windows Update 0x800f0922 dans le journal (lecture seule).
+fn detecter_wu_0x800f0922(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
+    let r = systeme.powershell("Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-WindowsUpdateClient'; Id=20} -MaxEvents 200 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match '0x800f0922' } | Select-Object -First 3 | ForEach-Object { $_.TimeCreated.ToString('dd/MM/yyyy HH:mm') + ' ' + ($_.Message -split \"`n\")[0] }");
+    if r.code != 0 {
+        return Constat::nouveau(&fiche.id, Etat::NonVerifiable, "Le journal Windows Update est illisible.", vec![]);
+    }
+    let lignes: Vec<String> = r.texte.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+    let base = detecter_kb(fiche, systeme);
+    if lignes.is_empty() {
+        return Constat::nouveau(&fiche.id, if base.etat == Etat::Corrige { Etat::Corrige } else { Etat::NonConcerne }, "Aucun échec 0x800f0922 dans le journal Windows Update.", base.details);
+    }
+    if base.etat == Etat::Corrige {
+        return Constat::nouveau(&fiche.id, Etat::Corrige, "Des échecs 0x800f0922 ont eu lieu, mais le correctif est installé.", lignes);
+    }
+    Constat::nouveau(&fiche.id, Etat::ARisque, "Windows Update a échoué avec l'erreur 0x800f0922 (partition EFI saturée ?).", lignes)
+}
+
 // ------------------------------------------------------------------------------------------ API
 
 /// Lance la détection d'une fiche. Un détecteur inconnu donne « non vérifiable », jamais une erreur.
@@ -202,6 +316,11 @@ pub fn detecter(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
     match fiche.detecteur.as_str() {
         "pxhlpa64" => detecter_pxhlpa64(&fiche.id, systeme),
         "srttrail" => detecter_srttrail(&fiche.id, systeme),
+        "demarrage" => detecter_demarrage(&fiche.id, systeme),
+        "kb" => detecter_kb(fiche, systeme),
+        "usb-code10" => detecter_usb_code10(fiche, systeme),
+        "canal-securise" => detecter_canal_securise(fiche, systeme),
+        "wu-0x800f0922" => detecter_wu_0x800f0922(fiche, systeme),
         autre => Constat::nouveau(&fiche.id, Etat::NonVerifiable, &format!("Détecteur « {autre} » inconnu."), vec![]),
     }
 }
@@ -283,6 +402,36 @@ pub fn actions_de_correction() -> Vec<Action> {
             "demarrage0xc0000001.mises-a-jour-recentes", Famille::Outils, "Problèmes connus", "Lister les mises à jour installées récemment", "Les dix dernières mises à jour installées (Get-HotFix).", Risque::Lecture,
             vec![Commande::ps("Dernières mises à jour", "Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID, Description, InstalledOn | Format-Table -AutoSize | Out-String -Width 200 | Write-Host")],
         ),
+        Action::nouvelle(
+            "connus.explorateur-relancer", Famille::Outils, "Problèmes connus", "Relancer l'explorateur (écran noir après connexion)", "Lance explorer.exe, comme « Exécuter une nouvelle tâche » du Gestionnaire des tâches.", Risque::Faible,
+            vec![Commande::lancer("Lancement de explorer.exe", "explorer.exe", &[])],
+        ),
+        Action::nouvelle(
+            "connus.peripheriques-en-erreur", Famille::Outils, "Problèmes connus", "Lister les périphériques en erreur (Code 10…)", "Périphériques présents dont l'état est « Erreur », avec leur code de problème.", Risque::Lecture,
+            vec![Commande::ps("Périphériques en erreur", "$l = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Error' }; if (-not $l) { Write-Host 'Aucun périphérique en erreur.' } else { $l | ForEach-Object { $c = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_ProblemCode -ErrorAction SilentlyContinue).Data; Write-Host ($_.FriendlyName + ' | code ' + $c + ' | ' + $_.Class + ' | ' + $_.InstanceId) } }")],
+        ),
+        Action::nouvelle(
+            "connus.esp-reserve-desactiver", Famille::Outils, "Problèmes connus", "Erreur 0x800f0922 : désactiver la réserve de la partition EFI", "Contournement publié par Microsoft : EspPaddingPercent = 0 dans HKLM\\SYSTEM\\CurrentControlSet\\Control\\Bfsvc, puis redémarrage et nouvelle tentative.", Risque::Moyen,
+            vec![Commande::exe("EspPaddingPercent = 0", "reg", &["add", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Bfsvc", "/v", "EspPaddingPercent", "/t", "REG_DWORD", "/d", "0", "/f"])],
+        )
+        .avertit("Modifie le registre (contournement indiqué par Microsoft pour une partition EFI presque pleine). Redémarrez ensuite et relancez la mise à jour. Retour arrière : « Rétablir la réserve de la partition EFI ».")
+        .avec_point_restauration(),
+        Action::nouvelle(
+            "connus.esp-reserve-retablir", Famille::Outils, "Problèmes connus", "Rétablir la réserve de la partition EFI (retour arrière)", "Supprime la valeur EspPaddingPercent ajoutée par le contournement.", Risque::Faible,
+            vec![Commande::exe("Suppression de EspPaddingPercent", "reg", &["delete", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Bfsvc", "/v", "EspPaddingPercent", "/f"]).tolere()],
+        ),
+        Action::nouvelle(
+            "connus.canal-securise-tester", Famille::Outils, "Problèmes connus", "Domaine : tester la relation d'approbation du poste", "Test-ComputerSecureChannel (lecture seule, poste de domaine).", Risque::Lecture,
+            vec![Commande::ps("Test du canal sécurisé", "if (-not (Get-CimInstance Win32_ComputerSystem).PartOfDomain) { Write-Host 'Poste hors domaine : sans objet.' } else { $r = Test-ComputerSecureChannel -ErrorAction SilentlyContinue; Write-Host ('Canal sécurisé valide : ' + $r); if (-not $r) { Write-Host 'Réparation (à lancer à la main avec un compte du domaine) : Test-ComputerSecureChannel -Repair -Credential (Get-Credential)' } }")],
+        ),
+        Action::nouvelle(
+            "connus.rdp-protection-admin-lire", Famille::Outils, "Problèmes connus", "Bureau à distance : lire la stratégie de protection de l'administrateur", "Affiche la valeur TypeOfAdminApprovalMode de la stratégie UAC (lecture seule).", Risque::Lecture,
+            vec![Commande::exe("Lecture de la stratégie", "reg", &["query", "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "/v", "TypeOfAdminApprovalMode"]).tolere(), Commande::info("Si la valeur est absente, aucune stratégie n'est posée sur ce poste. Désactiver la protection de l'administrateur se fait par Intune ou stratégie de groupe, pas depuis Fixit.")],
+        ),
+        Action::nouvelle(
+            "connus.pst-onedrive-chercher", Famille::Outils, "Problèmes connus", "Outlook : chercher des fichiers .pst dans OneDrive", "Liste les fichiers .pst situés dans le dossier OneDrive (cause de blocages d'Outlook signalée par Microsoft).", Risque::Lecture,
+            vec![Commande::ps("Recherche des .pst", "$d = $env:OneDrive; if (-not $d -or -not (Test-Path -LiteralPath $d)) { Write-Host 'Aucun dossier OneDrive sur ce poste.' } else { $l = Get-ChildItem -LiteralPath $d -Filter *.pst -Recurse -Force -ErrorAction SilentlyContinue; if ($l) { $l | ForEach-Object { Write-Host ($_.FullName + ' (' + [math]::Round($_.Length/1MB) + ' Mo)') } } else { Write-Host 'Aucun fichier .pst dans OneDrive.' } }")],
+        ),
     ]
 }
 
@@ -321,8 +470,11 @@ mod tests {
             if x.statut == StatutFiche::Resolu {
                 assert!(x.resolu_par.is_some(), "{} résolue sans KB", x.id);
             }
-            if let Some(sc) = &x.script_secours {
-                assert!(crate::secours::generer(sc).is_some(), "{} : script de secours {sc} inconnu", x.id);
+            for sc in &x.scripts_secours {
+                assert!(crate::secours::generer(&sc.id).is_some(), "{} : script de secours {} inconnu", x.id, sc.id);
+            }
+            for k in x.kb_declencheur.iter().chain(x.kb_correctif.iter()) {
+                assert!(k.starts_with("KB") && k[2..].chars().all(|c| c.is_ascii_digit()), "{} : KB invalide {k}", x.id);
             }
             assert_ne!(detecter(x, &SystemeSimule::new()).resume, format!("Détecteur « {} » inconnu.", x.detecteur), "{}", x.id);
         }
@@ -330,8 +482,8 @@ mod tests {
 
     #[test]
     fn premiere_fiche_confirmee_et_seconde_non_confirmee() {
-        assert_eq!(fiche("pxhlpa64-vbs").statut, StatutFiche::Confirme);
-        assert_eq!(fiche("demarrage-0xc0000001").statut, StatutFiche::NonConfirme);
+        assert_eq!(fiche("windows-ne-demarre-plus").statut, StatutFiche::Confirme);
+        assert_eq!(fiche("bureau-a-distance-0xc000000d").statut, StatutFiche::Resolu);
     }
 
     #[test]
@@ -355,20 +507,20 @@ mod tests {
 
     #[test]
     fn pilote_absent_non_concerne() {
-        let c = detecter(&fiche("pxhlpa64-vbs"), &base());
+        let c = detecter(&fiche("windows-ne-demarre-plus"), &base());
         assert_eq!(c.etat, Etat::NonConcerne);
     }
 
     #[test]
     fn pilote_neutralise_corrige() {
         let s = base().avec_fichier(&format!("{PILOTE}.old"));
-        assert_eq!(detecter(&fiche("pxhlpa64-vbs"), &s).etat, Etat::Corrige);
+        assert_eq!(detecter(&fiche("windows-ne-demarre-plus"), &s).etat, Etat::Corrige);
     }
 
     #[test]
     fn pilote_recent_non_concerne() {
         let s = base().avec_fichier(PILOTE).repond("FileVersion", Sortie::ok("3.1.17.0"));
-        assert_eq!(detecter(&fiche("pxhlpa64-vbs"), &s).etat, Etat::NonConcerne);
+        assert_eq!(detecter(&fiche("windows-ne-demarre-plus"), &s).etat, Etat::NonConcerne);
     }
 
     #[test]
@@ -378,7 +530,7 @@ mod tests {
             .repond("FileVersion", Sortie::ok("3.1.16.0"))
             .repond("Get-HotFix", Sortie::ok("KB5132061\n"))
             .repond("Win32_DeviceGuard", Sortie::ok("vbs=2 services=1,2"));
-        let c = detecter(&fiche("pxhlpa64-vbs"), &s);
+        let c = detecter(&fiche("windows-ne-demarre-plus"), &s);
         assert_eq!(c.etat, Etat::ARisque);
         let t = c.details.join("\n");
         assert!(t.contains("3.1.16") && t.contains("KB5132061") && t.contains("Intégrité de la mémoire"), "{t}");
@@ -391,7 +543,7 @@ mod tests {
             .repond("FileVersion", Sortie::ok("3.1.16.0"))
             .repond("Get-HotFix", Sortie::ok(""))
             .repond("Win32_DeviceGuard", Sortie::ok("vbs=0 services="));
-        let c = detecter(&fiche("pxhlpa64-vbs"), &s);
+        let c = detecter(&fiche("windows-ne-demarre-plus"), &s);
         assert_eq!(c.etat, Etat::NonConcerne);
         assert!(c.details.iter().any(|d| d.contains("VBS désactivée")));
     }
@@ -399,18 +551,19 @@ mod tests {
     #[test]
     fn pilote_ancien_vbs_illisible_non_verifiable() {
         let s = base().avec_fichier(PILOTE).repond("FileVersion", Sortie::ok("3.1.16.0")).repond("Get-HotFix", Sortie::ok("")).repond("Win32_DeviceGuard", Sortie::echec(1, "erreur"));
-        assert_eq!(detecter(&fiche("pxhlpa64-vbs"), &s).etat, Etat::NonVerifiable);
+        assert_eq!(detecter(&fiche("windows-ne-demarre-plus"), &s).etat, Etat::NonVerifiable);
     }
 
     #[test]
     fn pilote_present_version_illisible_non_verifiable() {
         let s = base().avec_fichier(PILOTE).repond("FileVersion", Sortie::echec(1, "accès refusé"));
-        assert_eq!(detecter(&fiche("pxhlpa64-vbs"), &s).etat, Etat::NonVerifiable);
+        assert_eq!(detecter(&fiche("windows-ne-demarre-plus"), &s).etat, Etat::NonVerifiable);
     }
 
     #[test]
     fn srttrail() {
-        let f = fiche("demarrage-0xc0000001");
+        let mut f = fiche("windows-ne-demarre-plus");
+        f.detecteur = "srttrail".into();
         assert_eq!(detecter(&f, &base()).etat, Etat::NonVerifiable, "poste qui démarre");
         let chemin = "C:\\Windows\\System32\\Logfiles\\Srt\\SrtTrail.txt";
         let s = base().avec_fichier(chemin).repond("SrtTrail", Sortie::ok("Root cause found:\nA recently serviced boot binary is corrupt.\nRepair action: System files integrity check and repair"));
@@ -420,12 +573,64 @@ mod tests {
     }
 
     #[test]
+    fn fiche_demarrage_unifiee() {
+        let f = fiche("windows-ne-demarre-plus");
+        assert_eq!(f.detecteur, "demarrage");
+        assert_eq!(f.scripts_secours.len(), 2);
+        // Poste qui démarre, sans pilote : non concerné.
+        assert_eq!(detecter(&f, &base()).etat, Etat::NonConcerne);
+        // Pas de pilote mais SrtTrail signale un binaire corrompu : à risque.
+        let chemin = r"C:\Windows\System32\Logfiles\Srt\SrtTrail.txt";
+        let s = base().avec_fichier(chemin).repond("SrtTrail", Sortie::ok("A recently serviced boot binary is corrupt."));
+        assert_eq!(detecter(&f, &s).etat, Etat::ARisque);
+    }
+
+    #[test]
+    fn detecteur_kb() {
+        let f = fiche("ecran-noir-apres-connexion");
+        let s = base().repond("Get-HotFix", Sortie::ok("KB5120998 "));
+        assert_eq!(detecter(&f, &s).etat, Etat::ARisque);
+        let s = base().repond("Get-HotFix", Sortie::ok("KB5120998 KB5127648"));
+        assert_eq!(detecter(&f, &s).etat, Etat::Corrige);
+        assert_eq!(detecter(&f, &base().repond("Get-HotFix", Sortie::ok(""))).etat, Etat::NonConcerne);
+        // Fiche sans correctif publié : à risque tant que la KB d'origine est installée.
+        let mut g = f.clone();
+        g.kb_correctif.clear();
+        let s = base().repond("Get-HotFix", Sortie::ok("KB5120998"));
+        assert!(detecter(&g, &s).resume.contains("pas encore publié"));
+    }
+
+    #[test]
+    fn detecteur_usb_code10() {
+        let f = fiche("audio-usb-code-10");
+        let s = base().repond("Get-PnpDevice", Sortie::ok("Casque USB | code 10 | MEDIA")).repond("Get-HotFix", Sortie::ok(""));
+        let c = detecter(&f, &s);
+        assert_eq!(c.etat, Etat::ARisque);
+        assert!(c.details[0].contains("Casque USB"));
+        let s2 = base().repond("Get-PnpDevice", Sortie::ok("")).repond("Get-HotFix", Sortie::ok(""));
+        assert_eq!(detecter(&f, &s2).etat, Etat::NonConcerne);
+    }
+
+    #[test]
+    fn detecteur_canal_securise_et_wu() {
+        let f = fiche("domaine-relation-approbation-rompue");
+        assert_eq!(detecter(&f, &base().repond("PartOfDomain", Sortie::ok("False"))).etat, Etat::NonConcerne);
+        let s = base().repond("PartOfDomain", Sortie::ok("True")).repond("Test-ComputerSecureChannel", Sortie::ok("False")).repond("Get-HotFix", Sortie::ok(""));
+        assert_eq!(detecter(&f, &s).etat, Etat::ARisque);
+        let w = fiche("maj-0x800f0922-partition-efi");
+        let s = base().repond("Get-WinEvent", Sortie::ok("01/05/2026 10:00 Échec 0x800f0922")).repond("Get-HotFix", Sortie::ok(""));
+        assert_eq!(detecter(&w, &s).etat, Etat::ARisque);
+        let s = base().repond("Get-WinEvent", Sortie::ok("")).repond("Get-HotFix", Sortie::ok(""));
+        assert_eq!(detecter(&w, &s).etat, Etat::NonConcerne);
+    }
+
+    #[test]
     fn detection_de_tout_et_rapport() {
         let s = base();
         let c = detecter_tout(&s);
         assert_eq!(c.len(), charger().len());
         let r = formater_rapport(&charger(), &c);
-        assert!(r.contains("PxHlpa64") && r.contains("confirmé par Microsoft") && r.contains("non confirmé"));
+        assert!(r.contains("PxHlpa64") && r.contains("confirmé par Microsoft") && r.contains("résolu par"));
     }
 
     #[test]
