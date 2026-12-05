@@ -2,6 +2,21 @@
 
 Fixit est une application Windows 11 en **français** (Tauri 2, Rust édition 2024, React 19, TypeScript, Tailwind 4) qui répare, nettoie et optimise un poste. Elle est livrée en un seul `Fixit.exe`, qui demande les droits administrateur par son manifeste. Lire aussi `README.md`, `CONTRIBUTING.md` et `docs/releasing.md`.
 
+## Mode de travail : la personne décrit, Claude Code fait tout
+
+Les personnes qui travaillent sur Fixit (trois, au total) **ne tapent aucune commande**. Elles décrivent en français ce qu'elles veulent (une correction, une option, une nouvelle fiche, une version) et **Claude Code fait tout le reste** :
+
+1. **Préparer le poste, au premier lancement.** Si Git, Node.js (20 ou plus), Rust (rustup, avec les outils de génération C++ de Visual Studio) ou `gh` manquent, les installer (par `winget`), après l'accord de la personne. Lancer `npm install`. Si `gh` n'est pas connecté, lui demander de valider la connexion dans le navigateur (`gh auth login`) : c'est la seule étape qu'elle fait elle-même.
+2. **Avant de modifier** : `git pull --rebase origin main`.
+3. **Développer** la demande, avec les tests qui vont avec.
+4. **Vérifier** : `npx tsc --noEmit`, `npm test`, `cargo test -p fixit-core`, `cargo clippy -p fixit-core --all-targets`. Ne rien pousser si un test échoue : corriger d'abord.
+5. **Enregistrer et pousser** directement sur `main` (pas de branche, pas de pull request) : commit court en français, `git pull --rebase origin main`, `git push`. Pousser à chaque demande terminée, par petits commits, pour éviter les conflits.
+6. **Conflit au rebase** : le résoudre en gardant le travail des autres, sans jamais écraser. En cas de doute, expliquer simplement la situation à la personne.
+7. **Publier une version** quand la personne le demande (« publie la version X ») : suivre `docs/releasing.md` (numéro de version cohérent, `CHANGELOG.md`, tests verts, `npx tauri build --no-bundle`, puis `gh release create` avec l'asset `Fixit.exe` et les notes tirées du CHANGELOG ; écrire « non signé » en gras tant qu'aucune signature n'est configurée). Si un critère de la liste n'est pas satisfait, publier une préversion et l'expliquer. Ne publier que sur demande explicite.
+8. **Rendre compte simplement** à la fin : ce qui a changé, ce qui a été poussé, ce qui n'a pas pu être vérifié (par exemple l'interface graphique, jamais cliquée sur un vrai poste).
+
+Aucun `git push --force`, aucune réécriture d'historique, aucune suppression de branche ou de release, même si la personne le demande à la légère : expliquer le risque et demander confirmation.
+
 ## Règles absolues
 
 - **Ne jamais lancer de vraie réparation, de vrai nettoyage ni d'action d'optimisation sur la machine de développement.** Utiliser `--simulation`, les tests automatiques, ou le poste de test de l'atelier (demander son accès au propriétaire du dépôt, ne jamais écrire d'adresse, de clé ni de mot de passe dans le dépôt).
@@ -9,7 +24,7 @@ Fixit est une application Windows 11 en **français** (Tauri 2, Rust édition 20
 - **Aucun secret** (mot de passe, clé Wi-Fi, jeton, nom de client) dans le journal, l'historique, les fiches, les captures ou les commits.
 - Windows Update n'est jamais bloqué, Defender et le pare-feu ne sont jamais coupés, les services critiques ne sont jamais désactivés.
 - Tout texte visible est en français correct, avec accents.
-- Pas de `git push --force` sur `main`, pas de réécriture d'historique, pas de suppression de branche ou de release. **On travaille directement sur `main`** (trois personnes, un seul fil, pas de branches ni de pull requests). Avant chaque travail : `git pull --rebase origin main`. Après chaque modification validée par les tests : un commit court, puis `git pull --rebase origin main` et `git push`. Pousser souvent, par petits commits, pour éviter les conflits. Si le rebase signale un conflit, le résoudre sans écraser le travail des autres, ou demander.
+- Pas de `git push --force` sur `main`, pas de réécriture d'historique, pas de suppression de branche ou de release (voir « Mode de travail »).
 
 ## Commandes
 
@@ -51,7 +66,7 @@ npm run tauri build -- --no-bundle   # target\release\fixit.exe
 
 ## Livrer
 
-Version cohérente dans `package.json`, `Cargo.toml` (workspace), `src-tauri/tauri.conf.json` et `package-lock.json`. Mettre à jour `CHANGELOG.md` (français, avec une section « Corrigé » et « Problèmes connus ajoutés » quand c'est le cas). Vérifier `npx tsc --noEmit`, `npm test`, `cargo test -p fixit-core`, clippy, puis construire l'exe. La publication (asset `Fixit.exe`, nom stable, non signé tant qu'aucune signature n'est configurée) est décrite dans `docs/releasing.md` ; elle se fait par le propriétaire du dépôt ou sur sa demande explicite.
+Version cohérente dans `package.json`, `Cargo.toml` (workspace), `src-tauri/tauri.conf.json` et `package-lock.json`. Mettre à jour `CHANGELOG.md` (français, avec une section « Corrigé » et « Problèmes connus ajoutés » quand c'est le cas). Vérifier `npx tsc --noEmit`, `npm test`, `cargo test -p fixit-core`, clippy, puis construire l'exe. La publication (asset `Fixit.exe`, nom stable, non signé tant qu'aucune signature n'est configurée) est décrite dans `docs/releasing.md` ; elle se fait sur demande explicite de la personne (voir « Mode de travail »).
 
 ## Style
 
