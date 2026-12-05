@@ -1,0 +1,32 @@
+[
+  {
+    "id": "poste-lent",
+    "libelle": "Poste lent",
+    "description": "Santé des disques, programmes au démarrage, nettoyage complet, optimisation du disque, vérification des fichiers système.",
+    "actions": ["outils.sante-disques", "outils.demarrage-lister", "nettoyage.complet", "reparation.disque-optimiser", "reparation.sfc"]
+  },
+  {
+    "id": "apres-virus",
+    "libelle": "Après un virus",
+    "description": "Signatures Defender à jour, réparation de Windows, nettoyage complet, programmes au démarrage et cartes réseau à relire.",
+    "actions": ["rapide.defender-signatures", "reparation.basique", "nettoyage.complet", "outils.demarrage-lister", "outils.reseau-cartes"]
+  },
+  {
+    "id": "avant-restitution",
+    "libelle": "Avant restitution au client",
+    "description": "Santé des disques et de la batterie, réparation de base, nettoyage complet, analyse du disque.",
+    "actions": ["outils.sante-disques", "outils.batterie", "reparation.basique", "nettoyage.complet", "rapide.disque-scan"]
+  },
+  {
+    "id": "reseau-en-panne",
+    "libelle": "Réseau en panne",
+    "description": "Réinitialisation de la pile réseau, cache DNS, cartes réseau, test des serveurs DNS publics.",
+    "actions": ["rapide.reseau", "nettoyage.dns", "outils.reseau-cartes", "outils.dns-tester"]
+  },
+  {
+    "id": "bilan-sante",
+    "libelle": "Bilan de santé (lecture seule)",
+    "description": "Disques, batterie, gros fichiers, programmes au démarrage et Secure Boot : rien n'est modifié.",
+    "actions": ["outils.sante-disques", "outils.batterie", "outils.gros-fichiers", "outils.demarrage-lister", "connus.secureboot-etat"]
+  }
+]

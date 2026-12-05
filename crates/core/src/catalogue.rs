@@ -199,7 +199,8 @@ fn raccourci(id: &str, libelle: &str, programme: &str, args: &[&str]) -> Action 
 
 // ------------------------------------------------------------------------------------------ catalogue
 
-pub fn toutes_les_actions() -> Vec<Action> {
+/// Le catalogue sans les préréglages (qui en sont composés).
+pub fn actions_sans_preregalages() -> Vec<Action> {
     let mut a: Vec<Action> = Vec::new();
     use Famille::*;
     use Risque::*;
@@ -551,6 +552,17 @@ pub fn toutes_les_actions() -> Vec<Action> {
 
     // ------------------------------------------------------------------ Problèmes connus : corrections
     a.extend(crate::problemes::actions_de_correction());
+
+    // ------------------------------------------------------------------ Actions d'atelier
+    a.extend(crate::catalogue_atelier::actions());
+    a
+}
+
+/// Tout le catalogue : les actions, puis les préréglages d'atelier qui les enchaînent.
+pub fn toutes_les_actions() -> Vec<Action> {
+    let mut a = actions_sans_preregalages();
+    let preregalages = crate::preregalages::actions(&a);
+    a.extend(preregalages);
     a
 }
 

@@ -40,6 +40,10 @@ pub struct Demande {
     /// Continue même si le point de restauration est impossible (option explicite).
     #[serde(default)]
     pub sans_point_restauration: bool,
+    /// **Mode atelier** : agit sur un Windows 11 poste de travail dont la version n'est plus maintenue (refus code 6 levé,
+    /// journalisé). Jamais pour un serveur, une build trop ancienne ou une version illisible.
+    #[serde(default)]
+    pub mode_atelier: bool,
 }
 
 impl Demande {
@@ -75,6 +79,8 @@ pub struct Moteur {
     pub historique: Arc<Historique>,
     pub regles: Regles,
     verdict_os: Mutex<Option<Verdict>>,
+    /// Le refus de version peut-il être levé en mode atelier ? (calculé avec le verdict)
+    atelier_possible: Mutex<bool>,
     point_restauration: Mutex<Option<Instant>>,
 }
 
@@ -105,14 +111,21 @@ fn echapper_ps(v: &str) -> String {
 
 impl Moteur {
     pub fn new(systeme: Arc<dyn Systeme>, executeur: Arc<dyn Executeur>, journal: Arc<Journal>, historique: Arc<Historique>) -> Self {
-        Self { systeme, executeur, journal, historique, regles: Regles::embarquees(), verdict_os: Mutex::new(None), point_restauration: Mutex::new(None) }
+        Self { systeme, executeur, journal, historique, regles: Regles::embarquees(), verdict_os: Mutex::new(None), atelier_possible: Mutex::new(false), point_restauration: Mutex::new(None) }
     }
 
     /// Verdict sur la version de Windows (calculé une fois).
     pub fn verdict_os(&self) -> (Option<versions::InfoWindows>, Verdict) {
         let (info, v) = versions::controler(self.systeme.as_ref(), &self.regles);
+        *self.atelier_possible.lock().unwrap() = info.as_ref().is_some_and(|i| versions::contournable(i, &self.regles));
         *self.verdict_os.lock().unwrap() = Some(v.clone());
         (info, v)
+    }
+
+    /// Le mode atelier peut-il lever le refus de version de ce poste ?
+    pub fn atelier_possible(&self) -> bool {
+        self.verdict_os_memo();
+        *self.atelier_possible.lock().unwrap()
     }
 
     fn verdict_os_memo(&self) -> Verdict {
@@ -245,7 +258,11 @@ impl Moteur {
         // 3. Version de Windows, droits, poste géré
         if action.risque != Risque::Lecture {
             if let Verdict::Refuse { raison } = self.verdict_os_memo() {
-                return self.refus(Some(&action), demande, codes::WINDOWS_NON_PRIS_EN_CHARGE, &raison, debut, sink);
+                if demande.mode_atelier && self.atelier_possible() {
+                    let _ = self.journal.ecrire("moteur", &format!("ATTENTION mode atelier : {} lancée malgré le refus de version ({raison})", action.id));
+                } else {
+                    return self.refus(Some(&action), demande, codes::WINDOWS_NON_PRIS_EN_CHARGE, &raison, debut, sink);
+                }
             }
             if !demande.simulation && !self.systeme.est_administrateur() {
                 return self.refus(Some(&action), demande, codes::PAS_ADMINISTRATEUR, "Fixit n'est pas exécuté avec les droits administrateur.", debut, sink);
@@ -424,6 +441,16 @@ pub(crate) mod tests {
             .avec_variable("ProgramData", "C:\\ProgramData")
     }
 
+    /// Comme `systeme_ok`, mais avec une autre version de Windows (« build type édition »).
+    fn systeme_avec_os(os: &str) -> SystemeSimule {
+        SystemeSimule::new()
+            .repond("Win32_OperatingSystem", Sortie::ok(os))
+            .repond("PartOfDomain", Sortie::ok("domaine=False entra=False"))
+            .avec_variable("SystemDrive", "C:")
+            .avec_variable("SystemRoot", "C:\\Windows")
+            .avec_variable("ProgramData", "C:\\ProgramData")
+    }
+
     fn moteur_avec(systeme: SystemeSimule, exec: Arc<Enregistreur>) -> (Moteur, tempfile::TempDir) {
         let d = tempfile::tempdir().unwrap();
         let j = Arc::new(Journal::nouveau(d.path().join("fixit-log.txt"), "u", "p"));
@@ -498,6 +525,40 @@ pub(crate) mod tests {
         let (r, _) = lancer(&m, Demande::pour("reparation.sfc"));
         assert_eq!(r.code_retour, codes::WINDOWS_NON_PRIS_EN_CHARGE);
         assert!(exec.commandes.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn mode_atelier_leve_le_refus_d_une_version_non_maintenue() {
+        // 24H2 Professional : refusée normalement (fin de maintenance), acceptée en mode atelier.
+        let s = || systeme_avec_os("26100 1 Professional");
+        let (m, d) = moteur_avec(s(), Arc::new(Enregistreur::default()));
+        let (r, _) = lancer(&m, Demande::pour("reparation.sfc"));
+        assert_eq!(r.code_retour, codes::WINDOWS_NON_PRIS_EN_CHARGE);
+        assert!(m.atelier_possible());
+        let exec = Arc::new(Enregistreur::default());
+        let (m, d2) = moteur_avec(s(), exec.clone());
+        let mut dem = Demande::pour("reparation.sfc");
+        dem.mode_atelier = true;
+        let (r, _) = lancer(&m, dem);
+        assert_eq!(r.code_retour, codes::OK, "{}", r.message);
+        assert_eq!(exec.commandes.lock().unwrap().len(), 1);
+        let log = std::fs::read_to_string(d2.path().join("fixit-log.txt")).unwrap();
+        assert!(log.contains("mode atelier"), "le contournement est journalisé");
+        drop(d);
+    }
+
+    #[test]
+    fn mode_atelier_ne_leve_pas_le_refus_pour_un_serveur_ou_windows_10() {
+        for texte in ["26100 3 ServerStandard", "19045 1 Professional", "22631 1 Professional"] {
+            let s = systeme_avec_os(texte);
+            let exec = Arc::new(Enregistreur::default());
+            let (m, _d) = moteur_avec(s, exec.clone());
+            let mut dem = Demande::pour("reparation.sfc");
+            dem.mode_atelier = true;
+            let (r, _) = lancer(&m, dem);
+            assert_eq!(r.code_retour, codes::WINDOWS_NON_PRIS_EN_CHARGE, "{texte}");
+            assert!(exec.commandes.lock().unwrap().is_empty(), "{texte}");
+        }
     }
 
     #[test]

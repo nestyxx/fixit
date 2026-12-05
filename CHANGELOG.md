@@ -2,6 +2,21 @@
 
 Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
+## [2.2.0] - 2026-12-05
+
+Fonctions d'atelier issues de la rétrospective (`docs/retrospective-et-pistes.md`).
+
+### Ajouté
+- **Mode atelier** (case à cocher dans la confirmation, option `--atelier`) : lève le refus de version de Windows pour un Windows 11 poste de travail non maintenu. Jamais pour Windows 10 ni pour un serveur ; consigné au journal.
+- **Préréglages d'atelier** : cinq enchaînements prêts à lancer (poste lent, après un virus, avant restitution, réseau en panne, bilan de santé en lecture seule), définis dans `preregalages.json`. Un atelier peut poser son propre fichier à côté de `Fixit.exe` ou dans `C:\ProgramData\Fixit` ; un fichier invalide est ignoré.
+- **Bilan d'intervention** (Accueil) : état du poste au début et à la fin, actions réalisées, espace récupéré, mises à jour restantes, en texte à coller dans le ticket. Rien n'est envoyé ni stocké hors du poste.
+- **Outils en lecture seule** : plus gros dossiers et fichiers, santé détaillée des disques (usure, température, SMART), batterie, programmes au démarrage avec durée de démarrage.
+- **Programmes au démarrage** : désactivation et réactivation réversibles d'une entrée (sans la supprimer).
+- **Pack de fiches externe** facultatif (`problemes-connus.json` à côté de l'exe ou dans `C:\ProgramData\Fixit`) : validé strictement (sources https datées, détecteurs et corrections connus) ; refusé en entier s'il est invalide, avec la raison affichée dans « Problèmes connus ».
+
+### Problèmes connus ajoutés
+- **Secure Boot : certificats de 2011 qui expirent** : détecteur dédié (état de Secure Boot, certificats 2023 dans db et KEK) ; fiche à recouper avec Microsoft avant de la tenir pour confirmée sur les parties registre.
+
 ## [2.1.2] - 2026-12-05
 
 Corrections issues des premiers tests visuels sur un poste Windows 11 24H2.

@@ -42,11 +42,11 @@ npm run tauri build -- --no-bundle   # target\release\fixit.exe
 
 ## Architecture
 
-- `crates/core` : logique pure. `catalogue.rs` (actions, données), `action.rs`, `moteur.rs` (garde-fous dans l'ordre : journal, paramètres, version de Windows code 6, droits admin 5, poste géré 4, confirmation, prérequis, point de restauration 3, commandes), `executeur.rs`, `problemes.rs` (fiches et détecteurs), `secours.rs` (scripts WinRE), `cli.rs`, `diagnostic.rs`, `decodage.rs`.
+- `crates/core` : logique pure. `catalogue.rs` (actions, données), `action.rs`, `moteur.rs` (garde-fous dans l'ordre : journal, paramètres, version de Windows code 6, droits admin 5, poste géré 4, confirmation, prérequis, point de restauration 3, commandes), `executeur.rs`, `problemes.rs` (fiches et détecteurs), `secours.rs` (scripts WinRE ; mode atelier : `Demande.mode_atelier`, levé seulement par `versions::contournable`), `cli.rs`, `diagnostic.rs`, `decodage.rs`.
 - Le cœur lit le système par `Systeme` et agit par `Executeur` ; chacun a une version réelle et une version simulée pour les tests.
 - Une action est une **donnée** (identifiant, libellé, risque, commandes, paramètres), pas du code.
 - `crates/core/data/versions-windows.json` et `problemes-connus.json` : règles de versions et fiches, embarquées dans l'exe.
-- `src-tauri` : coque (commandes Tauri, mode console, manifeste). `src` : interface ; `demo.ts` + `demo-donnees.json` servent le mode démonstration (dev uniquement). Après avoir changé le catalogue ou les fiches, régénérer : `cargo run -q -p fixit-core --example exporter_catalogue > src/demo-donnees.json`.
+- `src-tauri` : coque (commandes Tauri, mode console, manifeste). `src` : interface ; `demo.ts` + `demo-donnees.json` servent le mode démonstration (dev uniquement). `catalogue_atelier.rs` (outils lecture seule, démarrage, Secure Boot) et `preregalages.rs` (enchaînements en données) complètent le catalogue ; `src/bilan.ts` produit le bilan d'intervention. Après avoir changé le catalogue ou les fiches, régénérer : `cargo run -q -p fixit-core --example exporter_catalogue > src/demo-donnees.json`.
 - Codes de retour de la ligne de commande : 0 réussi, 1 étape en échec, 2 option invalide, 3 point de restauration impossible, 4 poste géré, 5 droits administrateur manquants, 6 Windows non pris en charge. L'exe est une application graphique : pour lire le code, `Start-Process -Wait -PassThru`.
 - Variables de test : `FIXIT_ALLOW_UNSUPPORTED_OS=1`, `FIXIT_SKIP_RESTORE_POINT=1`, `FIXIT_SECOURS_SIMULATION=1` (scripts de secours).
 

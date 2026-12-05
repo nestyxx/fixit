@@ -3,7 +3,7 @@ import { appeler, enregistrerTexte } from "./api";
 import { DialogueAction } from "./dialogue-action";
 import { Icone } from "./icone";
 import { ETATS_CONSTAT, filtrerFiches, libelleSymptome, STATUTS_FICHE, symptomesDisponibles } from "./logique";
-import type { Action, Analyse, Constat, Fiche, Infos } from "./types";
+import type { Action, Analyse, Constat, Fiche, Infos, OrigineFiches } from "./types";
 import { AvisBox, BoutonCopier, messageErreur, ouvrirLien, Titre, type Avis } from "./ui";
 
 /** Catalogue « Problèmes connus » : symptômes, détection en lecture seule, corrections réversibles, script de secours WinRE. */
@@ -16,8 +16,10 @@ export function Problemes({ infos, actions, onInfos }: { infos: Infos | null; ac
   const [ouverte, setOuverte] = useState<string | null>(null);
   const [choisie, setChoisie] = useState<Action | null>(null);
   const [avis, setAvis] = useState<Avis>(null);
+  const [origine, setOrigine] = useState<OrigineFiches | null>(null);
 
   useEffect(() => {
+    appeler<OrigineFiches>("problemes_origine").then(setOrigine, () => setOrigine(null));
     appeler<Fiche[]>("problemes_lister").then(setFiches, (e) => setAvis({ type: "erreur", texte: messageErreur(e) }));
   }, []);
 
@@ -66,6 +68,8 @@ export function Problemes({ infos, actions, onInfos }: { infos: Infos | null; ac
       </Titre>
       <p className="mb-3 text-sm text-slate">Pannes documentées après des mises à jour de Windows. L'analyse ne modifie rien : elle indique si ce poste est concerné. Les fiches « non confirmées » sont des pistes, pas des certitudes.</p>
       <AvisBox avis={avis} />
+      {origine && origine.type === "externe" && <p className="mb-3 text-xs text-slate">Pack de fiches de l'atelier : {origine.nombre} fiches lues dans <span className="font-mono">{origine.chemin}</span>.</p>}
+      {origine && origine.type === "refusee" && <p className="mb-3 rounded-md bg-red-50 p-3 text-xs text-red-700">Pack de fiches de l'atelier refusé ({origine.raison}) : les fiches intégrées à Fixit sont utilisées. Fichier : <span className="font-mono">{origine.chemin}</span></p>}
       {analyse && <p className={`mb-3 rounded-md p-3 text-sm ${nombreARisque ? "bg-red-50 text-red-700" : "bg-mint-50 text-ink"}`}>{analyse.rapport.split("\n")[0]}</p>}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">

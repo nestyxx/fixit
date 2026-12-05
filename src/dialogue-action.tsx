@@ -19,6 +19,7 @@ export function DialogueAction({ action, infos, onFermer, onInfos }: { action: A
   const [simulation, setSimulation] = useState(false);
   const [sansPoint, setSansPoint] = useState(false);
   const [forcer, setForcer] = useState(false);
+  const [atelier, setAtelier] = useState(false);
   const [lignes, setLignes] = useState<string[]>([]);
   const [etape, setEtape] = useState<{ index: number; total: number; libelle: string } | null>(null);
   const [resultat, setResultat] = useState<Resultat | null>(null);
@@ -32,6 +33,8 @@ export function DialogueAction({ action, infos, onFermer, onInfos }: { action: A
 
   const confirmationRequise = exigeConfirmation(action);
   const manquants = parametresManquants(action, valeurs);
+  // Version de Windows refusée, mais utilisable en mode atelier (Windows 11 non maintenu) : les lectures seules n'en ont pas besoin.
+  const atelierProposable = infos?.verdict.etat === "refuse" && infos.atelier_possible && action.risque !== "lecture";
   const besoinCopie = action.prerequis.includes("exe_permanent") && infos !== null && !infos.copie_permanente;
   const pret = manquants.length === 0 && (!confirmationRequise || compris) && confirmationForteValide(action, saisie) && !besoinCopie;
 
@@ -44,6 +47,7 @@ export function DialogueAction({ action, infos, onFermer, onInfos }: { action: A
       simulation,
       forcer,
       sans_point_restauration: sansPoint,
+      mode_atelier: atelier,
     };
     setPhase("en_cours");
     setLignes([]);
@@ -156,6 +160,14 @@ export function DialogueAction({ action, infos, onFermer, onInfos }: { action: A
               {action.point_restauration && (
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked={sansPoint} onChange={(e) => setSansPoint(e.target.checked)} /> Continuer même si le point de restauration est impossible
+                </label>
+              )}
+              {atelierProposable && (
+                <label className="flex items-start gap-2 rounded-md bg-brand-50 p-2" title="Lève le refus pour une version de Windows 11 qui n'est plus maintenue ; journalisé">
+                  <input type="checkbox" className="mt-0.5" checked={atelier} onChange={(e) => setAtelier(e.target.checked)} />
+                  <span>
+                    <b className="font-medium">Mode atelier</b> : agir malgré la version de Windows non maintenue. Réservé aux postes à réparer ; la version du poste est refusée par défaut.
+                  </span>
                 </label>
               )}
               {action.refuse_si_gere && (

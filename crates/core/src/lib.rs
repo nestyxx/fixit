@@ -6,6 +6,7 @@
 
 pub mod action;
 pub mod catalogue;
+pub mod catalogue_atelier;
 pub mod cli;
 pub mod decodage;
 pub mod diagnostic;
@@ -13,6 +14,7 @@ pub mod executeur;
 pub mod historique;
 pub mod journal;
 pub mod moteur;
+pub mod preregalages;
 pub mod problemes;
 pub mod secours;
 pub mod systeme;

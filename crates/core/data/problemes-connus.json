@@ -248,5 +248,32 @@
     ],
     "ajoute_le": "2026-12-05",
     "version_fixit": "2.1.0"
+  },
+  {
+    "id": "secure-boot-certificats-2011",
+    "titre": "Certificats Secure Boot de 2011 expirés en 2026 : le poste démarre, mais ne reçoit plus les correctifs de démarrage",
+    "symptomes": ["secure_boot", "demarrage_securise"],
+    "resume": "Les certificats Secure Boot Microsoft de 2011 ont expiré en juin et octobre 2026. Un poste qui n'a pas reçu les certificats de 2023 continue de démarrer et de recevoir les mises à jour Windows, mais ne reçoit plus les protections de la phase de démarrage (gestionnaire de démarrage, listes de révocation).",
+    "cause": "Microsoft KEK CA 2011 (24 juin 2026), Microsoft UEFI CA 2011 (27 juin 2026) et Microsoft Windows Production PCA 2011 (19 octobre 2026) sont remplacés par des certificats de 2023, qui doivent être installés dans le micrologiciel (UEFI) du poste par une mise à jour Windows, avec une mise à jour du BIOS du constructeur au préalable.",
+    "versions_windows": ["24H2", "25H2", "26H1", "26H2"],
+    "kb_declencheur": [],
+    "kb_correctif": [],
+    "detecteur": "secureboot",
+    "corrections": [
+      { "action_id": "connus.secureboot-etat", "libelle": "Afficher l'état de Secure Boot et des certificats" },
+      { "action_id": "reparation.maj-forcer", "libelle": "Rechercher et installer les mises à jour Windows" }
+    ],
+    "retour_arriere": "Fixit ne modifie rien ici : il lit seulement l'état. Le déploiement des certificats se fait par Windows Update (et le BIOS du constructeur), pas par Fixit ; n'activez pas à la main les clés de registre de déploiement sans le guide de Microsoft ou du constructeur.",
+    "scripts_secours": [],
+    "statut": "confirme",
+    "resolu_par": null,
+    "statut_detail": "Dates d'expiration et conséquences lues dans la page de support Microsoft « Windows Secure Boot certificate expiration and CA updates » (dernière modification de la page : 18 mai 2026, consultée le 5 décembre 2026) : le poste continue de démarrer et d'installer les mises à jour, sans les nouvelles protections de démarrage. La page ne cite pas de KB de déploiement. La lecture des certificats 2023 par PowerShell (Get-SecureBootUEFI) et la valeur de registre UEFICA2023Status viennent d'un commentaire de lecteur et d'un résumé du guide Microsoft pour les informaticiens : à recouper avant de s'y fier.",
+    "date_statut": "2026-12-05",
+    "sources": [
+      { "titre": "Microsoft Support : Windows Secure Boot certificate expiration and CA updates", "url": "https://support.microsoft.com/help/5062710", "consulte_le": "2026-12-05" },
+      { "titre": "Windows IT Pro Blog : Act now, Secure Boot certificates expire in June 2026", "url": "https://techcommunity.microsoft.com/blog/windows-itpro-blog/act-now-secure-boot-certificates-expire-in-june-2026/4426856", "consulte_le": "2026-12-05" }
+    ],
+    "ajoute_le": "2026-12-05",
+    "version_fixit": "2.2.0"
   }
 ]

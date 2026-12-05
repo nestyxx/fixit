@@ -72,8 +72,118 @@ pub struct Fiche {
     pub version_fixit: String,
 }
 
-pub fn charger() -> Vec<Fiche> {
+/// Détecteurs que `detecter` sait appeler (un pack externe ne peut en citer d'autres).
+pub const DETECTEURS: [&str; 8] = ["pxhlpa64", "srttrail", "demarrage", "kb", "usb-code10", "canal-securise", "wu-0x800f0922", "secureboot"];
+
+/// Fiches embarquées dans l'exécutable.
+pub fn charger_embarquees() -> Vec<Fiche> {
     serde_json::from_str(DONNEES).expect("data/problemes-connus.json invalide")
+}
+
+/// D'où viennent les fiches affichées ?
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum OrigineFiches {
+    /// Les fiches intégrées à cette version de Fixit.
+    Embarquees,
+    /// Un pack externe valide (`problemes-connus.json` à côté de Fixit.exe ou dans `C:\ProgramData\Fixit`).
+    Externe { chemin: String, nombre: usize },
+    /// Un pack externe a été trouvé mais refusé : les fiches intégrées sont utilisées.
+    Refusee { chemin: String, raison: String },
+}
+
+/// Nom du pack de fiches facultatif.
+pub const NOM_PACK_FICHES: &str = "problemes-connus.json";
+
+/// Dossiers où chercher un pack externe (premier trouvé gagne) : variable `FIXIT_DONNEES_DIR` (essais), dossier de
+/// `Fixit.exe`, puis `%ProgramData%\Fixit`.
+pub fn dossiers_packs_externes() -> Vec<std::path::PathBuf> {
+    let mut v = Vec::new();
+    if let Some(d) = std::env::var_os("FIXIT_DONNEES_DIR") {
+        v.push(std::path::PathBuf::from(d));
+    }
+    if let Some(d) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf())) {
+        v.push(d);
+    }
+    if let Some(pd) = std::env::var_os("ProgramData") {
+        v.push(std::path::PathBuf::from(pd).join("Fixit"));
+    }
+    v
+}
+
+/// Contrôle un pack de fiches : mêmes règles que le test du catalogue embarqué. Un pack refusé ne change rien.
+pub fn valider_pack(fiches: &[Fiche]) -> Result<(), String> {
+    if fiches.is_empty() {
+        return Err("le pack ne contient aucune fiche".into());
+    }
+    let actions: std::collections::HashSet<String> = crate::catalogue::toutes_les_actions().into_iter().map(|a| a.id).collect();
+    let mut ids = std::collections::HashSet::new();
+    for f in fiches {
+        if f.id.trim().is_empty() || !ids.insert(f.id.clone()) {
+            return Err(format!("identifiant vide ou en double : « {} »", f.id));
+        }
+        if f.titre.trim().is_empty() || f.cause.trim().is_empty() || f.retour_arriere.trim().is_empty() || f.statut_detail.trim().is_empty() {
+            return Err(format!("{} : titre, cause, retour arrière ou statut incomplet", f.id));
+        }
+        if f.sources.is_empty() || f.sources.iter().any(|s| !s.url.starts_with("https://") || s.consulte_le.is_empty()) {
+            return Err(format!("{} : source absente, sans https ou sans date de consultation", f.id));
+        }
+        if !DETECTEURS.contains(&f.detecteur.as_str()) {
+            return Err(format!("{} : détecteur inconnu « {} »", f.id, f.detecteur));
+        }
+        for kb in f.kb_declencheur.iter().chain(f.kb_correctif.iter()) {
+            if !(kb.starts_with("KB") && kb.len() >= 8 && kb[2..].chars().all(|c| c.is_ascii_digit())) {
+                return Err(format!("{} : numéro de KB invalide « {kb} »", f.id));
+            }
+        }
+        if f.corrections.is_empty() {
+            return Err(format!("{} : aucune correction ni outil de lecture", f.id));
+        }
+        for c in &f.corrections {
+            if !actions.contains(&c.action_id) {
+                return Err(format!("{} : action « {} » absente du catalogue de cette version de Fixit", f.id, c.action_id));
+            }
+        }
+        if f.statut == StatutFiche::Resolu && f.resolu_par.as_deref().unwrap_or("").is_empty() {
+            return Err(format!("{} : fiche résolue sans « resolu_par »", f.id));
+        }
+    }
+    Ok(())
+}
+
+/// Cherche un pack dans `dossiers` ; sinon les fiches embarquées. Ne plante jamais : un pack illisible est refusé avec sa raison.
+pub fn charger_depuis(dossiers: &[std::path::PathBuf]) -> (Vec<Fiche>, OrigineFiches) {
+    for d in dossiers {
+        let chemin = d.join(NOM_PACK_FICHES);
+        if !chemin.is_file() {
+            continue;
+        }
+        let affiche = chemin.display().to_string();
+        let essai = std::fs::read_to_string(&chemin)
+            .map_err(|e| format!("lecture impossible : {e}"))
+            .and_then(|t| serde_json::from_str::<Vec<Fiche>>(t.trim_start_matches('\u{feff}')).map_err(|e| format!("JSON invalide : {e}")))
+            .and_then(|f| valider_pack(&f).map(|_| f));
+        return match essai {
+            Ok(f) => {
+                let n = f.len();
+                (f, OrigineFiches::Externe { chemin: affiche, nombre: n })
+            }
+            Err(raison) => (charger_embarquees(), OrigineFiches::Refusee { chemin: affiche, raison }),
+        };
+    }
+    (charger_embarquees(), OrigineFiches::Embarquees)
+}
+
+/// Fiches à utiliser : pack externe valide s'il existe, sinon fiches embarquées. Les tests ne lisent jamais le disque.
+pub fn charger_avec_origine() -> (Vec<Fiche>, OrigineFiches) {
+    if cfg!(test) {
+        return (charger_embarquees(), OrigineFiches::Embarquees);
+    }
+    charger_depuis(&dossiers_packs_externes())
+}
+
+pub fn charger() -> Vec<Fiche> {
+    charger_avec_origine().0
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -310,6 +420,40 @@ fn detecter_wu_0x800f0922(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
     Constat::nouveau(&fiche.id, Etat::ARisque, "Windows Update a échoué avec l'erreur 0x800f0922 (partition EFI saturée ?).", lignes)
 }
 
+/// Lecture seule de Secure Boot : état, certificats de 2023 dans les variables `db` et `KEK`, statut de déploiement.
+pub const SCRIPT_SECUREBOOT: &str = r#"try { $sb = [bool](Confirm-SecureBootUEFI -ErrorAction Stop) } catch { Write-Output 'sb=NA'; exit 0 }; try { $db = [Text.Encoding]::ASCII.GetString((Get-SecureBootUEFI -Name db -ErrorAction Stop).Bytes); $kek = [Text.Encoding]::ASCII.GetString((Get-SecureBootUEFI -Name KEK -ErrorAction Stop).Bytes) } catch { Write-Output 'sb=ILLISIBLE'; exit 0 }; $s = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing' -ErrorAction SilentlyContinue; 'sb={0};db2023={1};kek2023={2};statut={3}' -f $sb, ($db -match 'Windows UEFI CA 2023'), ($kek -match 'Microsoft Corporation KEK 2K CA 2023'), $s.UEFICA2023Status; exit 0"#;
+
+/// Lit « sb=…;db2023=…;kek2023=…;statut=… ». `None` si le texte n'a pas ce format.
+fn lire_cles(texte: &str) -> Option<std::collections::HashMap<String, String>> {
+    let ligne = texte.lines().map(str::trim).find(|l| l.starts_with("sb="))?;
+    Some(ligne.split(';').filter_map(|p| p.split_once('=')).map(|(k, v)| (k.trim().to_string(), v.trim().to_string())).collect())
+}
+
+/// Certificats Secure Boot de 2011 : le poste démarre, mais sans les certificats de 2023 il ne reçoit plus les correctifs de démarrage.
+fn detecter_secureboot(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
+    let r = systeme.powershell(SCRIPT_SECUREBOOT);
+    let Some(m) = (r.code == 0).then(|| lire_cles(&r.texte)).flatten() else {
+        return Constat::nouveau(&fiche.id, Etat::NonVerifiable, "L'état de Secure Boot est illisible.", vec![]);
+    };
+    match m.get("sb").map(String::as_str) {
+        Some("NA") => return Constat::nouveau(&fiche.id, Etat::NonConcerne, "Pas de Secure Boot lisible : BIOS hérité (non UEFI) ou accès refusé.", vec![]),
+        Some("ILLISIBLE") => return Constat::nouveau(&fiche.id, Etat::NonVerifiable, "Les certificats Secure Boot du micrologiciel sont illisibles.", vec![]),
+        Some("False") => return Constat::nouveau(&fiche.id, Etat::NonConcerne, "Secure Boot est désactivé : l'expiration des certificats ne s'applique pas tant qu'il le reste (Windows 11 le demande normalement activé).", vec![]),
+        _ => {}
+    }
+    let vrai = |k: &str| m.get(k).map(|v| v.eq_ignore_ascii_case("true")).unwrap_or(false);
+    let statut = m.get("statut").filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| "non renseigné".into());
+    let details = vec![
+        format!("Windows UEFI CA 2023 dans la base db : {}", if vrai("db2023") { "présent" } else { "absent" }),
+        format!("Microsoft KEK 2K CA 2023 dans KEK : {}", if vrai("kek2023") { "présent" } else { "absent" }),
+        format!("Statut de déploiement Windows (UEFICA2023Status) : {statut}"),
+    ];
+    if vrai("db2023") && vrai("kek2023") {
+        return Constat::nouveau(&fiche.id, Etat::Corrige, "Les certificats Secure Boot de 2023 sont installés dans le micrologiciel.", details);
+    }
+    Constat::nouveau(&fiche.id, Etat::ARisque, "Les certificats de 2023 ne sont pas (tous) installés : le poste démarre, mais ne reçoit plus les correctifs de démarrage. Installez les mises à jour Windows et la mise à jour du BIOS du constructeur.", details)
+}
+
 // ------------------------------------------------------------------------------------------ API
 
 /// Lance la détection d'une fiche. Un détecteur inconnu donne « non vérifiable », jamais une erreur.
@@ -322,6 +466,7 @@ pub fn detecter(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
         "usb-code10" => detecter_usb_code10(fiche, systeme),
         "canal-securise" => detecter_canal_securise(fiche, systeme),
         "wu-0x800f0922" => detecter_wu_0x800f0922(fiche, systeme),
+        "secureboot" => detecter_secureboot(fiche, systeme),
         autre => Constat::nouveau(&fiche.id, Etat::NonVerifiable, &format!("Détecteur « {autre} » inconnu."), vec![]),
     }
 }
@@ -653,5 +798,76 @@ mod tests {
         let t = serde_json::to_string(&a.commandes).unwrap();
         assert!(t.contains("3.1.17") && t.contains(".old") && t.contains("existe déjà"));
         assert!(!t.contains("Remove-Item") && !t.contains("-Force"));
+    }
+
+    #[test]
+    fn detecteur_secureboot() {
+        let f = fiche("secure-boot-certificats-2011");
+        let avec = |t: &str| detecter(&f, &base().repond("Confirm-SecureBootUEFI", Sortie::ok(t)));
+        assert_eq!(avec("sb=True;db2023=True;kek2023=True;statut=Updated").etat, Etat::Corrige);
+        let risque = avec("sb=True;db2023=False;kek2023=True;statut=NotStarted");
+        assert_eq!(risque.etat, Etat::ARisque);
+        assert!(risque.details.iter().any(|d| d.contains("NotStarted")));
+        assert!(risque.details.iter().any(|d| d.contains("db : absent")));
+        assert_eq!(avec("sb=False;db2023=False;kek2023=False;statut=").etat, Etat::NonConcerne, "Secure Boot désactivé");
+        assert_eq!(avec("sb=NA").etat, Etat::NonConcerne, "BIOS hérité");
+        assert_eq!(avec("sb=ILLISIBLE").etat, Etat::NonVerifiable);
+        assert_eq!(avec("n'importe quoi").etat, Etat::NonVerifiable);
+        assert_eq!(detecter(&f, &SystemeSimule::new().repond("Confirm-SecureBootUEFI", Sortie { code: 1, texte: String::new() })).etat, Etat::NonVerifiable);
+    }
+
+    #[test]
+    fn un_pack_externe_valide_remplace_les_fiches_embarquees() {
+        let dossier = tempfile::tempdir().unwrap();
+        let mut fiches = charger_embarquees();
+        fiches.truncate(2);
+        fiches[0].titre = "Titre du pack de l'atelier".into();
+        std::fs::write(dossier.path().join(NOM_PACK_FICHES), serde_json::to_string(&fiches).unwrap()).unwrap();
+        let (f, o) = charger_depuis(&[dossier.path().to_path_buf()]);
+        assert_eq!(f.len(), 2);
+        assert_eq!(f[0].titre, "Titre du pack de l'atelier");
+        assert!(matches!(o, OrigineFiches::Externe { nombre: 2, .. }));
+    }
+
+    #[test]
+    fn un_pack_invalide_est_refuse_et_les_fiches_embarquees_restent() {
+        let essais: [(&str, &str); 4] = [
+            ("pas du json", "JSON invalide"),
+            ("[]", "aucune fiche"),
+            (r#"[{"id":"x"}]"#, "JSON invalide"),
+            ("", "JSON invalide"),
+        ];
+        for (contenu, attendu) in essais {
+            let dossier = tempfile::tempdir().unwrap();
+            std::fs::write(dossier.path().join(NOM_PACK_FICHES), contenu).unwrap();
+            let (f, o) = charger_depuis(&[dossier.path().to_path_buf()]);
+            assert_eq!(f.len(), charger_embarquees().len(), "{contenu}");
+            match o {
+                OrigineFiches::Refusee { raison, .. } => assert!(raison.contains(attendu), "{contenu} : {raison}"),
+                autre => panic!("{contenu} : {autre:?}"),
+            }
+        }
+        // Un pack qui cite une action absente, un détecteur inconnu ou une KB mal écrite est refusé aussi.
+        let mut base = charger_embarquees();
+        for modif in [0, 1, 2] {
+            let mut f = base.clone();
+            match modif {
+                0 => f[0].corrections[0].action_id = "n'existe.pas".into(),
+                1 => f[0].detecteur = "inconnu".into(),
+                _ => f[0].kb_declencheur = vec!["KB12".into()],
+            }
+            assert!(valider_pack(&f).is_err(), "modification {modif}");
+        }
+        assert!(valider_pack(&base).is_ok());
+        base[0].sources.clear();
+        assert!(valider_pack(&base).is_err());
+    }
+
+    #[test]
+    fn sans_pack_les_fiches_sont_embarquees() {
+        let dossier = tempfile::tempdir().unwrap();
+        let (f, o) = charger_depuis(&[dossier.path().to_path_buf()]);
+        assert_eq!(o, OrigineFiches::Embarquees);
+        assert_eq!(f.len(), charger_embarquees().len());
     }
 }

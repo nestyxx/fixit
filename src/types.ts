@@ -46,6 +46,7 @@ export interface Demande {
   simulation: boolean;
   forcer: boolean;
   sans_point_restauration: boolean;
+  mode_atelier: boolean;
 }
 
 export type Evenement =
@@ -82,6 +83,8 @@ export interface Infos {
   version: string;
   windows: { build: number; type_produit: number; edition: string } | null;
   verdict: Verdict;
+  /** Le mode atelier peut-il lever le refus de version de ce poste ? */
+  atelier_possible: boolean;
   utilisateur: string;
   poste: string;
   exe_actuel: string;
@@ -91,6 +94,9 @@ export interface Infos {
   journal: string;
   ancien_journal: boolean;
 }
+
+/** D'où viennent les fiches : intégrées à Fixit, pack externe valide, ou pack externe refusé. */
+export type OrigineFiches = { type: "embarquees" } | { type: "externe"; chemin: string; nombre: number } | { type: "refusee"; chemin: string; raison: string };
 
 export type StatutFiche = "confirme" | "non_confirme" | "resolu";
 export type EtatConstat = "a_risque" | "non_concerne" | "corrige" | "non_verifiable";

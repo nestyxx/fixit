@@ -1,4 +1,4 @@
-import type { Action, Analyse, Demande, Diagnostic, Evenement, Execution, Fiche, Infos, Resultat } from "./types";
+import type { Action, Analyse, Demande, Diagnostic, Evenement, Execution, Fiche, Infos, OrigineFiches, Resultat } from "./types";
 
 /**
  * Mode démonstration (`npm run web`, puis `/?demo`) : données fictives pour relire l'interface et réaliser les
@@ -45,7 +45,7 @@ export async function demoAppel(commande: string, args?: Record<string, unknown>
   switch (commande) {
     case "infos":
       return {
-        version: "2.1.0",
+        version: "2.2.0",
         windows: { build: 26200, type_produit: 1, edition: "Professional" },
         verdict: { etat: "accepte", version: "Windows 11 25H2", avertissement: null },
         utilisateur: "technicien",
@@ -56,11 +56,14 @@ export async function demoAppel(commande: string, args?: Record<string, unknown>
         est_copie_permanente: false,
         journal: "C:\\fixit-log.txt",
         ancien_journal: true,
+        atelier_possible: false,
       } satisfies Infos;
     case "lister_actions":
       return (await donnees()).actions;
     case "problemes_lister":
       return (await donnees()).fiches;
+    case "problemes_origine":
+      return { type: "embarquees" } satisfies OrigineFiches;
     case "problemes_analyser":
       return {
         constats: [

@@ -114,6 +114,13 @@ pub fn verifier(info: &InfoWindows, regles: &Regles) -> Verdict {
     }
 }
 
+/// Le refus peut-il être levé en **mode atelier** ? Oui pour un Windows 11 poste de travail dont la version n'est plus
+/// maintenue (24H2 Home/Pro après le 14 octobre 2026, par exemple), jamais pour un serveur, une build trop ancienne
+/// (Windows 10, 23H2…) ou une version illisible : les commandes de Fixit n'ont pas été prévues pour ces systèmes.
+pub fn contournable(info: &InfoWindows, regles: &Regles) -> bool {
+    info.type_produit == 1 && info.build >= regles.paliers.iter().map(|p| p.build).min().unwrap_or(26100)
+}
+
 /// Contrôle complet : lit le système, tient compte de `FIXIT_ALLOW_UNSUPPORTED_OS=1`.
 pub fn controler(systeme: &dyn Systeme, regles: &Regles) -> (Option<InfoWindows>, Verdict) {
     let info = detecter(systeme);
@@ -136,6 +143,16 @@ mod tests {
 
     fn info(build: u32, t: u32, ed: &str) -> InfoWindows {
         InfoWindows { build, type_produit: t, edition: ed.into() }
+    }
+
+    #[test]
+    fn mode_atelier_seulement_pour_windows_11_poste_de_travail() {
+        let r = Regles::embarquees();
+        assert!(contournable(&info(26100, 1, "Professional"), &r), "24H2 Pro : contournable");
+        assert!(contournable(&info(26200, 1, "Professional"), &r));
+        assert!(!contournable(&info(22631, 1, "Professional"), &r), "23H2 : trop ancienne");
+        assert!(!contournable(&info(19045, 1, "Professional"), &r), "Windows 10");
+        assert!(!contournable(&info(26100, 3, "ServerStandard"), &r), "serveur");
     }
 
     #[test]

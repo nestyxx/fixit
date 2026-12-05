@@ -45,6 +45,8 @@ const SYMPTOMES: Record<string, string> = {
   messagerie: "Messagerie",
   domaine: "Domaine",
   connexion: "Connexion",
+  secure_boot: "Secure Boot",
+  demarrage_securise: "Démarrage sécurisé",
 };
 
 /** Libellé lisible d'une étiquette de symptôme (à défaut, l'étiquette mise en forme). */

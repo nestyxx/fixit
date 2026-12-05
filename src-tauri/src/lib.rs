@@ -49,6 +49,8 @@ struct Infos {
     version: &'static str,
     windows: Option<fixit_core::versions::InfoWindows>,
     verdict: fixit_core::versions::Verdict,
+    /// Le mode atelier peut-il lever le refus de version de ce poste ?
+    atelier_possible: bool,
     utilisateur: String,
     poste: String,
     exe_actuel: String,
@@ -70,6 +72,7 @@ fn infos(etat: State<Etat>) -> Infos {
         version: fixit_core::VERSION,
         windows,
         verdict,
+        atelier_possible: m.atelier_possible(),
         utilisateur,
         poste,
         est_copie_permanente: actuel.eq_ignore_ascii_case(&permanent),
@@ -137,6 +140,21 @@ fn journal_ouvrir(app: tauri::AppHandle, etat: State<Etat>, ancien: bool) -> Res
 #[tauri::command]
 fn problemes_lister() -> Vec<Fiche> {
     problemes::charger()
+}
+
+/// D'où viennent les fiches : intégrées, pack externe valide ou pack refusé (avec la raison, aussi écrite au journal).
+#[tauri::command]
+fn problemes_origine(etat: State<Etat>) -> problemes::OrigineFiches {
+    let (_, origine) = problemes::charger_avec_origine();
+    let message = match &origine {
+        problemes::OrigineFiches::Embarquees => None,
+        problemes::OrigineFiches::Externe { chemin, nombre } => Some(format!("Pack de fiches externe utilisé : {chemin} ({nombre} fiches)")),
+        problemes::OrigineFiches::Refusee { chemin, raison } => Some(format!("ATTENTION pack de fiches externe refusé ({chemin}) : {raison} ; fiches intégrées utilisées")),
+    };
+    if let Some(m) = message {
+        let _ = etat.moteur.journal.ecrire("problemes", &m);
+    }
+    origine
 }
 
 #[derive(Serialize)]
@@ -233,6 +251,7 @@ pub fn run() {
             historique_detail,
             journal_ouvrir,
             problemes_lister,
+            problemes_origine,
             problemes_analyser,
             diagnostiquer,
             script_secours,

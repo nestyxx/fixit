@@ -59,6 +59,13 @@ Le cœur accède au système par deux interfaces (`Systeme` pour lire, `Executeu
 6. **Tests** avec `SystemeSimule` : un cas « à risque », un « non concerné », un « corrigé » (ou « non vérifiable »).
 7. Dans le CHANGELOG, ajoutez une ligne sous **Problèmes connus ajoutés**.
 
+## Fichiers d'atelier facultatifs
+
+- `preregalages.json` : liste d'objets `id` (minuscules, chiffres, tirets), `libelle`, `description`, `actions` (identifiants du catalogue, sans paramètre ni confirmation écrite). Modèle : `crates/core/data/preregalages.json`.
+- `problemes-connus.json` : même format que les fiches intégrées ; refusé en entier s'il ne passe pas `valider_pack`.
+- Emplacements cherchés : variable `FIXIT_DONNEES_DIR`, dossier de `Fixit.exe`, `C:\ProgramData\Fixit`.
+- Un nouveau détecteur s'ajoute dans `problemes.rs` (liste `DETECTEURS` et dispatch dans `detecter`).
+
 ## Publier une version
 
 Voir [docs/releasing.md](docs/releasing.md), qui contient la liste de contrôle de publication.

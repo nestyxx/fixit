@@ -20,6 +20,8 @@ pub struct Options {
     pub silencieux: bool,
     pub simulation: bool,
     pub forcer: bool,
+    /// `--atelier` : mode atelier (Windows 11 non maintenu accepté).
+    pub atelier: bool,
     pub sans_point_restauration: bool,
     /// Paramètres des actions (`--param=nom=valeur`).
     pub params: Vec<(String, String)>,
@@ -55,6 +57,7 @@ pub fn analyser(args: &[String]) -> Result<Options, String> {
             "-l" | "--journaux" => journaux = true,
             "--simulation" => o.simulation = true,
             "--forcer" => o.forcer = true,
+            "--atelier" => o.atelier = true,
             "--sans-point-restauration" => o.sans_point_restauration = true,
             "--action" => return Err("--action attend un identifiant (ex. --action rapide.reseau)".into()),
             autre if autre.starts_with("--param=") => {
@@ -111,6 +114,7 @@ Utilisation : Fixit.exe [options]   (sans option : ouvre la fenêtre)\n\n\
   --silencieux, -Y       Aucune question (confirme les actions demandées)\n\
   --simulation           Décrit les commandes sans les lancer\n\
   --forcer               Autorise les actions refusées sur un poste géré (domaine, Entra ID)\n\
+  --atelier              Mode atelier : agit aussi sur un Windows 11 dont la version n'est plus maintenue (jamais Windows 10 ni serveur)\n\
   --sans-point-restauration  Continue même si le point de restauration est impossible\n\
   --version              Affiche la version\n\
   --aide, -H             Affiche cette aide\n\n\
@@ -156,6 +160,7 @@ pub fn lancer(moteur: &Moteur, o: &Options, annule: &AtomicBool, ecrire: &mut dy
         let mut demande = Demande::pour(id);
         demande.simulation = o.simulation;
         demande.forcer = o.forcer;
+        demande.mode_atelier = o.atelier;
         demande.sans_point_restauration = o.sans_point_restauration;
         for (k, v) in &o.params {
             demande.parametres.insert(k.clone(), v.clone());

@@ -12,4 +12,4 @@ Application Windows en français qui répare et nettoie les postes Windows 11 (2
 
 **État** : la logique est testée automatiquement ; **les réparations n'ont pas encore été exécutées sur un vrai Windows 11**.
 
-Version 2.1.2. Détail dans le [CHANGELOG](https://github.com/nestyxx/fixit/blob/main/CHANGELOG.md).
+Version 2.2.0. Détail dans le [CHANGELOG](https://github.com/nestyxx/fixit/blob/main/CHANGELOG.md).
