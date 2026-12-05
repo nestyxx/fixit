@@ -59,6 +59,16 @@ Le cœur accède au système par deux interfaces (`Systeme` pour lire, `Executeu
 6. **Tests** avec `SystemeSimule` : un cas « à risque », un « non concerné », un « corrigé » (ou « non vérifiable »).
 7. Dans le CHANGELOG, ajoutez une ligne sous **Problèmes connus ajoutés**.
 
+## Le registre `docs/catalogue.json`
+
+Ajouter ou modifier une action, un préréglage, une fiche, un paramètre, un détecteur ou une option ? Régénérer le registre lu par le skill de support à distance, puis commiter le fichier avec le reste :
+
+```powershell
+cargo run -q -p fixit-core --example exporter_contrat > docs/catalogue.json
+```
+
+`cargo test -p fixit-core` échoue tant qu'il n'est pas à jour. Voir `docs/telecommande.md`.
+
 ## Fichiers d'atelier facultatifs
 
 - `preregalages.json` : liste d'objets `id` (minuscules, chiffres, tirets), `libelle`, `description`, `actions` (identifiants du catalogue, sans paramètre ni confirmation écrite). Modèle : `crates/core/data/preregalages.json`.

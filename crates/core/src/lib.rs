@@ -8,6 +8,7 @@ pub mod action;
 pub mod catalogue;
 pub mod catalogue_atelier;
 pub mod cli;
+pub mod contrat;
 pub mod decodage;
 pub mod diagnostic;
 pub mod executeur;

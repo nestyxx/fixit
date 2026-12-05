@@ -29,6 +29,10 @@ pub struct Options {
     pub lister: bool,
     /// `--problemes` : analyse les problèmes connus (lecture seule).
     pub problemes: bool,
+    /// `--json` : sortie JSON sur la sortie standard (voir `contrat`).
+    pub json: bool,
+    /// `--origine=<texte>` : qui demande (ex. `support`) ; inscrit au journal et au JSON.
+    pub origine: Option<String>,
 }
 
 /// Y a-t-il une option de mode ligne de commande ? Sans option, l'application s'ouvre en fenêtre.
@@ -58,8 +62,16 @@ pub fn analyser(args: &[String]) -> Result<Options, String> {
             "--simulation" => o.simulation = true,
             "--forcer" => o.forcer = true,
             "--atelier" => o.atelier = true,
+            "--json" => o.json = true,
             "--sans-point-restauration" => o.sans_point_restauration = true,
             "--action" => return Err("--action attend un identifiant (ex. --action rapide.reseau)".into()),
+            autre if autre.starts_with("--origine=") => {
+                let v = &a["--origine=".len()..];
+                if !crate::contrat::origine_valide(v) {
+                    return Err("--origine attend un texte court (lettres, chiffres, point, tiret, souligné), ex. --origine=support".into());
+                }
+                o.origine = Some(v.to_string());
+            }
             autre if autre.starts_with("--param=") => {
                 let reste = &a["--param=".len()..];
                 match reste.split_once('=') {
@@ -94,6 +106,9 @@ pub fn analyser(args: &[String]) -> Result<Options, String> {
     if !o.aide && !o.version && !o.diagnostic && !o.lister && !o.problemes && o.actions.is_empty() {
         return Err("Aucune action demandée (utilisez --aide).".into());
     }
+    if o.json && !o.silencieux && !o.actions.is_empty() && !o.simulation {
+        return Err("--json avec une action demande --silencieux (aucune question n'est posée en sortie JSON).".into());
+    }
     Ok(o)
 }
 
@@ -115,6 +130,8 @@ Utilisation : Fixit.exe [options]   (sans option : ouvre la fenêtre)\n\n\
   --simulation           Décrit les commandes sans les lancer\n\
   --forcer               Autorise les actions refusées sur un poste géré (domaine, Entra ID)\n\
   --atelier              Mode atelier : agit aussi sur un Windows 11 dont la version n'est plus maintenue (jamais Windows 10 ni serveur)\n\
+  --json                 Sortie JSON (avec --lister, --diagnostic, --problemes, --version, ou une action avec --silencieux)
+  --origine=<texte>      Inscrit qui demande (ex. support) au journal et au JSON
   --sans-point-restauration  Continue même si le point de restauration est impossible\n\
   --version              Affiche la version\n\
   --aide, -H             Affiche cette aide\n\n\
@@ -133,10 +150,18 @@ pub fn lancer(moteur: &Moteur, o: &Options, annule: &AtomicBool, ecrire: &mut dy
         return codes::OK;
     }
     if o.version {
-        ecrire(&format!("Fixit {}", crate::VERSION));
+        if o.json {
+            ecrire(&crate::contrat::version().to_string());
+        } else {
+            ecrire(&format!("Fixit {}", crate::VERSION));
+        }
         return codes::OK;
     }
     if o.lister {
+        if o.json {
+            ecrire(&serde_json::to_string_pretty(&crate::contrat::catalogue(&catalogue::toutes_les_actions(), &crate::problemes::charger())).unwrap_or_default());
+            return codes::OK;
+        }
         for a in catalogue::toutes_les_actions() {
             ecrire(&format!("{:<44} {:<8} {}", a.id, format!("{:?}", a.risque).to_lowercase(), a.libelle));
         }
@@ -145,16 +170,30 @@ pub fn lancer(moteur: &Moteur, o: &Options, annule: &AtomicBool, ecrire: &mut dy
     if o.problemes {
         let fiches = crate::problemes::charger();
         let constats = crate::problemes::detecter_tout(moteur.systeme.as_ref());
-        ecrire(&crate::problemes::formater_rapport(&fiches, &constats));
+        let rapport = crate::problemes::formater_rapport(&fiches, &constats);
+        if o.json {
+            let resume = rapport.lines().next().unwrap_or_default().to_string();
+            ecrire(&crate::contrat::enveloppe(serde_json::json!({ "resume": resume, "constats": constats })).to_string());
+        } else {
+            ecrire(&rapport);
+        }
         return codes::OK;
     }
     if o.diagnostic {
         let r = crate::diagnostic::executer(moteur.systeme.as_ref());
         let (u, p) = moteur.systeme.identite();
+        if o.json {
+            let date = chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
+            ecrire(&crate::contrat::enveloppe(serde_json::json!({ "poste": p, "utilisateur": u, "date": date, "rubriques": r })).to_string());
+            return codes::OK;
+        }
         ecrire(&crate::diagnostic::formater(&r, &p, &u, &chrono::Local::now().format("%Y-%m-%d %H:%M").to_string()));
         return codes::OK;
     }
     let mut retour = codes::OK;
+    // En sortie JSON, aucune question n'est posée et rien n'est écrit avant le document final.
+    let sans_question = o.silencieux || o.json;
+    let mut resultats: Vec<serde_json::Value> = Vec::new();
     for id in &o.actions {
         let Some(action) = catalogue::trouver(id) else { return codes::OPTION_INVALIDE };
         let mut demande = Demande::pour(id);
@@ -165,12 +204,13 @@ pub fn lancer(moteur: &Moteur, o: &Options, annule: &AtomicBool, ecrire: &mut dy
         for (k, v) in &o.params {
             demande.parametres.insert(k.clone(), v.clone());
         }
-        if o.silencieux {
+        if sans_question {
             demande.confirme = true;
         } else {
             let mut question = format!("{} - {}", action.libelle, action.description);
             if let Some(a) = &action.avertissement {
-                question.push_str(&format!("\n  Attention : {a}"));
+                question.push_str(&format!("
+  Attention : {a}"));
             }
             demande.confirme = confirmer(&question);
             if !demande.confirme {
@@ -180,25 +220,46 @@ pub fn lancer(moteur: &Moteur, o: &Options, annule: &AtomicBool, ecrire: &mut dy
         }
         // Confirmation forte : en ligne de commande, elle ne peut venir que de l'utilisateur au clavier.
         if let Some(texte) = &action.confirmation_forte {
-            if o.silencieux {
-                ecrire(&format!("Refusé : « {} » demande une confirmation écrite, impossible avec --silencieux.", action.libelle));
+            if sans_question {
+                let message = format!("Refusé : « {} » demande une confirmation écrite, impossible avec --silencieux.", action.libelle);
+                if o.json {
+                    resultats.push(serde_json::json!({ "action_id": id, "libelle": action.libelle, "statut": "refuse", "code": codes::OPTION_INVALIDE, "message": message, "duree_ms": 0, "execution_id": null, "sortie": [] }));
+                } else {
+                    ecrire(&message);
+                }
                 retour = if retour == codes::OK { codes::OPTION_INVALIDE } else { retour };
                 continue;
             }
             demande.confirmation_texte = Some(if confirmer(&format!("Pour confirmer, répondez O après avoir lu : {texte}")) { texte.clone() } else { String::new() });
         }
-        let r = moteur.executer(&demande, annule, &mut |e| match e {
-            Evenement::Debut { libelle, simulation, .. } => ecrire(&format!("== {libelle}{}", if simulation { " (simulation)" } else { "" })),
-            Evenement::Etape { index, total, libelle } => ecrire(&format!("[{index}/{total}] {libelle}")),
-            Evenement::Ligne { texte } => ecrire(&texte),
-            Evenement::Fin { .. } => {}
+        let mut sortie: Vec<String> = Vec::new();
+        let r = moteur.executer(&demande, annule, &mut |e| {
+            if o.json {
+                if let Evenement::Ligne { texte } = e {
+                    sortie.push(texte);
+                }
+                return;
+            }
+            match e {
+                Evenement::Debut { libelle, simulation, .. } => ecrire(&format!("== {libelle}{}", if simulation { " (simulation)" } else { "" })),
+                Evenement::Etape { index, total, libelle } => ecrire(&format!("[{index}/{total}] {libelle}")),
+                Evenement::Ligne { texte } => ecrire(&texte),
+                Evenement::Fin { .. } => {}
+            }
         });
-        if r.statut != Statut::Refuse {
+        if o.json {
+            // Une sortie sensible (clé Wi-Fi) n'est ni journalisée ni renvoyée.
+            let sortie = if action.sortie_sensible { vec!["(sortie sensible non renvoyée)".to_string()] } else { sortie };
+            resultats.push(serde_json::json!({ "action_id": id, "libelle": action.libelle, "statut": r.statut, "code": r.code_retour, "message": r.message, "duree_ms": r.duree_ms, "execution_id": r.execution_id, "sortie": sortie }));
+        } else if r.statut != Statut::Refuse {
             ecrire(&format!("-> {}", r.message));
         }
         if r.statut != Statut::Reussi && retour == codes::OK {
             retour = r.code_retour;
         }
+    }
+    if o.json {
+        ecrire(&crate::contrat::enveloppe(serde_json::json!({ "origine": o.origine, "simulation": o.simulation, "code": retour, "resultats": resultats })).to_string());
     }
     retour
 }
@@ -257,6 +318,50 @@ mod tests {
     fn composites_existent() {
         for id in ["reparation.basique", "reparation.complete", "nettoyage.basique", "nettoyage.complet", "nettoyage.journaux-evenements"] {
             assert!(catalogue::trouver(id).is_some(), "{id}");
+        }
+    }
+
+    #[test]
+    fn json_et_origine() {
+        let o = analyser(&v(&["--lister", "--json"])).unwrap();
+        assert!(o.json && o.lister);
+        let o = analyser(&v(&["--action=rapide.reseau", "--silencieux", "--json", "--origine=support"])).unwrap();
+        assert_eq!(o.origine.as_deref(), Some("support"));
+        assert!(analyser(&v(&["--action=rapide.reseau", "--json"])).is_err(), "une action en JSON exige --silencieux");
+        assert!(analyser(&v(&["--action=rapide.reseau", "--json", "--simulation"])).is_ok());
+        assert!(analyser(&v(&["--diagnostic", "--origine=a b"])).is_err());
+    }
+
+    #[test]
+    fn sortie_json_d_une_action_en_simulation() {
+        use crate::moteur::tests::{Enregistreur, moteur_avec, systeme_ok};
+        use std::sync::Arc;
+        let (m, _d) = moteur_avec(systeme_ok(), Arc::new(Enregistreur::default()));
+        let o = analyser(&v(&["--action=rapide.reseau", "--simulation", "--json", "--origine=support"])).unwrap();
+        let mut sortie: Vec<String> = vec![];
+        let code = lancer(&m, &o, &AtomicBool::new(false), &mut |l| sortie.push(l.to_string()), &mut |_| panic!("aucune question en JSON"));
+        assert_eq!(sortie.len(), 1, "un seul document JSON, rien d'autre");
+        let j: serde_json::Value = serde_json::from_str(&sortie[0]).unwrap();
+        assert_eq!(j["code"], code);
+        assert_eq!(j["origine"], "support");
+        assert_eq!(j["simulation"], true);
+        assert_eq!(j["resultats"][0]["action_id"], "rapide.reseau");
+        assert_eq!(j["resultats"][0]["statut"], "reussi");
+        assert_eq!(j["schema"], crate::contrat::SCHEMA);
+    }
+
+    #[test]
+    fn sortie_json_version_et_catalogue() {
+        use crate::moteur::tests::{Enregistreur, moteur_avec, systeme_ok};
+        use std::sync::Arc;
+        let (m, _d) = moteur_avec(systeme_ok(), Arc::new(Enregistreur::default()));
+        for (args, cle) in [(vec!["--version", "--json"], "fixit_version"), (vec!["--lister", "--json"], "actions")] {
+            let o = analyser(&v(&args)).unwrap();
+            let mut sortie: Vec<String> = vec![];
+            lancer(&m, &o, &AtomicBool::new(false), &mut |l| sortie.push(l.to_string()), &mut |_| false);
+            let j: serde_json::Value = serde_json::from_str(&sortie.join("
+")).unwrap();
+            assert!(j.get(cle).is_some(), "{cle}");
         }
     }
 }

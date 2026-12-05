@@ -45,7 +45,7 @@ export async function demoAppel(commande: string, args?: Record<string, unknown>
   switch (commande) {
     case "infos":
       return {
-        version: "2.2.0",
+        version: "2.3.0",
         windows: { build: 26200, type_produit: 1, edition: "Professional" },
         verdict: { etat: "accepte", version: "Windows 11 25H2", avertissement: null },
         utilisateur: "technicien",

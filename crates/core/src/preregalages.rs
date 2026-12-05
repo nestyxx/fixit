@@ -81,6 +81,11 @@ pub fn actions(base: &[Action]) -> Vec<Action> {
     defs.iter().map(|p| composer(p, base)).collect()
 }
 
+/// Les préréglages intégrés à Fixit, sans lire de fichier d'atelier (catalogue du dépôt, `docs/catalogue.json`).
+pub fn actions_embarquees(base: &[Action]) -> Vec<Action> {
+    embarques().iter().map(|p| composer(p, base)).collect()
+}
+
 fn composer(p: &Prereglage, base: &[Action]) -> Action {
     let membres: Vec<&Action> = p.actions.iter().filter_map(|id| base.iter().find(|a| &a.id == id)).collect();
     let risque = membres.iter().map(|a| a.risque).max().unwrap_or(Risque::Lecture);

@@ -20,7 +20,7 @@ Fixit n'a **pas de mise à jour automatique** et ne fait aucun appel réseau pou
 5. `npx tauri build --no-bundle` produit `target\release\fixit.exe`. Vérifier : un seul fichier ; aucune DLL voisine ; le manifeste contient `requireAdministrator` ; le journal est `C:\fixit-log.txt`.
 6. Ouvrir `Fixit.exe` **sur une machine virtuelle Windows 11** : l'invite UAC apparaît, l'interface s'affiche, la simulation fonctionne. Faire la `Checklist-de-test.md`.
 7. Signer si la configuration existe ; sinon écrire en gras dans les notes : **non signé : SmartScreen peut avertir**.
-8. Publier : `python _deploy/publier_fixit.py` (ou `gh release create vX.Y.Z Fixit.exe --notes-file notes.md`). Les notes viennent de la section du CHANGELOG.
+8. Publier : `python _deploy/publier_fixit.py` (ou `gh release create vX.Y.Z Fixit.exe --notes-file notes.md`). Les notes viennent de la section du CHANGELOG. Joindre aussi `docs/catalogue.json` comme fichier `catalogue.json` (le script de publication le fait) : régénérer d'abord le registre avec `cargo run -q -p fixit-core --example exporter_contrat > docs/catalogue.json` (le test de fraîcheur échoue sinon).
 9. Si un critère n'est pas satisfait, publier une **préversion** (`vX.Y.Z-beta.1`, marquée « pre-release ») et l'expliquer dans les notes.
 10. Vérifier le lien de téléchargement direct de la dernière version.
 

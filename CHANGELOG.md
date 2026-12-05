@@ -2,6 +2,16 @@
 
 Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
+## [2.3.0] - 2026-12-05
+
+Fixit devient pilotable par une machine (skill de support à distance), sans changer l'usage en fenêtre.
+
+### Ajouté
+- **`--json`** : sortie JSON pour `--lister` (catalogue complet), `--diagnostic`, `--problemes`, `--version`, et pour le résultat d'une action lancée avec `--silencieux` (statut, code, message, durée, lignes de sortie). Aucune question n'est posée en sortie JSON ; une option invalide renvoie `{ "erreur", "code": 2 }`.
+- **`catalogue.json`** (`docs/catalogue.json`, joint à chaque version) : registre généré des actions (risque, paramètres, prérequis, étapes ; commandes exactes pour les lectures seules), des fiches, des options et des codes de retour. Un test échoue s'il n'est pas à jour ; à régénérer à chaque changement du catalogue (voir `docs/telecommande.md`).
+- **`--origine=<texte>`** : inscrit au journal et au JSON qui a demandé l'opération (par exemple `support`).
+- `docs/telecommande.md` : le contrat et les règles d'usage pour un skill.
+
 ## [2.2.0] - 2026-12-05
 
 Fonctions d'atelier issues de la rétrospective (`docs/retrospective-et-pistes.md`).

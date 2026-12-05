@@ -327,7 +327,11 @@ pub fn executer_console(args: &[String]) -> i32 {
     let options = match cli::analyser(args) {
         Ok(o) => o,
         Err(e) => {
-            let _ = writeln!(sortie, "{e}\nUtilisez --aide pour la liste des options.");
+            if args.iter().any(|a| a.eq_ignore_ascii_case("--json")) {
+                let _ = writeln!(sortie, "{}", fixit_core::contrat::erreur(&e, codes::OPTION_INVALIDE));
+            } else {
+                let _ = writeln!(sortie, "{e}\nUtilisez --aide pour la liste des options.");
+            }
             return codes::OPTION_INVALIDE;
         }
     };
@@ -335,6 +339,9 @@ pub fn executer_console(args: &[String]) -> i32 {
     let agit = !options.aide && !options.version;
     if agit {
         moteur.journaliser_demarrage(&args.join(" "));
+        if let Some(o) = &options.origine {
+            let _ = moteur.journal.ecrire("fixit", &format!("Origine de la demande : {o}"));
+        }
     }
     let annule = AtomicBool::new(false);
     let sortie = Mutex::new(sortie);

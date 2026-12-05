@@ -451,7 +451,7 @@ pub(crate) mod tests {
             .avec_variable("ProgramData", "C:\\ProgramData")
     }
 
-    fn moteur_avec(systeme: SystemeSimule, exec: Arc<Enregistreur>) -> (Moteur, tempfile::TempDir) {
+    pub(crate) fn moteur_avec(systeme: SystemeSimule, exec: Arc<Enregistreur>) -> (Moteur, tempfile::TempDir) {
         let d = tempfile::tempdir().unwrap();
         let j = Arc::new(Journal::nouveau(d.path().join("fixit-log.txt"), "u", "p"));
         let h = Arc::new(Historique::nouveau(d.path().join("historique.jsonl")));
