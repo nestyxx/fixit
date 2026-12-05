@@ -1,0 +1,58 @@
+# Fixit : instructions pour Claude Code
+
+Fixit est une application Windows 11 en **français** (Tauri 2, Rust édition 2024, React 19, TypeScript, Tailwind 4) qui répare, nettoie et optimise un poste. Elle est livrée en un seul `Fixit.exe`, qui demande les droits administrateur par son manifeste. Lire aussi `README.md`, `CONTRIBUTING.md` et `docs/releasing.md`.
+
+## Règles absolues
+
+- **Ne jamais lancer de vraie réparation, de vrai nettoyage ni d'action d'optimisation sur la machine de développement.** Utiliser `--simulation`, les tests automatiques, ou le poste de test de l'atelier (demander son accès au propriétaire du dépôt, ne jamais écrire d'adresse, de clé ni de mot de passe dans le dépôt).
+- **Aucune action destructive dans les tests automatiques** : tout passe par `SystemeSimule` et `ExecuteurSimulation`.
+- **Aucun secret** (mot de passe, clé Wi-Fi, jeton, nom de client) dans le journal, l'historique, les fiches, les captures ou les commits.
+- Windows Update n'est jamais bloqué, Defender et le pare-feu ne sont jamais coupés, les services critiques ne sont jamais désactivés.
+- Tout texte visible est en français correct, avec accents.
+- Pas de `git push --force` sur `main`, pas de réécriture d'historique, pas de suppression de branche ou de release. Travailler sur une branche et ouvrir une pull request.
+
+## Commandes
+
+```powershell
+npm install
+npm run web                      # interface seule dans un navigateur ; /?demo pour des données fictives
+npm test                         # vitest
+npx tsc --noEmit                 # typage
+cargo test -p fixit-core         # logique (106 tests)
+cargo clippy -p fixit-core --all-targets
+npm run tauri build -- --no-bundle   # target\release\fixit.exe
+```
+
+`npm run dev` exige un terminal administrateur. Les exécutables de test de la coque `src-tauri` sont désactivés (le manifeste administrateur empêche de les lancer) : toute la logique testable est dans `crates/core`.
+
+## Architecture
+
+- `crates/core` : logique pure. `catalogue.rs` (actions, données), `action.rs`, `moteur.rs` (garde-fous dans l'ordre : journal, paramètres, version de Windows code 6, droits admin 5, poste géré 4, confirmation, prérequis, point de restauration 3, commandes), `executeur.rs`, `problemes.rs` (fiches et détecteurs), `secours.rs` (scripts WinRE), `cli.rs`, `diagnostic.rs`, `decodage.rs`.
+- Le cœur lit le système par `Systeme` et agit par `Executeur` ; chacun a une version réelle et une version simulée pour les tests.
+- Une action est une **donnée** (identifiant, libellé, risque, commandes, paramètres), pas du code.
+- `crates/core/data/versions-windows.json` et `problemes-connus.json` : règles de versions et fiches, embarquées dans l'exe.
+- `src-tauri` : coque (commandes Tauri, mode console, manifeste). `src` : interface ; `demo.ts` + `demo-donnees.json` servent le mode démonstration (dev uniquement). Après avoir changé le catalogue ou les fiches, régénérer : `cargo run -q -p fixit-core --example exporter_catalogue > src/demo-donnees.json`.
+- Codes de retour de la ligne de commande : 0 réussi, 1 étape en échec, 2 option invalide, 3 point de restauration impossible, 4 poste géré, 5 droits administrateur manquants, 6 Windows non pris en charge. L'exe est une application graphique : pour lire le code, `Start-Process -Wait -PassThru`.
+- Variables de test : `FIXIT_ALLOW_UNSUPPORTED_OS=1`, `FIXIT_SKIP_RESTORE_POINT=1`, `FIXIT_SECOURS_SIMULATION=1` (scripts de secours).
+
+## Ajouter ou modifier
+
+- **Une action** : l'ajouter dans `catalogue.rs` avec son niveau de risque, un retour arrière si elle change l'état du poste, et `.tolere()` seulement sur les étapes dont l'échec est normal. Une action à paramètres se lance par `--param=nom=valeur` (l'identifiant du paramètre est celui d'`avec_parametre`).
+- **Un problème connu** : une fiche dans `problemes-connus.json` (statut `confirme`, `non_confirme` ou `resolu`, KB d'origine `kb_declencheur`, KB de correction `kb_correctif`, sources avec date de consultation), un détecteur (`kb` suffit souvent, sinon une fonction dans `problemes.rs`), des corrections qui existent dans le catalogue, et un test. Ne jamais présenter comme confirmé ce qui ne vient pas de Microsoft ; une fiche fondée sur un résumé de page le dit.
+- Détection en lecture seule uniquement (le test `la_detection_ne_lance_que_des_lectures` le vérifie).
+
+## Pièges connus
+
+- Dans les chaînes Rust contenant des chemins Windows, doubler les barres obliques inverses ou utiliser `r#"..."#`. Vérifier à la compilation.
+- La sortie des outils Windows est en UTF-8, cp850 ou cp1252 (`chkdsk`) ; voir `decodage.rs`.
+- `UsoClient` renvoie parfois un code d'erreur sans gravité. `netsh`, `reg` et `sc` écrivent en cp850.
+- `start` (programmes à ouvrir) peut rester bloqué sur une boîte de dialogue si le programme est absent : l'exécuteur limite l'attente à 15 s.
+- Le niveau de risque `Moyen` et au-delà exige une confirmation ; certaines actions demandent un point de restauration (`avec_point_restauration`).
+
+## Livrer
+
+Version cohérente dans `package.json`, `Cargo.toml` (workspace), `src-tauri/tauri.conf.json` et `package-lock.json`. Mettre à jour `CHANGELOG.md` (français, avec une section « Corrigé » et « Problèmes connus ajoutés » quand c'est le cas). Vérifier `npx tsc --noEmit`, `npm test`, `cargo test -p fixit-core`, clippy, puis construire l'exe. La publication (asset `Fixit.exe`, nom stable, non signé tant qu'aucune signature n'est configurée) est décrite dans `docs/releasing.md` ; elle se fait par le propriétaire du dépôt ou sur sa demande explicite.
+
+## Style
+
+Commits en français, à l'impératif ou au passé simple et factuels. Pas de dépendance ajoutée sans raison ; aucune dépendance à un service en ligne (l'application ne fait aucun appel réseau de mise à jour).
