@@ -113,6 +113,7 @@ Tout est écrit dans **`C:\fixit-log.txt`** (rotation à 10 Mo vers `fixit-log.o
 - [Analyse des fonctionnalités](docs/wiki/Analyse-fonctionnalites.md)
 - [Checklist de test](docs/wiki/Checklist-de-test.md)
 - [Guide d'utilisation](docs/wiki/Guide-d-utilisation.md)
+- [Rétrospective et pistes d'amélioration](docs/retrospective-et-pistes.md)
 - [Publier une version](docs/releasing.md) · [Contribuer](CONTRIBUTING.md) · [Sécurité](SECURITY.md) · [Licences tierces](THIRD-PARTY-NOTICES.md)
 
 Les anciens scripts Batch sont conservés dans [`legacy/`](legacy/) jusqu'à validation complète de la parité.
