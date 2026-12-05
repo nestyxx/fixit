@@ -16,12 +16,12 @@ const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const maintenant = Math.floor(Date.now() / 1000);
 const HISTORIQUE: Execution[] = [
-  { id: 8, debut: maintenant - 600, action_id: "reparation.basique", libelle: "Réparation basique", statut: "reussi", code: 0, duree_ms: 412_000, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.0.0", sortie: "[1/4] Vérification des fichiers système\nSFC : aucune violation d'intégrité.\n[2/4] DISM CheckHealth\nAucune altération détectée.\n[3/4] chkdsk /scan\nWindows a analysé le système de fichiers : aucun problème.\n[4/4] Réinitialisation du cache DNS\nLe cache de résolution DNS a été vidé." },
-  { id: 7, debut: maintenant - 3_600, action_id: "nettoyage.basique", libelle: "Nettoyage basique", statut: "reussi", code: 0, duree_ms: 38_000, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.0.0", sortie: "Dossiers temporaires vidés : 1 842 fichiers.\nCorbeille vidée." },
-  { id: 6, debut: maintenant - 7_200, action_id: "optimisation.debloat", libelle: "Retirer les applications préinstallées", statut: "refuse", code: 4, duree_ms: 12, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.0.0", sortie: "Refusé : ce poste est géré (domaine). Utilisez --forcer si vous savez ce que vous faites." },
-  { id: 5, debut: maintenant - 86_400, action_id: "rapide.reseau", libelle: "Réparer le réseau", statut: "reussi", code: 0, duree_ms: 9_000, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.0.0", sortie: "Winsock réinitialisé.\nPile TCP/IP réinitialisée.\nUn redémarrage est conseillé." },
-  { id: 4, debut: maintenant - 90_000, action_id: "reparation.windows-update", libelle: "Réinitialiser Windows Update", statut: "echec", code: 1, duree_ms: 61_000, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.0.0", sortie: "Arrêt du service wuauserv…\nÉchec : accès refusé sur SoftwareDistribution\\Download." },
-  { id: 3, debut: maintenant - 172_800, action_id: "nettoyage.complet", libelle: "Nettoyage complet", statut: "reussi", code: 0, duree_ms: 96_000, simulation: true, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.0.0", sortie: "[SIMULATION] aucune commande exécutée." },
+  { id: 8, debut: maintenant - 600, action_id: "reparation.basique", libelle: "Réparation basique", statut: "reussi", code: 0, duree_ms: 412_000, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.1.0", sortie: "[1/4] Vérification des fichiers système\nSFC : aucune violation d'intégrité.\n[2/4] DISM CheckHealth\nAucune altération détectée.\n[3/4] chkdsk /scan\nWindows a analysé le système de fichiers : aucun problème.\n[4/4] Réinitialisation du cache DNS\nLe cache de résolution DNS a été vidé." },
+  { id: 7, debut: maintenant - 3_600, action_id: "nettoyage.basique", libelle: "Nettoyage basique", statut: "reussi", code: 0, duree_ms: 38_000, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.1.0", sortie: "Dossiers temporaires vidés : 1 842 fichiers.\nCorbeille vidée." },
+  { id: 6, debut: maintenant - 7_200, action_id: "optimisation.debloat", libelle: "Retirer les applications préinstallées", statut: "refuse", code: 4, duree_ms: 12, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.1.0", sortie: "Refusé : ce poste est géré (domaine). Utilisez --forcer si vous savez ce que vous faites." },
+  { id: 5, debut: maintenant - 86_400, action_id: "rapide.reseau", libelle: "Réparer le réseau", statut: "reussi", code: 0, duree_ms: 9_000, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.1.0", sortie: "Winsock réinitialisé.\nPile TCP/IP réinitialisée.\nUn redémarrage est conseillé." },
+  { id: 4, debut: maintenant - 90_000, action_id: "reparation.windows-update", libelle: "Réinitialiser Windows Update", statut: "echec", code: 1, duree_ms: 61_000, simulation: false, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.1.0", sortie: "Arrêt du service wuauserv…\nÉchec : accès refusé sur SoftwareDistribution\\Download." },
+  { id: 3, debut: maintenant - 172_800, action_id: "nettoyage.complet", libelle: "Nettoyage complet", statut: "reussi", code: 0, duree_ms: 96_000, simulation: true, utilisateur: "technicien@PC-ATELIER-01", version_fixit: "2.1.0", sortie: "[SIMULATION] aucune commande exécutée." },
 ];
 
 const RUBRIQUES = [
@@ -45,7 +45,7 @@ export async function demoAppel(commande: string, args?: Record<string, unknown>
   switch (commande) {
     case "infos":
       return {
-        version: "2.0.0",
+        version: "2.1.0",
         windows: { build: 26200, type_produit: 1, edition: "Professional" },
         verdict: { etat: "accepte", version: "Windows 11 25H2", avertissement: null },
         utilisateur: "technicien",
@@ -65,10 +65,11 @@ export async function demoAppel(commande: string, args?: Record<string, unknown>
       return {
         constats: [
           { id: "windows-ne-demarre-plus", etat: "non_concerne", resume: "Aucun signe de ce problème sur ce poste (pilote PxHlpa64.sys et rapport de Réparation automatique).", details: ["PxHlpa64.sys : le pilote n'est pas installé."] },
-          { id: "ecran-noir-apres-connexion", etat: "non_concerne", resume: "La mise à jour à l'origine du problème n'est pas installée : poste probablement non concerné.", details: [] },
+          { id: "maj-0x800f0922-partition-efi", etat: "non_concerne", resume: "Aucun échec 0x800f0922 récent dans le journal Windows Update.", details: [] },
+          { id: "ecran-noir-apres-connexion", etat: "corrige", resume: "Le correctif KB5127648 est installé : le problème est corrigé sur ce poste.", details: [] },
           { id: "audio-usb-code-10", etat: "a_risque", resume: "Un périphérique est en erreur « Code 10 » (ne peut pas démarrer).", details: ["Périphérique : Casque USB | code 10 | MEDIA"] },
         ],
-        rapport: "Problèmes connus : 1 à risque, 2 non concernés.",
+        rapport: "Problèmes connus : 1 à risque, 1 corrigé, 2 non concernés.",
       } satisfies Analyse;
     case "diagnostiquer":
       return { rubriques: RUBRIQUES, texte: RUBRIQUES.map((r) => `== ${r.titre} ==\n${r.texte}`).join("\n\n") } satisfies Diagnostic;

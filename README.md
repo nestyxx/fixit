@@ -4,14 +4,14 @@
 
 ![Licence MIT](https://img.shields.io/badge/licence-MIT-green)
 ![Windows 11 25H2 et plus](https://img.shields.io/badge/Windows-11%2025H2%2B-blue)
-![Version 2.0.0](https://img.shields.io/badge/version-2.0.0-informational)
+![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-informational)
 [![Offrir un café sur Ko-fi](https://img.shields.io/badge/Ko--fi-offrir%20un%20caf%C3%A9-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/nestyx)
 
 Fixit est une application Windows en français qui lance les réparations et les nettoyages courants d'un poste, avec des garde-fous : point de restauration, confirmation, journal complet, mode simulation.
 
 **[Télécharger Fixit.exe](https://github.com/nestyxx/fixit/releases/latest/download/Fixit.exe)** : un seul fichier, sans installation.
 
-> **Version 2.0.0.** Fixit est écrit en Rust (Tauri), sur le modèle de [MailBridge](https://github.com/nestyxx/mailbridge). La logique est testée automatiquement, mais **les réparations n'ont pas encore été exécutées sur un vrai Windows 11** : suivez la [checklist de test](docs/wiki/Checklist-de-test.md) sur une machine virtuelle avant tout usage sur un poste important.
+> **Version 2.1.0.** Fixit est écrit en Rust (Tauri), sur le modèle de [MailBridge](https://github.com/nestyxx/mailbridge). Les réparations, nettoyages et optimisations ont été **exécutés en réel, en ligne de commande, sur un poste Windows 11 24H2 d'atelier** (compte rendu dans le [journal de test](docs/journal-de-nuit.md)). Restent à valider : l'interface graphique au clic, la conversion MBR vers GPT, Microsoft 365, PowerToys et les scripts de secours WinRE. Sur un poste important, commencez par la **simulation**.
 
 ## Utiliser Fixit
 
@@ -60,7 +60,7 @@ Les builds plus récentes sont acceptées. Sur un poste géré (domaine, Entra I
 | Optimisation | services superflus (liste courte), télémétrie, applications préinstallées, OneDrive et Office en options séparées avec avertissement ; **Windows Update n'est jamais bloqué** |
 | Réparations rapides | réseau, Microsoft Store, impression, cache des icônes, heure, WMI, `chkdsk /scan`, signatures Defender |
 | Outils | informations système, DNS et Wi-Fi, tâches planifiées, MBR vers GPT (confirmation renforcée), 21 raccourcis vers les outils Windows |
-| Problèmes connus | pannes documentées après des mises à jour, détection en lecture seule, corrections réversibles, script de secours pour un poste qui ne démarre plus |
+| Problèmes connus | 9 pannes documentées par Microsoft après des mises à jour de Windows 11 (démarrage impossible, erreur 0x800f0922, écran noir, audio USB, Bureau à distance…) ; détection en lecture seule par comparaison des KB installées, corrections réversibles, scripts de secours pour un poste qui ne démarre plus |
 | Historique | toutes les actions, filtre, détail, export, accès au fichier journal |
 
 Le détail, commande par commande, est dans l'[analyse des fonctionnalités](docs/wiki/Analyse-fonctionnalites.md).
@@ -103,7 +103,8 @@ Tout est écrit dans **`C:\fixit-log.txt`** (rotation à 10 Mo vers `fixit-log.o
 ## Limites
 
 - Windows 11 uniquement, version maintenue (voir plus haut).
-- Les commandes système n'ont pas encore été validées sur une machine réelle ; c'est la première chose à faire avec la checklist.
+- Les commandes système ont été validées en réel sur un seul poste (Windows 11 24H2) ; la [checklist de test](docs/wiki/Checklist-de-test.md) sert à les rejouer ailleurs.
+- `Fixit.exe` n'est pas signé : SmartScreen peut avertir au premier lancement.
 - Le poste qui ne démarre plus se traite hors de l'application : Fixit génère un script `.cmd` à lancer depuis l'environnement de récupération.
 - Pas de mise à jour automatique, par choix.
 
