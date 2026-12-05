@@ -66,7 +66,7 @@ npm run tauri build -- --no-bundle   # target\release\fixit.exe
 
 ## Livrer
 
-Version cohérente dans `package.json`, `Cargo.toml` (workspace), `src-tauri/tauri.conf.json` et `package-lock.json`. Mettre à jour `CHANGELOG.md` (français, avec une section « Corrigé » et « Problèmes connus ajoutés » quand c'est le cas). Vérifier `npx tsc --noEmit`, `npm test`, `cargo test -p fixit-core`, clippy, puis construire l'exe. La publication (asset `Fixit.exe`, nom stable, non signé tant qu'aucune signature n'est configurée) est décrite dans `docs/releasing.md` ; elle se fait sur demande explicite de la personne (voir « Mode de travail »).
+Version cohérente dans `package.json`, `Cargo.toml` (workspace), `src-tauri/tauri.conf.json` et `package-lock.json`. Mettre à jour `CHANGELOG.md` (français, avec une section « Corrigé » et « Problèmes connus ajoutés » quand c'est le cas). Vérifier `npx tsc --noEmit`, `npm test`, `cargo test -p fixit-core`, clippy, puis construire l'exe. La publication (asset `Fixit.exe`, nom stable, signé par `scripts/signer.ps1` quand la configuration existe) est décrite dans `docs/releasing.md` ; elle se fait sur demande explicite de la personne (voir « Mode de travail »).
 
 ## Style
 

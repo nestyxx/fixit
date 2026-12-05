@@ -2,6 +2,14 @@
 
 Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
+## [2.1.1] - 2026-12-05
+
+### Ajouté
+- **`Fixit.exe` est signé** (Azure Artifact Signing) : SmartScreen n'avertit plus d'un éditeur inconnu une fois la réputation du certificat établie.
+- Captures du README refaites (écran « Problèmes connus » avec les 9 fiches), README à jour, `CLAUDE.md` décrivant le mode de travail à trois.
+
+Aucun changement de comportement par rapport à la 2.1.0.
+
 ## [2.1.0] - 2026-12-05
 
 Première version testée sur un vrai poste Windows 11 (atelier, 24H2 build 26100.9711, en SSH) : plus de 60 actions exécutées en réel, sans la restauration complète ni les actions irréversibles.
