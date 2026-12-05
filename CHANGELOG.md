@@ -2,6 +2,11 @@
 
 Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
+## [Non publié]
+
+### Modifié
+- Captures d'écran du README refaites en mode démonstration, avec la nouvelle icône et la version 2.3.1.
+
 ## [2.3.1] - 2026-12-05
 
 Nouvelle icône, rangement du dépôt ; aucun changement de comportement.
