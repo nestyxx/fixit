@@ -218,11 +218,12 @@ pub fn toutes_les_actions() -> Vec<Action> {
     a.push(
         Action::nouvelle(
             "reparation.disque-planifie", Reparation, "Disque", "Planifier une vérification complète du disque", "chkdsk /F /R planifié au prochain redémarrage.", Moyen,
-            vec![Commande::exe_avec_entree("Planification de chkdsk /F /R sur le lecteur système", "chkdsk", &["{systemdrive}", "/F", "/R"], "Y\nO\n")],
+            vec![Commande::ps("Planification de chkdsk /F /R sur le lecteur système", r#"$r = if ((Get-UICulture).TwoLetterISOLanguageName -eq 'fr') { 'O' } else { 'Y' }; $o = ($r | chkdsk $env:SystemDrive /F /R 2>&1 | Out-String); Write-Output $o; if ($o -match 'prochain|next') { exit 0 } else { exit 1 }"#)],
         )
         .avertit("Le disque système sera vérifié au prochain redémarrage, ce qui peut durer plusieurs heures. Enregistrez vos travaux : Fixit ne redémarre pas le poste (voir Outils pour planifier un redémarrage annulable).")
         .redemarrage(),
     );
+    a.push(Action::nouvelle("reparation.disque-planifie-annuler", Reparation, "Disque", "Annuler la vérification du disque planifiée", "chkntfs /d : retire la vérification planifiée au prochain redémarrage (retour arrière).", Faible, vec![Commande::exe("Annulation de la vérification planifiée", "chkntfs", &["/d"])]));
     a.push(Action::nouvelle("reparation.disque-optimiser", Reparation, "Disque", "Optimiser le disque système", "TRIM sur SSD, défragmentation sur HDD.", Faible, vec![optimiser_disque()]));
     a.push(
         Action::nouvelle("reparation.maj-reinitialiser", Reparation, "Windows Update", "Réparer Windows Update", "Réinitialise les composants Windows Update et retire les blocages posés par d'anciennes versions de Fixit.", Moyen, reinitialiser_windows_update())
@@ -233,9 +234,9 @@ pub fn toutes_les_actions() -> Vec<Action> {
         "reparation.maj-forcer", Reparation, "Windows Update", "Forcer la recherche de mises à jour", "UsoClient StartScan, StartDownload, StartInstall (wuauclt ne fonctionne plus sous Windows 11).", Faible,
         vec![
             Commande::exe("Recherche des mises à jour", "UsoClient", &["StartScan"]),
-            Commande::exe("Téléchargement", "UsoClient", &["StartDownload"]),
-            Commande::exe("Installation", "UsoClient", &["StartInstall"]),
-            Commande::info("Les mises à jour s'exécutent en arrière-plan et peuvent prendre du temps."),
+            Commande::exe("Téléchargement", "UsoClient", &["StartDownload"]).tolere(),
+            Commande::exe("Installation", "UsoClient", &["StartInstall"]).tolere(),
+            Commande::info("UsoClient lance les étapes en arrière-plan et renvoie parfois un code d'erreur quand il n'y a rien à télécharger : suivez le résultat dans Paramètres > Windows Update."),
         ],
     ));
 

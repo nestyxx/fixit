@@ -261,7 +261,20 @@ impl Executeur for ExecuteurReel {
                 sans_fenetre(&mut c);
                 match c.spawn() {
                     Ok(mut e) => {
-                        let code = e.wait().ok().and_then(|s| s.code()).unwrap_or(-1);
+                        // `start` rend la main aussitôt ; si le programme est introuvable, Windows peut afficher une
+                        // boîte de dialogue que personne ne ferme (session sans bureau) : on n'attend pas plus de 15 s.
+                        let debut = std::time::Instant::now();
+                        let code = loop {
+                            match e.try_wait() {
+                                Ok(Some(s)) => break s.code().unwrap_or(-1),
+                                Ok(None) if debut.elapsed() < std::time::Duration::from_secs(15) => std::thread::sleep(std::time::Duration::from_millis(100)),
+                                _ => {
+                                    let _ = e.kill();
+                                    sortie(&format!("{programme} n'a pas répondu en 15 s (programme introuvable ou boîte de dialogue en attente)."));
+                                    break -1;
+                                }
+                            }
+                        };
                         if code != 0 {
                             sortie(&format!("{programme} n'a pas pu être ouvert (code {code})."));
                         } else {

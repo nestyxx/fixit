@@ -23,6 +23,9 @@ Première version testée sur un vrai poste Windows 11 (atelier, 24H2 build 2610
 - « Resynchroniser l'heure » annonçait « Terminé » malgré un échec de `w32tm`.
 - Dates du diagnostic au format américain : format français.
 - « Lister les réseaux Wi-Fi » ne remonte plus d'échec sur un poste sans carte Wi-Fi.
+- « Planifier une vérification complète du disque » échouait (code 3) : la réponse à la question de `chkdsk` dépend maintenant de la langue de Windows, et le retour arrière « Annuler la vérification du disque planifiée » (`chkntfs /d`) est ajouté.
+- « Forcer la recherche de mises à jour » : le code d'erreur de `UsoClient` quand il n'y a rien à télécharger n'est plus compté comme un échec.
+- Les actions qui ouvrent un programme (Chrome, Edge, outil de suppression de logiciels malveillants) ne restent plus bloquées si le programme est introuvable : 15 secondes au plus, puis un message clair.
 
 ## [2.0.0] - 2026-12-04
 

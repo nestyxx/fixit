@@ -1,4 +1,15 @@
-# Journal de nuit - Fixit 2.0.0
+# Journal de nuit - Fixit 2.0.0 puis 2.1.0
+
+## Campagne de test sur poste réel (2026-12-05, version 2.1.0)
+
+Poste d'atelier DEV8 (Windows 11 Pro 24H2, build 26100.9711, machine physique), piloté en SSH ; l'interface graphique a été vérifiée par capture d'écran, sans clic.
+
+- **Exécuté en réel, code 0** : réparation (sfc, DISM analyse et restauration en 54 minutes, `chkdsk /scan`, optimisation du disque, réinitialisation de Windows Update), nettoyages (temporaires, corbeille, récents, Defender, cache de mises à jour, Delivery Optimization, composants, rapports d'erreurs, journaux d'événements avec sauvegarde `.evtx`), optimisation (services, télémétrie, débloat, OneDrive, UAC, menu contextuel, politique d'exécution, SmartScreen, visionneuse, GodMode), outils (DNS changé puis remis, cartes réseau, disques, redémarrage 60 s puis annulation, planification de chkdsk puis annulation).
+- **Non exécuté volontairement** : installation de PowerToys et de Microsoft 365, désinstallation d'Office, conversion MBR vers GPT, mise à jour winget de toutes les applications, outils Wi-Fi (poste sans carte Wi-Fi), ouverture de Chrome (absent), scripts de secours WinRE en réel (testés en simulation uniquement).
+- **Défauts trouvés et corrigés dans la 2.1.0** : voir le CHANGELOG (paramètres en ligne de commande, accents de `chkdsk`, `catroot2`, heure, dates, planification de chkdsk, `UsoClient`, programmes introuvables).
+- **Restes connus** : `chkdsk /scan` écrit beaucoup de lignes de progression ; l'outil de suppression de logiciels malveillants ne s'ouvre pas dans une session SSH (pas de bureau), à vérifier à la main.
+- **Retours à l'état initial sur DEV8** : DNS statiques d'origine (1.1.1.1 et 9.9.9.9) remis ; vérification de disque planifiée annulée ; services restaurés par l'action prévue ; l'état du débloat, de OneDrive et des journaux d'événements n'est pas annulable (journaux sauvegardés dans `C:\ProgramData\Fixit\sauvegardes`).
+
 
 ## Rapport final (2026-12-04)
 
