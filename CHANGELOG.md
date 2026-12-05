@@ -2,6 +2,12 @@
 
 Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
+## [Non publié]
+
+### Modifié
+- README refondu sur le modèle de MailBridge (icône, badges, « Pourquoi », « Sécurité », « Dépannage », « Limites connues », organisation du dépôt) ; l'encadré « non signé » périmé est retiré.
+- Rangement du dépôt : le dossier vide `data/` est archivé hors suivi dans `_archives/`, qui est ignoré par git.
+
 ## [2.3.0] - 2026-12-05
 
 Fixit devient pilotable par une machine (skill de support à distance), sans changer l'usage en fenêtre.

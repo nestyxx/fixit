@@ -9,3 +9,4 @@ src-tauri/gen
 *.pfx
 _deploy/
 _secrets/
+_archives/
