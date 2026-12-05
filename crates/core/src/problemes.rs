@@ -294,7 +294,8 @@ fn detecter_canal_securise(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
 
 /// Échecs de Windows Update 0x800f0922 dans le journal (lecture seule).
 fn detecter_wu_0x800f0922(fiche: &Fiche, systeme: &dyn Systeme) -> Constat {
-    let r = systeme.powershell("Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-WindowsUpdateClient'; Id=20} -MaxEvents 200 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match '0x800f0922' } | Select-Object -First 3 | ForEach-Object { $_.TimeCreated.ToString('dd/MM/yyyy HH:mm') + ' ' + ($_.Message -split \"`n\")[0] }");
+    let r = systeme.powershell("Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-WindowsUpdateClient'; Id=20} -MaxEvents 200 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match '0x800f0922' } | Select-Object -First 3 | ForEach-Object { $_.TimeCreated.ToString('dd/MM/yyyy HH:mm') + ' ' + ($_.Message -split \"`n\")[0] }; exit 0");
+    // Un journal vide (effacé, poste neuf) n'est pas une erreur : « aucun événement » fait échouer Get-WinEvent.
     if r.code != 0 {
         return Constat::nouveau(&fiche.id, Etat::NonVerifiable, "Le journal Windows Update est illisible.", vec![]);
     }

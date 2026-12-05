@@ -88,7 +88,7 @@ body { margin: 0; overflow: hidden; font-family: var(--font-sans); background: v
 .pastille-nav { margin-left: auto; min-width: 1.25rem; border-radius: 9999px; padding: 0 0.375rem; text-align: center; font-size: 11px; font-weight: 600; line-height: 1.25rem; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--accent, var(--color-brand)) 62%, var(--mix-fg)); background: color-mix(in srgb, var(--accent, var(--color-brand)) 12%, var(--color-white)); }
 
 /* Page header: sticky, title in Space Grotesk with a short rule in the module colour, actions on the right. */
-.entete-page { position: sticky; top: 0; z-index: 20; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; height: var(--titre-h); padding: 1rem 0 0.625rem; background: var(--color-white); }
+.entete-page { position: sticky; top: 0; z-index: 20; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; height: var(--titre-h); padding: 1rem 0 0.625rem; margin-bottom: 0.875rem; background: var(--color-white); box-shadow: 0 0.875rem 0 var(--color-white); }
 .entete-page h2 { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; color: var(--color-ink); }
 .entete-page::after { content: ""; position: absolute; left: 0; bottom: 0; width: 2.5rem; height: 2px; border-radius: 1px; background: var(--accent, var(--color-ink)); }
 
