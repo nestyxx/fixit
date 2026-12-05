@@ -2,6 +2,16 @@
 
 Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` du 11/10/2024 (`fixit.bat` 2.2.1, `packet_handler.bat` 1.1.4).
 
+## [2.1.2] - 2026-12-05
+
+Corrections issues des premiers tests visuels sur un poste Windows 11 24H2.
+
+### Corrigé
+- Les champs de recherche et de filtre ne sont plus collés au filet sous le titre de chaque écran.
+- Diagnostic : la rubrique Windows Defender n'affiche plus d'erreur PowerShell quand Defender est inactif ou remplacé par un autre antivirus ; elle indique l'antivirus déclaré à Windows.
+- Diagnostic : les tailles (disques, mémoire) utilisent la virgule décimale française.
+- Problèmes connus : un journal Windows Update vide (effacé, poste neuf) n'est plus signalé « illisible » pour la fiche 0x800f0922.
+
 ## [2.1.1] - 2026-12-05
 
 ### Ajouté

@@ -4,14 +4,14 @@
 
 ![Licence MIT](https://img.shields.io/badge/licence-MIT-green)
 ![Windows 11 25H2 et plus](https://img.shields.io/badge/Windows-11%2025H2%2B-blue)
-![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-informational)
+![Version 2.1.2](https://img.shields.io/badge/version-2.1.2-informational)
 [![Offrir un café sur Ko-fi](https://img.shields.io/badge/Ko--fi-offrir%20un%20caf%C3%A9-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/nestyx)
 
 Fixit est une application Windows en français qui lance les réparations et les nettoyages courants d'un poste, avec des garde-fous : point de restauration, confirmation, journal complet, mode simulation.
 
 **[Télécharger Fixit.exe](https://github.com/nestyxx/fixit/releases/latest/download/Fixit.exe)** : un seul fichier, sans installation.
 
-> **Version 2.1.0.** Fixit est écrit en Rust (Tauri), sur le modèle de [MailBridge](https://github.com/nestyxx/mailbridge). Les réparations, nettoyages et optimisations ont été **exécutés en réel, en ligne de commande, sur un poste Windows 11 24H2 d'atelier** (compte rendu dans le [journal de test](docs/journal-de-nuit.md)). Restent à valider : l'interface graphique au clic, la conversion MBR vers GPT, Microsoft 365, PowerToys et les scripts de secours WinRE. Sur un poste important, commencez par la **simulation**.
+> **Version 2.1.2.** Fixit est écrit en Rust (Tauri), sur le modèle de [MailBridge](https://github.com/nestyxx/mailbridge). Les réparations, nettoyages et optimisations ont été **exécutés en réel, en ligne de commande, sur un poste Windows 11 24H2 d'atelier** (compte rendu dans le [journal de test](docs/journal-de-nuit.md)). L'interface graphique a été parcourue à la main sur ce même poste. Restent à valider : la conversion MBR vers GPT, Microsoft 365, PowerToys et les scripts de secours WinRE. Sur un poste important, commencez par la **simulation**.
 
 ## Utiliser Fixit
 
