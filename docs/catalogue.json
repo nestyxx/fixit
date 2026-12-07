@@ -3963,7 +3963,7 @@
       ]
     }
   ],
-  "fixit_version": "2.3.1",
+  "fixit_version": "2.3.2",
   "lisez_moi": "Fichier généré : cargo run -q -p fixit-core --example exporter_contrat > docs/catalogue.json. Ne pas modifier à la main. Voir docs/telecommande.md.",
   "options": [
     {
