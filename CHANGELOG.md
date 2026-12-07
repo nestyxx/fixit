@@ -4,6 +4,9 @@ Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` d
 
 ## [Non publié]
 
+### Corrigé
+- **Ouverture des programmes** : toutes les actions qui ouvrent un programme (navigateurs sans extensions, outils Windows, Nettoyage de disque, page du Microsoft Store…) affichaient « Impossible de trouver '\\' ». Le titre vide de `start` était mal transmis à `cmd` ; la ligne de commande est maintenant écrite telle quelle, avec un test.
+
 ### Modifié
 - Captures d'écran du README refaites en mode démonstration, avec la nouvelle icône et la version 2.3.1.
 

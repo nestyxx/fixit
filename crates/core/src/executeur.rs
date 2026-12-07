@@ -163,6 +163,39 @@ fn sans_fenetre(c: &mut Command) {
 #[cfg(not(windows))]
 fn sans_fenetre(_c: &mut Command) {}
 
+/// Ligne passée telle quelle à `cmd` pour ouvrir un programme : `/C start "" programme args…`.
+/// Elle est écrite à la main parce que `cmd` ne suit pas les règles de guillemets de `Command::args`
+/// (qui transformait le titre vide `""` en `"\"\""` : Windows cherchait alors un programme nommé `\\`).
+/// Un élément contenant une espace ou un caractère spécial de `cmd` est mis entre guillemets ;
+/// un guillemet dans un élément est refusé (`None`).
+pub fn ligne_cmd_lancer(programme: &str, args: &[String]) -> Option<String> {
+    let mut ligne = String::from("/C start \"\"");
+    for element in std::iter::once(programme).chain(args.iter().map(String::as_str)) {
+        if element.contains('"') {
+            return None;
+        }
+        ligne.push(' ');
+        if element.is_empty() || element.chars().any(|c| c.is_whitespace() || "&|<>^()".contains(c)) {
+            ligne.push('"');
+            ligne.push_str(element);
+            ligne.push('"');
+        } else {
+            ligne.push_str(element);
+        }
+    }
+    Some(ligne)
+}
+
+#[cfg(windows)]
+fn ligne_brute(c: &mut Command, ligne: &str) {
+    use std::os::windows::process::CommandExt;
+    c.raw_arg(ligne);
+}
+#[cfg(not(windows))]
+fn ligne_brute(c: &mut Command, ligne: &str) {
+    c.args(ligne.split(' '));
+}
+
 fn lancer_processus(programme: &str, args: &[String], entree: Option<&str>, annule: &AtomicBool, sortie: &mut dyn FnMut(&str)) -> i32 {
     let mut c = Command::new(programme);
     c.args(args).stdin(if entree.is_some() { Stdio::piped() } else { Stdio::null() }).stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -254,10 +287,13 @@ impl Executeur for ExecuteurReel {
                 0
             }
             Genre::Lancer { programme, args } => {
-                let mut a: Vec<String> = vec!["/C".into(), "start".into(), "\"\"".into(), programme.clone()];
-                a.extend(args.iter().cloned());
+                let Some(ligne) = ligne_cmd_lancer(programme, args) else {
+                    sortie(&format!("Refusé : guillemet dans la commande à ouvrir ({programme})."));
+                    return 1;
+                };
                 let mut c = Command::new("cmd");
-                c.args(&a).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+                ligne_brute(&mut c, &ligne);
+                c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
                 sans_fenetre(&mut c);
                 match c.spawn() {
                     Ok(mut e) => {
@@ -299,6 +335,28 @@ impl Executeur for ExecuteurReel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn la_ligne_d_ouverture_garde_un_titre_vide_lisible_par_cmd() {
+        let a = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(ligne_cmd_lancer("chrome", &a(&["--disable-extensions"])).unwrap(), r#"/C start "" chrome --disable-extensions"#);
+        assert_eq!(ligne_cmd_lancer("cleanmgr", &[]).unwrap(), r#"/C start "" cleanmgr"#);
+        assert_eq!(ligne_cmd_lancer("control.exe", &a(&["/name", "Microsoft.Troubleshooting"])).unwrap(), r#"/C start "" control.exe /name Microsoft.Troubleshooting"#);
+        assert_eq!(ligne_cmd_lancer(r"C:\Program Files\x.exe", &a(&["a&b"])).unwrap(), r#"/C start "" "C:\Program Files\x.exe" "a&b""#);
+        assert!(ligne_cmd_lancer("x", &a(&["\"y"])).is_none());
+        assert!(!ligne_cmd_lancer("chrome", &[]).unwrap().contains('\\'));
+    }
+
+    #[test]
+    fn toutes_les_ouvertures_du_catalogue_ont_une_ligne_valide() {
+        for action in crate::catalogue::actions_sans_preregalages() {
+            for c in &action.commandes {
+                if let Genre::Lancer { programme, args } = &c.genre {
+                    assert!(ligne_cmd_lancer(programme, args).is_some(), "{} : {programme}", action.id);
+                }
+            }
+        }
+    }
 
     #[test]
     fn simulation_n_execute_rien() {
