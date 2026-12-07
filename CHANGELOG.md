@@ -4,6 +4,9 @@ Fork de [Ec-25/FixIt](https://github.com/Ec-25/FixIt). Base : commit `626ee42` d
 
 ## [Non publié]
 
+### Modifié
+- `CLAUDE.md` : au début de chaque reprise, récupérer et lire ce que les autres ont poussé, et signaler si la version du code est plus récente que la dernière release.
+
 ## [2.3.2] - 2026-12-07
 
 Correction de l'ouverture des programmes.
